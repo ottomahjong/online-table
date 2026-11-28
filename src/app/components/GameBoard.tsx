@@ -9,12 +9,24 @@ import { AnalyzePanel } from './AnalyzePanel';
 import { TileKey } from './TileKey';
 import { assessCall, tileKeyToLabel } from '../analyzer';
 import { rankPlans } from '../handMatcher';
+import { saveGame, clearSavedGame, type SavedGame } from '../storage';
 import { HelpCircle, RotateCcw, BookOpen, ArrowRight, ArrowUp, ArrowLeft, Lightbulb, ArrowUpDown, Pause, Play } from 'lucide-react';
 const DISCARD_CALL_WINDOW_SECONDS = 20;
 const OPPONENT_DECISION_SECONDS = 10;
 const HUMAN_DRAW_DELAY_MS = 500;
 const CHARLESTON_PASS_DELAY_MS = 1200;
 const CHARLESTON_COMPLETE_DELAY_MS = 600;
+// How long the table pauses on a discard nobody at the table can use: your own
+// discard (only bots can claim it, and they decide at once), or a bot's discard
+// you have no call or Mahjong for. Long enough to see the tile land.
+const OWN_DISCARD_PAUSE_MS = 800;
+const NOTHING_TO_CALL_PAUSE_MS = 1500;
+
+// End-to-end tests set window.__OTTO_E2E__ before the app loads: they read the
+// game state from it and can speed up the table's waits. Unused in normal play.
+type E2EHook = { timeScale?: number; state?: unknown };
+const e2eHook = (): E2EHook | undefined =>
+  typeof window === 'undefined' ? undefined : (window as unknown as { __OTTO_E2E__?: E2EHook }).__OTTO_E2E__;
 
 type PendingActionKind =
   | 'call-window'
@@ -54,11 +66,13 @@ const RACK_GAP = 2;
 
 interface GameBoardProps {
   config: GameConfig;
+  /** An unfinished game to pick up again. */
+  resume?: SavedGame | null;
   onBackToSetup: () => void;
 }
 
-export function GameBoard({ config, onBackToSetup }: GameBoardProps) {
-  const [game, setGame] = useState<GameState>(() => createGame(config));
+export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
+  const [game, setGame] = useState<GameState>(() => resume?.game ?? createGame(config));
   const [showHelp, setShowHelp] = useState(false);
   const [showNMJL, setShowNMJL] = useState(false);
   const [showAnalyze, setShowAnalyze] = useState(false);
@@ -66,7 +80,7 @@ export function GameBoard({ config, onBackToSetup }: GameBoardProps) {
   const rackScrollRef = useRef<HTMLDivElement | null>(null);
   const discardPoolRef = useRef<HTMLDivElement | null>(null);
   const [callCountdown, setCallCountdown] = useState<number | null>(null);
-  const [planHands, setPlanHands] = useState<(PlanHand | null)[]>([null, null, null]);
+  const [planHands, setPlanHands] = useState<(PlanHand | null)[]>(() => (resume?.planHands as (PlanHand | null)[]) ?? [null, null, null]);
   const [playerBarHeight, setPlayerBarHeight] = useState(0);
   const playerBarRef = useRef<HTMLDivElement | null>(null);
   const actionTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -75,10 +89,20 @@ export function GameBoard({ config, onBackToSetup }: GameBoardProps) {
   const pendingActionRef = useRef<PendingAction | null>(null);
   const [pendingAction, setPendingAction] = useState<PendingAction | null>(null);
   const [isPaused, setIsPaused] = useState(false);
+  const [confirmNewGame, setConfirmNewGame] = useState(false);
+  // Phones and tablets say "Tap"; mouse users "Click".
+  const [tapWord] = useState(() => (typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches ? 'Tap' : 'Click'));
+  useEffect(() => {
+    if (!confirmNewGame) return;
+    const id = setTimeout(() => setConfirmNewGame(false), 3000);
+    return () => clearTimeout(id);
+  }, [confirmNewGame]);
 
   // Charleston state
-  const [charlestonSubPhase, setCharlestonSubPhase] = useState<'pre' | 'selecting' | 'passed' | 'optOut' | 'courtesy' | 'done'>('pre');
-  const [charlestonStep, setCharlestonStep] = useState(0);
+  // A game saved between passes resumes at the next pass's tile choice.
+  const [charlestonSubPhase, setCharlestonSubPhase] = useState<'pre' | 'selecting' | 'passed' | 'optOut' | 'courtesy' | 'done'>(
+    () => (resume?.charlestonSubPhase === 'passed' ? 'selecting' : resume?.charlestonSubPhase ?? 'pre'));
+  const [charlestonStep, setCharlestonStep] = useState(() => resume?.charlestonStep ?? 0);
   // Charleston selection, by tile id, so sorting or dragging the rack can't move it onto other tiles.
   const [charlestonSelected, setCharlestonSelected] = useState<string[]>([]);
   /** The selected tiles' current rack positions, for the pass functions. */
@@ -108,6 +132,20 @@ export function GameBoard({ config, onBackToSetup }: GameBoardProps) {
       body.style.background = prev.bodyBg;
     };
   }, []);
+
+  useEffect(() => {
+    const hook = e2eHook();
+    if (!hook) return;
+    const myTurn = game.phase === 'playing' && game.currentPlayerIndex === 0 && game.turnPhase === 'discarding';
+    const canMahjong = myTurn && declareMahjong(game, 0).phase === 'gameOver';
+    hook.state = { game, charlestonSubPhase, charlestonStep, charlestonSelected, pendingAction, isPaused, canMahjong };
+  });
+
+  // Keep the game in the browser so a reload (or the phone dropping the tab) doesn't lose it.
+  useEffect(() => {
+    if (game.phase === 'gameOver') { clearSavedGame(); return; }
+    saveGame({ config, game, charlestonSubPhase, charlestonStep, planHands });
+  }, [config, game, charlestonSubPhase, charlestonStep, planHands]);
 
   // Size the game to the area the browser actually shows. Some phone browsers
   // (Chrome on iPhone) don't resize the page when their address bar shrinks,
@@ -209,7 +247,8 @@ export function GameBoard({ config, onBackToSetup }: GameBoardProps) {
     }
   }, [clearSchedulerRefs]);
 
-  const schedulePendingAction = useCallback((kind: PendingActionKind, delayMs: number) => {
+  const schedulePendingAction = useCallback((kind: PendingActionKind, baseDelayMs: number) => {
+    const delayMs = Math.round(baseDelayMs * (e2eHook()?.timeScale ?? 1));
     const nextAction: PendingAction = {
       kind,
       remainingMs: delayMs,
@@ -365,7 +404,12 @@ export function GameBoard({ config, onBackToSetup }: GameBoardProps) {
     if (game.turnPhase === 'calling') {
       if (pendingActionRef.current?.kind !== 'call-window') {
         const dead = !!game.lastDiscarded && !canTakeWithBlank(game.lastDiscarded);
-        schedulePendingAction('call-window', dead ? 1500 : callWindowSeconds * 1000);
+        const ownDiscard = game.lastDiscardedBy === 0;
+        const humanCanUse = !ownDiscard && !dead
+          && (getCallOptions(game, 0).length > 0 || canClaimMahjongOnDiscard(game, 0));
+        schedulePendingAction('call-window', ownDiscard
+          ? OWN_DISCARD_PAUSE_MS
+          : humanCanUse ? callWindowSeconds * 1000 : NOTHING_TO_CALL_PAUSE_MS);
       }
       return;
     }
@@ -499,7 +543,7 @@ export function GameBoard({ config, onBackToSetup }: GameBoardProps) {
     }
     const options = findValidJokerExchanges(game);
     if (options.length === 0) {
-      alert('There are no tiles available to exchange for a Joker.');
+      setGame(prev => ({ ...prev, message: 'No Joker to exchange: no exposed Joker matches a tile in your hand.' }));
       return;
     }
     setJokerExchangeMode(true);
@@ -823,15 +867,9 @@ export function GameBoard({ config, onBackToSetup }: GameBoardProps) {
 
   const handleSkipCharleston = useCallback(() => {
     if (isPaused) return;
-    // Skipping Charleston entirely — East discards first, no courtesy pass
-    setCharlestonSubPhase('done');
-    setGame(prev => ({
-      ...prev,
-      phase: 'playing',
-      turnPhase: 'discarding',
-      message: 'East discards first — select a tile to discard',
-    }));
-  }, [isPaused]);
+    // Skipping Charleston entirely — same start as after it (solo practice draws first), no courtesy pass.
+    startPlaying();
+  }, [isPaused, startPlaying]);
 
   const isCharlestonSelecting = game.phase === 'charleston' && (charlestonSubPhase === 'selecting' || charlestonSubPhase === 'courtesy');
 
@@ -857,20 +895,26 @@ export function GameBoard({ config, onBackToSetup }: GameBoardProps) {
           >
             Menu
           </button>
+          {/* Restart sits next to Menu, so a stray tap must not end the game: tap once to ask, again to confirm. */}
           <button
-            onClick={handleNewGame}
-            className="p-1.5 rounded transition-colors hover:bg-white/10"
-            style={{ color: '#D4A574' }}
+            onClick={() => {
+              if (confirmNewGame || game.phase === 'gameOver') { setConfirmNewGame(false); handleNewGame(); }
+              else setConfirmNewGame(true);
+            }}
+            className="p-1.5 min-h-[28px] min-w-[28px] rounded transition-colors hover:bg-white/10 flex items-center gap-1 text-[0.6rem] uppercase tracking-wider whitespace-nowrap"
+            style={{ color: confirmNewGame ? '#FFFDF7' : '#D4A574', background: confirmNewGame ? '#C4453E' : undefined }}
             title="New Game"
+            aria-label={confirmNewGame ? 'Confirm new game' : 'New Game'}
           >
             <RotateCcw size={14} />
+            {confirmNewGame && <><span className="sm:hidden">Sure?</span><span className="hidden sm:inline">New game?</span></>}
           </button>
         </div>
 
         {/* NMJL Card — centred on the screen, the most-used reference during play */}
         <button
           onClick={() => setShowNMJL(true)}
-          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 px-3 py-1 rounded text-[0.7rem] uppercase tracking-wider whitespace-nowrap flex items-center gap-1.5 transition-all hover:brightness-110"
+          className="sm:absolute sm:left-1/2 sm:top-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 shrink-0 px-3 py-1 rounded text-[0.7rem] uppercase tracking-wider whitespace-nowrap flex items-center gap-1.5 transition-all hover:brightness-110"
           style={{ background: '#B5704F', color: '#FFFDF7', fontWeight: 600, boxShadow: '0 2px 8px rgba(181,112,79,0.35)' }}
           title="Open the NMJL card"
           aria-label="NMJL Card"
@@ -881,7 +925,7 @@ export function GameBoard({ config, onBackToSetup }: GameBoardProps) {
 
         <div className="flex items-center gap-2">
           {/* Your seat — lives here on phones so the controls row fits */}
-          <span className="sm:hidden px-2 py-0.5 rounded text-[0.6rem] uppercase" style={{
+          <span className={`${confirmNewGame ? 'hidden' : 'sm:hidden'} px-2 py-0.5 rounded text-[0.6rem] uppercase`} style={{
             background: 'rgba(255,253,247,0.1)', color: '#FFFDF7', fontWeight: 600, letterSpacing: '0.08em',
           }} title="Your seat">
             {humanPlayer.seatWind}
@@ -889,7 +933,7 @@ export function GameBoard({ config, onBackToSetup }: GameBoardProps) {
           {canPauseGame && (
             <button
               onClick={handlePauseToggle}
-              className="px-2 sm:px-3 py-1 rounded text-[0.65rem] uppercase tracking-wider transition-colors hover:bg-white/10 flex items-center gap-1.5"
+              className="px-2 sm:px-3 py-1 min-h-[28px] min-w-[32px] justify-center rounded text-[0.65rem] uppercase tracking-wider transition-colors hover:bg-white/10 flex items-center gap-1.5"
               aria-label={isPaused ? 'Resume game' : 'Pause game'}
               style={{ color: isPaused ? '#FFFDF7' : '#D4A574', border: '1px solid rgba(212,165,116,0.3)', background: isPaused ? 'rgba(181,112,79,0.35)' : 'transparent' }}
               title={isPaused ? 'Resume game' : 'Pause game'}
@@ -1633,8 +1677,8 @@ Blank selected — tap a discard above to take it, or choose Discard Blank
               fontWeight: game.selectedTileIndex !== null ? 600 : 400,
             }}>
               {game.selectedTileIndex !== null
-                ? 'Click the raised tile again to discard it'
-                : 'Click to select \u00b7 Drag to reorder'}
+                ? `${tapWord} the raised tile again to discard it`
+                : `${tapWord} to select \u00b7 Drag to reorder`}
             </div>
           )}
 

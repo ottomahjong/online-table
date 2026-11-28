@@ -8,6 +8,7 @@
     "dev": "vite",
     "preview": "vite preview",
     "test": "vitest run",
+    "e2e": "playwright test",
     "test:watch": "vitest"
   },
   "dependencies": {
@@ -69,6 +70,7 @@
     "vaul": "1.1.2"
   },
   "devDependencies": {
+    "@playwright/test": "1.63.0",
     "@tailwindcss/vite": "4.1.12",
     "@types/react": "18.3.20",
     "@types/react-dom": "18.3.5",
