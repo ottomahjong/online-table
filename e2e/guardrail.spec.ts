@@ -94,6 +94,22 @@ test.describe('guardrail', () => {
     t.checkTileConservation(s);
   });
 
+  test('a broken saved game is dropped, and the app opens on setup', async ({ page }) => {
+    // Simulates a save from an older version that no longer fits the game.
+    await page.addInitScript(() => {
+      if (sessionStorage.getItem('seeded')) return;
+      sessionStorage.setItem('seeded', '1');
+      localStorage.setItem('otto.savedGame.v1', JSON.stringify({
+        config: { playerCount: 4, jokerCount: 8, flowerCount: 8, blankCount: 0, totalTiles: 152, botSkillLevel: 3, tipsEnabled: false },
+        game: { phase: 'playing', players: [{ hand: [], exposures: [] }], wall: [], discardPool: [], currentPlayerIndex: 7 },
+        charlestonSubPhase: 'done', charlestonStep: 0, planHands: [],
+      }));
+    });
+    await page.goto('./');
+    await expect(page.getByRole('button', { name: 'Start Game' })).toBeVisible();
+    expect(await page.evaluate(() => localStorage.getItem('otto.savedGame.v1'))).toBeNull();
+  });
+
   test('setup choices are remembered for next time', async ({ page }) => {
     const t = new Table(page);
     await t.start({ players: '3 Players', skill: 'Master' });

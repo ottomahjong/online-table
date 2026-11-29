@@ -132,8 +132,16 @@ export class Table {
           return true;
         case 'selecting': {
           const hand = g.players[0].hand;
-          const sel = hand.filter(t => !isJoker(t) && t.specialType !== 'blank').slice(0, 3);
-          for (const t of sel) await this.rackTile(t.id).click();
+          const want = hand.filter(t => !isJoker(t) && t.specialType !== 'blank').slice(0, 3).map(t => t.id);
+          // Like a person: let newly received tiles settle, pick, then check the picks before passing.
+          await this.page.waitForTimeout(250);
+          for (let attempt = 0; attempt < 3; attempt++) {
+            const picked = ((await this.state()) as TableState & { charlestonSelected: string[] }).charlestonSelected;
+            const wrong = picked.filter(id => !want.includes(id));
+            const missing = want.filter(id => !picked.includes(id));
+            if (!wrong.length && !missing.length) break;
+            for (const id of [...wrong, ...missing]) await this.rackTile(id).click();
+          }
           await this.button(/^(Pass Tiles|Blind Pass)/).click();
           return true;
         }
