@@ -72,6 +72,35 @@ test.describe('functional', () => {
     await expect.poll(async () => (await t.state()).game.message).toMatch(/Not Mahjong/);
   });
 
+  test('a plan can be added and removed, from the bar or from the card', async ({ page }) => {
+    const t = new Table(page);
+    await t.start();
+    const openCard = async () => {
+      await page.getByRole('button', { name: 'NMJL Card', exact: true }).click();
+      // Open a section (the card remembers the last one opened).
+      if (!(await page.getByTitle('Add to your plan bar').first().isVisible())) {
+        await page.getByRole('button', { name: /Singles & Pairs/ }).click();
+      }
+    };
+    // Add a hand to Plan A, then remove it from the plan bar.
+    await openCard();
+    await page.getByTitle('Add to your plan bar').first().click();
+    await page.mouse.click(5, 5);
+    const removeFromBar = page.getByRole('button', { name: 'Remove Plan A' });
+    await expect(removeFromBar).toBeVisible();
+    const box = (await removeFromBar.boundingBox())!;
+    expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(24);
+    await removeFromBar.click();
+    await expect(removeFromBar).toHaveCount(0);
+    // Add it again, then take it back off from inside the card.
+    await openCard();
+    await page.getByTitle('Add to your plan bar').first().click();
+    await page.getByRole('button', { name: 'Remove from Plan A' }).click();
+    await expect(page.getByRole('button', { name: 'Remove from Plan A' })).toHaveCount(0);
+    await page.mouse.click(5, 5);
+    await expect(page.getByRole('button', { name: 'Remove Plan A' })).toHaveCount(0);
+  });
+
   test('sorting keeps every tile', async ({ page }) => {
     const t = new Table(page);
     await t.start();

@@ -30,6 +30,13 @@ test.describe('smoke', () => {
     expect(t.errors).toEqual([]);
   });
 
+  test('no stray code text renders on the page', async ({ page }) => {
+    const t = new Table(page);
+    await t.start();
+    const text = await page.evaluate(() => document.body.innerText);
+    expect(text).not.toMatch(/^\s*\/\//m);
+  });
+
   test('the NMJL card opens and closes', async ({ page }) => {
     const t = new Table(page);
     await t.start();

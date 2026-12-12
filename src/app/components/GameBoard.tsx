@@ -875,9 +875,9 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
 
   return (
     <>
-    // Pinned to the screen's edges rather than sized with 100dvh: on iPhone the
-    // browser bars change the viewport height, and a page left scrolled from the
-    // setup screen would otherwise show a gap under the game.
+    {/* Pinned to the screen's edges rather than sized with 100dvh: on iPhone the
+        browser bars change the viewport height, and a page left scrolled from the
+        setup screen would otherwise show a gap under the game. */}
     <div className="fixed inset-x-0 top-0 flex flex-col overflow-hidden select-none" style={{
       background: '#1B2A4A', fontFamily: "'Jost', sans-serif",
       height: viewport ? viewport.height : '100dvh',
@@ -1773,18 +1773,19 @@ Blank selected — tap a discard above to take it, or choose Discard Blank
                           {plan.category} &middot; {plan.value}pt
                         </span>
                       </div>
+                      {/* Always visible: phones have no hover. A 24 px tap area around an 18 px mark. */}
                       <button
                         onClick={() => handleRemovePlan(index)}
-                        className="ml-0.5 w-3.5 h-3.5 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shrink-0"
-                        style={{
-                          background: 'rgba(196,69,62,0.1)',
-                          color: '#C4453E',
-                          fontSize: '0.55rem',
-                          lineHeight: 1,
-                        }}
+                        className="ml-0.5 -mr-1 w-6 h-6 flex items-center justify-center shrink-0 rounded-full"
                         title={`Remove Plan ${label}`}
+                        aria-label={`Remove Plan ${label}`}
                       >
-                        &times;
+                        <span className="w-[18px] h-[18px] rounded-full flex items-center justify-center" style={{
+                          background: 'rgba(196,69,62,0.12)',
+                          color: '#C4453E',
+                          fontSize: '0.8rem',
+                          lineHeight: 1,
+                        }}>&times;</span>
                       </button>
                     </div>
                   );
@@ -1930,7 +1931,7 @@ Blank selected — tap a discard above to take it, or choose Discard Blank
       )}
 
       {/* NMJL Card Modal */}
-      <NMJLCard isOpen={showNMJL} onClose={() => setShowNMJL(false)} planHands={planHands} onAddPlan={handleAddPlan} playerBarHeight={playerBarHeight} />
+      <NMJLCard isOpen={showNMJL} onClose={() => setShowNMJL(false)} planHands={planHands} onAddPlan={handleAddPlan} onRemovePlan={handleRemovePlan} playerBarHeight={playerBarHeight} />
 
       {isPaused && (
         <div className="fixed inset-0 z-40 flex items-center justify-center p-4 pointer-events-none" style={{ background: 'rgba(17,18,30,0.4)' }}>
