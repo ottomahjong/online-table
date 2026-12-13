@@ -524,10 +524,12 @@ interface NMJLCardProps {
   onClose: () => void;
   planHands: (PlanHand | null)[];
   onAddPlan: (hand: Omit<PlanHand, 'planLabel'>) => void;
+  /** Takes a hand back off the plan bar, by its slot (0 = A). */
+  onRemovePlan?: (slot: number) => void;
   playerBarHeight?: number;
 }
 
-export function NMJLCard({ isOpen, onClose, planHands, onAddPlan, playerBarHeight = 0 }: NMJLCardProps) {
+export function NMJLCard({ isOpen, onClose, planHands, onAddPlan, onRemovePlan, playerBarHeight = 0 }: NMJLCardProps) {
   const [expandedCategory, setExpandedCategory] = useState<string | null>(null);
   const [showTileKey, setShowTileKey] = useState(false);
 
@@ -790,8 +792,14 @@ export function NMJLCard({ isOpen, onClose, planHands, onAddPlan, playerBarHeigh
                                 {hand.points}pt
                               </span>
                               {isAlreadyPlanned ? (
-                                <span
-                                  className="px-1.5 py-0.5 rounded"
+                                // Tap the badge to take the hand back off the plan bar.
+                                <button
+                                  onClick={() => {
+                                    const slot = planHands.findIndex(ph => ph !== null && ph.pattern === pStr && ph.category === section.name);
+                                    if (slot >= 0) onRemovePlan?.(slot);
+                                  }}
+                                  disabled={!onRemovePlan}
+                                  className="px-1.5 py-0.5 min-h-[24px] rounded flex items-center gap-1"
                                   style={{
                                     background: C.terracotta,
                                     color: C.cream,
@@ -799,9 +807,12 @@ export function NMJLCard({ isOpen, onClose, planHands, onAddPlan, playerBarHeigh
                                     fontWeight: 700,
                                     letterSpacing: '0.05em',
                                   }}
+                                  title={`Remove from Plan ${planSlotLabel}`}
+                                  aria-label={`Remove from Plan ${planSlotLabel}`}
                                 >
                                   Plan {planSlotLabel}
-                                </span>
+                                  {onRemovePlan && <span aria-hidden="true" style={{ fontSize: '0.75rem', lineHeight: 1 }}>&times;</span>}
+                                </button>
                               ) : (
                                 <button
                                   onClick={() => {
@@ -817,7 +828,7 @@ export function NMJLCard({ isOpen, onClose, planHands, onAddPlan, playerBarHeigh
                                     }
                                   }}
                                   disabled={!slotsAvailable}
-                                  className="px-2 py-0.5 rounded transition-all"
+                                  className="px-2 py-0.5 min-h-[24px] rounded transition-all"
                                   style={{
                                     background: slotsAvailable ? C.navy : 'rgba(27,42,74,0.1)',
                                     color: slotsAvailable ? C.cream : C.sage,

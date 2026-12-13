@@ -3,9 +3,12 @@ import { GameConfig } from '../types';
 import { TileComponent, TileBack } from './Tile';
 import { TileKey } from './TileKey';
 import type { Tile as TileType } from '../types';
+import { loadSettings } from '../storage';
 
 interface SetupScreenProps {
   onStartGame: (config: GameConfig) => void;
+  /** Present when there is an unfinished game to go back to. */
+  onResume?: () => void;
 }
 
 const sampleTiles: TileType[] = [
@@ -18,13 +21,15 @@ const sampleTiles: TileType[] = [
   { type: 'special', specialType: 'flower', number: 1, id: 'sample_flower' },
 ];
 
-export function SetupScreen({ onStartGame }: SetupScreenProps) {
-  const [playerCount, setPlayerCount] = useState<1 | 2 | 3 | 4>(4);
-  const [jokerCount, setJokerCount] = useState<8 | 10 | 12>(8);
-  const [flowerCount, setFlowerCount] = useState<8 | 10 | 12>(8);
-  const [blankCount, setBlankCount] = useState<0 | 2 | 4 | 6 | 8>(0);
-  const [botSkillLevel, setBotSkillLevel] = useState<1 | 2 | 3 | 4 | 5>(3);
-  const [tipsEnabled, setTipsEnabled] = useState(false);
+export function SetupScreen({ onStartGame, onResume }: SetupScreenProps) {
+  // Start from the choices made last time.
+  const [saved] = useState(() => loadSettings() ?? {});
+  const [playerCount, setPlayerCount] = useState<1 | 2 | 3 | 4>(saved.playerCount ?? 4);
+  const [jokerCount, setJokerCount] = useState<8 | 10 | 12>(saved.jokerCount ?? 8);
+  const [flowerCount, setFlowerCount] = useState<8 | 10 | 12>(saved.flowerCount ?? 8);
+  const [blankCount, setBlankCount] = useState<0 | 2 | 4 | 6 | 8>(saved.blankCount ?? 0);
+  const [botSkillLevel, setBotSkillLevel] = useState<1 | 2 | 3 | 4 | 5>(saved.botSkillLevel ?? 3);
+  const [tipsEnabled, setTipsEnabled] = useState(saved.tipsEnabled ?? false);
 
   const totalTiles = useMemo(() => 136 + jokerCount + flowerCount + blankCount, [jokerCount, flowerCount, blankCount]);
   const isValid = true;
@@ -167,6 +172,10 @@ export function SetupScreen({ onStartGame }: SetupScreenProps) {
             <div className="flex items-center gap-3">
               <button
                 onClick={() => setTipsEnabled(!tipsEnabled)}
+                role="switch"
+                aria-checked={tipsEnabled}
+                aria-pressed={tipsEnabled}
+                aria-label="New Player Tips"
                 className="relative rounded-full transition-all"
                 style={{
                   width: 48,
@@ -234,7 +243,19 @@ export function SetupScreen({ onStartGame }: SetupScreenProps) {
           </div>
 
           {/* Start Button */}
-          <div className="flex justify-center mt-8">
+          <div className="flex flex-wrap justify-center gap-3 mt-8">
+            {onResume && (
+              <button
+                onClick={onResume}
+                className="px-8 py-3 rounded-md transition-all uppercase tracking-[0.2em]"
+                style={{
+                  background: 'transparent', color: '#1B2A4A', border: '1px solid #1B2A4A',
+                  fontFamily: "'Jost', sans-serif", fontWeight: 600, fontSize: '0.9rem',
+                }}
+              >
+                Resume Game
+              </button>
+            )}
             <button
               onClick={handleStart}
               disabled={!isValid}
@@ -338,6 +359,7 @@ function OptionGroup({ options, value, onChange, labels }: OptionGroupProps) {
         <button
           key={opt}
           onClick={() => onChange(opt)}
+          aria-pressed={value === opt}
           className="px-4 py-2 rounded-md transition-all"
           style={{
             background: value === opt ? '#1B2A4A' : 'transparent',
