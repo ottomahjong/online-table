@@ -349,7 +349,7 @@ export function drawTile(state: GameState): GameState {
     selectedTileIndex: null,
     activeRack: siamese ? getPlayableRack(currentPlayer, state.activeRack) : state.activeRack,
     message: isHuman
-      ? (siamese ? 'Select a tile to discard from either rack' : 'Select a tile to discard (tap once to lift it, again to discard)')
+      ? (siamese ? 'Select a tile to discard from either rack' : 'Your turn: pick a tile to discard')
       : `${currentPlayer.name} is thinking...`,
   };
 }
