@@ -203,7 +203,14 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
   const rackInnerWidth = playerBarWidth > 0 ? playerBarWidth - 16 : 0;
   const rackSingleRow = rackInnerWidth === 0 || rackInnerWidth >= 14 * 56 + 13 * RACK_GAP;
   const rackScale7 = rackInnerWidth > 0 ? Math.min(1, (rackInnerWidth - 6 * RACK_GAP) / (7 * 56)) : 1;
-  const rackTileScale = rackSingleRow ? 1 : rackScale7;
+  // Desktop: the single-row rack grows to use the width, capped by screen height.
+  const viewH = typeof window !== 'undefined' ? window.innerHeight : 800;
+  const rackScaleWide = rackSingleRow && rackInnerWidth > 0
+    ? Math.max(1, Math.min(1.3, (rackInnerWidth * 0.8 - 13 * RACK_GAP) / (14 * 56), (viewH / 800) * 1.1))
+    : 1;
+  const rackTileScale = rackSingleRow ? rackScaleWide : rackScale7;
+  // Wide screens show discards one size up, so the table's centre carries the game.
+  const wideTable = rackSingleRow && rackInnerWidth >= 1100;
   // Selected tiles rise over the space above them; the rack's top padding leaves room for the first row.
   const rackLift = tileLift(rackTileScale);
   const tilesRemaining = game.wall.length;
@@ -1123,10 +1130,10 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
                   {/* Discard Area
                       Mobile maxHeight is capped so the bottom rack and controls
                       stay in view while the center discard field remains readable. */}
-                  <div ref={discardPoolRef} className="discard-pool rounded-lg p-2 sm:p-3 w-full max-w-lg overflow-auto" style={{
+                  <div ref={discardPoolRef} className={`discard-pool rounded-lg p-2 sm:p-3 w-full ${wideTable ? 'max-w-3xl' : 'max-w-lg'} overflow-auto`} style={{
                     background: blankTradeMode ? 'rgba(175, 107, 79,0.2)' : 'rgba(255, 250, 240,0.1)',
                     border: blankTradeMode ? '2px solid rgba(175, 107, 79,0.6)' : '1px solid rgba(255, 250, 240,0.12)',
-                    ['--pool-max' as string]: config.playerCount >= 3 ? 'min(34dvh, 18rem)' : 'min(42dvh, 20rem)',
+                    ['--pool-max' as string]: wideTable ? 'min(40dvh, 26rem)' : config.playerCount >= 3 ? 'min(34dvh, 18rem)' : 'min(42dvh, 20rem)',
                     transition: 'background 0.2s ease, border-color 0.2s ease',
                   } as React.CSSProperties}>
                     <div className="flex flex-wrap gap-1 justify-center min-h-[50px]">
@@ -1147,7 +1154,7 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
                             title={blankTradeMode && !canTakeWithBlank(tile) ? 'A blank cannot take a Joker or another blank' : undefined}
                             onClick={blankTradeMode && canTakeWithBlank(tile) ? () => handleBlankTradeSelect(di) : undefined}
                           >
-                            <TileComponent tile={tile} size="sm" />
+                            <TileComponent tile={tile} size={wideTable ? 'md' : 'sm'} />
                           </div>
                         ))
                       )}
@@ -1157,7 +1164,7 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
                   {/* Finish Turn / Next Turn — under the discards, right-aligned, within
                       thumb reach for one-handed play */}
                   {hasSkippableWait && (
-                    <div className="w-full max-w-lg flex justify-end">
+                    <div className={`w-full ${wideTable ? 'max-w-3xl' : 'max-w-lg'} flex justify-end`}>
                       <button
                         onClick={handleSkipWait}
                         data-coach="next-turn"

@@ -114,6 +114,7 @@ test.describe('guardrail', () => {
     const t = new Table(page);
     await t.start({ players: '3 Players', skill: 'Master' });
     await page.getByRole('button', { name: 'Menu', exact: true }).click();
+    await t.openTableSettings();
     await expect(page.getByRole('button', { name: '3 Players', exact: true })).toHaveAttribute('aria-pressed', 'true');
     await expect(page.getByRole('button', { name: 'Master', exact: true })).toHaveAttribute('aria-pressed', 'true');
   });
