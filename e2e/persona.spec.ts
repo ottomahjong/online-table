@@ -66,7 +66,7 @@ for (const persona of PERSONAS) {
     }
 
     await task(page, results, { task: 'Start a game', priority: 'P0', idealTaps: 1 }, async () => {
-      await t.button('Start Game').click();
+      await t.button('Deal').click();
       await t.waitForState();
       return { ok: (await t.state()).game.phase === 'charleston' };
     });

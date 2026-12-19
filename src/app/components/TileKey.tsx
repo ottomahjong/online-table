@@ -27,7 +27,7 @@ const ROWS: KeyRow[] = [
   { name: 'Bams', note: 'Numbered 1–9, drawn as green sticks.', tiles: suited('bam') },
   { name: 'Craks', note: 'Numbered 1–9, drawn as copper stars.', tiles: suited('crak') },
   { name: 'Dots', note: 'Numbered 1–9, drawn as navy circles.', tiles: suited('dot') },
-  { name: 'Winds', note: 'North, East, West, South — N E W S on the card.', tiles: winds, captions: ['North', 'East', 'West', 'South'] },
+  { name: 'Winds', note: 'North, East, West, South: N E W S on the card.', tiles: winds, captions: ['North', 'East', 'West', 'South'] },
   {
     name: 'Dragons', note: 'D on the card. Each dragon belongs to a suit. The White Dragon (Soap) is also the 0, as in 2025.',
     tiles: dragons, captions: ['Red · Craks', 'Green · Bams', 'White · Dots'],
@@ -46,8 +46,8 @@ const BLANK_ROW: KeyRow = {
 
 export function TileKey({ showBlanks = false, dark = false }: { showBlanks?: boolean; dark?: boolean }) {
   const rows = showBlanks ? [...ROWS, BLANK_ROW] : ROWS;
-  const heading = dark ? '#FFFDF7' : '#1B2A4A';
-  const body = dark ? 'rgba(255,253,247,0.65)' : '#6B5E4F';
+  const heading = dark ? '#FFFAF0' : '#1A2137';
+  const body = dark ? 'rgba(255, 250, 240,0.65)' : '#694131';
   return (
     <div className="flex flex-col gap-3" style={{ fontFamily: "'Jost', sans-serif" }}>
       {rows.map(row => (

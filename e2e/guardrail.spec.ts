@@ -87,7 +87,7 @@ test.describe('guardrail', () => {
     await t.start();
     await toMyFirstDiscard(t);
     await page.reload();
-    await expect(page.getByRole('button', { name: 'Start Game' })).toBeHidden({ timeout: 3000 });
+    await expect(page.getByRole('button', { name: 'Deal' })).toBeHidden({ timeout: 3000 });
     await t.waitForState();
     const s = await t.state();
     expect(s.game.phase).toBe('playing');
@@ -106,7 +106,7 @@ test.describe('guardrail', () => {
       }));
     });
     await page.goto('./');
-    await expect(page.getByRole('button', { name: 'Start Game' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Deal' })).toBeVisible();
     expect(await page.evaluate(() => localStorage.getItem('otto.savedGame.v1'))).toBeNull();
   });
 

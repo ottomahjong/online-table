@@ -45,7 +45,7 @@ export class Table {
   async open(timeScale = 1) {
     await this.page.addInitScript(scale => { (window as any).__OTTO_E2E__ = { timeScale: scale }; }, timeScale);
     await this.page.goto('./');
-    await expect(this.page.getByRole('button', { name: 'Start Game' })).toBeVisible();
+    await expect(this.page.getByRole('button', { name: 'Deal' })).toBeVisible();
   }
 
   /** Pick setup options by their visible labels, then start the game. */
@@ -57,8 +57,8 @@ export class Table {
     };
     if (opts.players) await pick('Players', opts.players);
     if (opts.blanks) await pick('Blanks', opts.blanks === '0' ? 'None' : `${opts.blanks} Blanks`);
-    if (opts.skill) await pick('Bot Skill Level', opts.skill);
-    await this.page.getByRole('button', { name: 'Start Game' }).click();
+    if (opts.skill) await pick('Computer players', opts.skill);
+    await this.page.getByRole('button', { name: 'Deal' }).click();
     await this.waitForState();
   }
 

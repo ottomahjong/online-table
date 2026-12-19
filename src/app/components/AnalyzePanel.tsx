@@ -5,22 +5,22 @@ import { PatternDisplayCompact, SUIT_COLORS, type PlanHand } from './NMJLCard';
 import { analyze, GLOSSARY, type AnalysisResult, type TileAction, type CandidateHand, type TileAdvice } from '../analyzer';
 
 const C = {
-  navy: '#1B2A4A',
-  cream: '#FFFDF7',
-  lightCream: '#F5F0E6',
-  terracotta: '#B5704F',
-  green: '#2D6A4F',
-  red: '#C4453E',
-  gold: '#D4A574',
-  warmGray: '#6B5E4F',
-  sage: '#8B9D83',
+  navy: '#1A2137',
+  cream: '#FFFAF0',
+  lightCream: '#F5EDDF',
+  terracotta: '#AF6B4F',
+  green: '#163224',
+  red: '#AF6B4F',
+  gold: '#D4A074',
+  warmGray: '#694131',
+  sage: '#694131',
 };
 
 const ACTION_STYLES: Record<TileAction, { bg: string; fg: string; label: string }> = {
-  KEEP:    { bg: '#2D6A4F', fg: '#FFFDF7', label: 'KEEP' },
-  DISCARD: { bg: '#C4453E', fg: '#FFFDF7', label: 'DISCARD' },
-  PASS:    { bg: '#B5704F', fg: '#FFFDF7', label: 'PASS' },
-  WATCH:   { bg: '#D4A574', fg: '#1B2A4A', label: 'WATCH' },
+  KEEP:    { bg: '#163224', fg: '#FFFAF0', label: 'KEEP' },
+  DISCARD: { bg: '#AF6B4F', fg: '#FFFAF0', label: 'DISCARD' },
+  PASS:    { bg: '#AF6B4F', fg: '#FFFAF0', label: 'PASS' },
+  WATCH:   { bg: '#D4A074', fg: '#1A2137', label: 'WATCH' },
 };
 
 interface AnalyzePanelProps {
@@ -72,7 +72,7 @@ export function AnalyzePanel({ open, game, playerIndex, rack = 1, onClose, onTil
       {/* Header */}
       <div
         className="flex items-center justify-between px-4 py-2 shrink-0"
-        style={{ borderBottom: `1px solid rgba(27,42,74,0.1)`, background: C.lightCream }}
+        style={{ borderBottom: `1px solid rgba(26, 33, 55,0.1)`, background: C.lightCream }}
       >
         <div className="flex items-center gap-2">
           <Lightbulb size={16} style={{ color: C.terracotta }} />
@@ -83,7 +83,7 @@ export function AnalyzePanel({ open, game, playerIndex, rack = 1, onClose, onTil
             <span
               className="ml-2 px-2 py-0.5 rounded uppercase tracking-wider"
               style={{
-                background: 'rgba(45,106,79,0.12)',
+                background: 'rgba(22, 50, 36,0.12)',
                 color: C.green,
                 fontSize: '0.55rem',
                 fontWeight: 700,
@@ -102,7 +102,7 @@ export function AnalyzePanel({ open, game, playerIndex, rack = 1, onClose, onTil
               color: beginnerMode ? C.cream : C.warmGray,
               fontSize: '0.55rem',
               fontWeight: 600,
-              border: `1px solid ${beginnerMode ? C.green : 'rgba(27,42,74,0.18)'}`,
+              border: `1px solid ${beginnerMode ? C.green : 'rgba(26, 33, 55,0.18)'}`,
             }}
             title="Toggle beginner explanations"
           >
@@ -128,10 +128,10 @@ export function AnalyzePanel({ open, game, playerIndex, rack = 1, onClose, onTil
         ) : (
           <>
             {result.handDead && (
-              <div className="mx-4 mt-3 px-3 py-2 rounded flex items-start gap-2" style={{ background: 'rgba(196,69,62,0.1)', border: `1px solid ${C.red}55` }}>
+              <div className="mx-4 mt-3 px-3 py-2 rounded flex items-start gap-2" style={{ background: 'rgba(175, 107, 79,0.1)', border: `1px solid ${C.red}55` }}>
                 <AlertTriangle size={13} style={{ color: C.red, marginTop: 1 }} />
                 <span style={{ fontSize: '0.72rem', color: C.navy, lineHeight: 1.4 }}>
-                  Dead hand — no line on the card can still be completed.{' '}
+                  Dead hand: no line on the card can still be completed.{' '}
                   <button onClick={() => setGlossaryKey('dead-hand')} className="underline" style={{ color: C.terracotta }}>Why?</button>
                 </span>
               </div>
@@ -209,7 +209,7 @@ export function AnalyzePanel({ open, game, playerIndex, rack = 1, onClose, onTil
                     <li
                       key={i}
                       className="flex items-start gap-2 px-2 py-1 rounded"
-                      style={{ background: 'rgba(196,69,62,0.08)' }}
+                      style={{ background: 'rgba(175, 107, 79,0.08)' }}
                     >
                       <AlertTriangle size={12} style={{ color: C.red, marginTop: 2 }} />
                       <span style={{ fontSize: '0.72rem', color: C.navy, lineHeight: 1.4 }}>{w}</span>
@@ -252,7 +252,7 @@ function Section({
   const open = isOpen ?? internalOpen;
   const toggle = onToggle ?? (() => setInternalOpen(!internalOpen));
   return (
-    <div className="border-b" style={{ borderColor: 'rgba(27,42,74,0.06)' }}>
+    <div className="border-b" style={{ borderColor: 'rgba(26, 33, 55,0.06)' }}>
       <button
         onClick={toggle}
         className="w-full flex items-center justify-between px-4 py-2 hover:bg-black/3 transition-colors"
@@ -309,7 +309,7 @@ function CandidateCard({
       className="rounded p-2"
       style={{
         background: C.lightCream,
-        border: `1px solid ${c.fading ? 'rgba(196,69,62,0.4)' : 'rgba(27,42,74,0.1)'}`,
+        border: `1px solid ${c.fading ? 'rgba(175, 107, 79,0.4)' : 'rgba(26, 33, 55,0.1)'}`,
       }}
     >
       <div className="flex items-center justify-between gap-2">
@@ -358,7 +358,7 @@ function CandidateCard({
               <span
                 key={i}
                 className="px-1.5 py-0.5 rounded"
-                style={{ background: 'rgba(181,112,79,0.12)', color: C.navy, fontSize: '0.6rem' }}
+                style={{ background: 'rgba(175, 107, 79,0.12)', color: C.navy, fontSize: '0.6rem' }}
               >
                 {label}
               </span>
@@ -373,11 +373,11 @@ function CandidateCard({
             disabled={!!existing || slotsFull}
             className="h-7 px-2.5 rounded uppercase tracking-wider whitespace-nowrap transition-all hover:brightness-110 disabled:cursor-default"
             style={{
-              background: existing ? 'rgba(45,106,79,0.12)' : slotsFull ? 'rgba(27,42,74,0.06)' : C.navy,
+              background: existing ? 'rgba(22, 50, 36,0.12)' : slotsFull ? 'rgba(26, 33, 55,0.06)' : C.navy,
               color: existing ? C.green : slotsFull ? C.warmGray : C.cream,
               fontSize: '0.55rem', fontWeight: 700,
             }}
-            title={slotsFull && !existing ? 'All three plan slots are full — remove one to add this hand' : undefined}
+            title={slotsFull && !existing ? 'All three plan slots are full. Remove one to add this hand' : undefined}
           >
             {existing ? `Plan ${existing.planLabel} ✓` : slotsFull ? 'Plans full' : '+ Plan'}
           </button>
@@ -398,7 +398,7 @@ function FeasibilityBar({ value }: { value: number }) {
   const color = value >= 70 ? C.green : value >= 40 ? C.gold : C.red;
   return (
     <div className="flex items-center gap-1.5">
-      <div style={{ width: 60, height: 6, background: 'rgba(27,42,74,0.08)', borderRadius: 3 }}>
+      <div style={{ width: 60, height: 6, background: 'rgba(26, 33, 55,0.08)', borderRadius: 3 }}>
         <div
           style={{
             width: `${value}%`,
@@ -457,7 +457,7 @@ function TileAdviceRow({
       onMouseEnter={() => onHover(a.tileId)}
       onMouseLeave={() => onHover(null)}
       onClick={() => onHover(a.tileId)}
-      style={a.danger ? { background: 'rgba(196,69,62,0.06)' } : {}}
+      style={a.danger ? { background: 'rgba(175, 107, 79,0.06)' } : {}}
     >
       <span
         className="px-1.5 py-0.5 rounded uppercase tracking-wider shrink-0"
@@ -525,7 +525,7 @@ function GlossaryModal({
   return (
     <div
       className="absolute inset-0 z-10 flex items-center justify-center p-4"
-      style={{ background: 'rgba(27,42,74,0.5)' }}
+      style={{ background: 'rgba(26, 33, 55,0.5)' }}
       onClick={onClose}
     >
       <div

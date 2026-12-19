@@ -58,7 +58,7 @@ function isBlindPassStep(step: number, playerCount: number): boolean {
 }
 
 // Player controls: every button shares one height and stays on one line.
-const CTRL_BTN = 'h-8 px-1.5 sm:px-2.5 shrink-0 rounded text-[0.6rem] uppercase tracking-wider whitespace-nowrap flex items-center justify-center gap-1 transition-all';
+const CTRL_BTN = 'h-11 px-2 sm:px-3 shrink-0 rounded-lg text-[0.66rem] sm:text-[0.72rem] font-bold uppercase tracking-[0.04em] sm:tracking-[0.12em] whitespace-nowrap flex items-center justify-center gap-1 transition-all';
 // Width of each side-opponent column on phones: rack strip + seat label, and with an exposure column.
 const MOBILE_SIDE_COL = 30;
 const MOBILE_SIDE_COL_EXPOSED = 56;
@@ -129,7 +129,7 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
     html.style.overflow = 'hidden';
     html.style.overscrollBehavior = 'none';
     body.style.overflow = 'hidden';
-    body.style.background = '#1B2A4A';
+    body.style.background = '#1A2137';
     return () => {
       html.style.overflow = prev.htmlOverflow;
       html.style.overscrollBehavior = prev.overscroll;
@@ -325,7 +325,7 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
           ...prev,
           phase: 'playing',
           turnPhase: 'discarding',
-          message: 'East discards first — select a tile to discard',
+          message: 'East discards first: select a tile to discard',
         }));
         return;
     }
@@ -500,8 +500,8 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
           ...prev,
           selectedTileIndex: index,
           message: prev.discardPool.some(canTakeWithBlank)
-            ? 'Blank — tap any discard to take it, or discard the blank'
-            : 'Blank — nothing in the discards to take yet; you can discard it or keep it',
+            ? 'Blank: tap any discard to take it, or discard the blank'
+            : 'Blank: nothing in the discards to take yet; you can discard it or keep it',
         }));
         return;
       }
@@ -553,7 +553,7 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
     }
     setJokerExchangeMode(true);
     setJokerExchangeOptions(options);
-    setGame(prev => ({ ...prev, message: 'Joker Exchange — click a Joker in an exposed set to swap' }));
+    setGame(prev => ({ ...prev, message: 'Joker Exchange: tap a Joker in an exposed set to swap' }));
   }, [isPaused, game, jokerExchangeMode]);
 
   // Handle clicking a joker in an exposure during joker exchange mode
@@ -709,7 +709,7 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
       const shape = p.variant.groups.map(g => g.text).join(' ');
       return {
         ...next,
-        message: `Not Mahjong yet. Closest: ${closest.pattern.label}${shape !== closest.pattern.label ? ` (as ${shape})` : ''} — still needs ${needs.join(', ')}.`,
+        message: `Not Mahjong yet. Closest: ${closest.pattern.label}${shape !== closest.pattern.label ? ` (as ${shape})` : ''}, still needs ${needs.join(', ')}.`,
       };
     });
   }, [isPaused]);
@@ -796,7 +796,7 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
     setCharlestonStep(0);
     setGame(prev => ({
       ...prev,
-      message: 'First Charleston — select 3 tiles to pass right',
+      message: 'First Charleston: select 3 tiles to pass right',
     }));
   }, [isPaused]);
 
@@ -808,8 +808,8 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
       phase: 'playing',
       turnPhase: config.playerCount === 1 ? 'drawing' : 'discarding',
       message: config.playerCount === 1
-        ? 'Solo practice — draw a tile and continue building your hand'
-        : 'East discards first — select a tile to discard',
+        ? 'Solo practice: draw a tile and continue building your hand'
+        : 'East discards first: select a tile to discard',
     }));
   }, [config.playerCount]);
 
@@ -822,8 +822,8 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
     setGame(prev => ({
       ...prev,
       message: oppositeIndex < 0
-        ? 'Courtesy Pass — optionally exchange 0–3 tiles with the remaining pile'
-        : 'Courtesy Pass — optionally exchange 0–3 tiles with player across',
+        ? 'Courtesy Pass: optionally exchange 0–3 tiles with the remaining pile'
+        : 'Courtesy Pass: optionally exchange 0–3 tiles with player across',
     }));
   }, [config.playerCount, startPlaying]);
 
@@ -920,7 +920,7 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
         browser bars change the viewport height, and a page left scrolled from the
         setup screen would otherwise show a gap under the game. */}
     <div className="fixed inset-x-0 top-0 flex flex-col overflow-hidden select-none" style={{
-      background: '#1B2A4A', fontFamily: "'Jost', sans-serif",
+      background: '#1A2137', fontFamily: "'Jost', sans-serif",
       height: viewport ? viewport.height : '100dvh',
       // Home-screen app mode draws under the status bar; keep the top bar clear of it.
       paddingTop: 'env(safe-area-inset-top)',
@@ -931,8 +931,8 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
         <div className="flex items-center gap-2">
           <button
             onClick={onBackToSetup}
-            className="px-3 py-1 rounded text-[0.7rem] uppercase tracking-wider transition-colors hover:bg-white/10"
-            style={{ color: '#D4A574', border: '1px solid rgba(212,165,116,0.3)' }}
+            className="px-3 min-h-[44px] rounded-lg text-[0.75rem] uppercase tracking-[0.16em] transition-colors hover:bg-white/10"
+            style={{ background: 'rgba(245,237,223,0.1)', color: '#D5A896', fontWeight: 700 }}
           >
             Menu
           </button>
@@ -942,8 +942,8 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
               if (confirmNewGame || game.phase === 'gameOver') { setConfirmNewGame(false); handleNewGame(); }
               else setConfirmNewGame(true);
             }}
-            className="p-1.5 min-h-[28px] min-w-[28px] rounded transition-colors hover:bg-white/10 flex items-center gap-1 text-[0.6rem] uppercase tracking-wider whitespace-nowrap"
-            style={{ color: confirmNewGame ? '#FFFDF7' : '#D4A574', background: confirmNewGame ? '#C4453E' : undefined }}
+            className="p-1.5 min-h-[44px] min-w-[44px] justify-center rounded-lg transition-colors hover:bg-white/10 flex items-center gap-1 text-[0.6rem] uppercase tracking-wider whitespace-nowrap"
+            style={{ color: confirmNewGame ? '#1A2137' : '#D5A896', background: confirmNewGame ? 'linear-gradient(#D4A074, #C08A5C)' : undefined }}
             title="New Game"
             aria-label={confirmNewGame ? 'Confirm new game' : 'New Game'}
           >
@@ -955,8 +955,8 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
         {/* NMJL Card — centred on the screen, the most-used reference during play */}
         <button
           onClick={() => setShowNMJL(true)}
-          className="sm:absolute sm:left-1/2 sm:top-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 shrink-0 px-3 py-1 rounded text-[0.7rem] uppercase tracking-wider whitespace-nowrap flex items-center gap-1.5 transition-all hover:brightness-110"
-          style={{ background: '#B5704F', color: '#FFFDF7', fontWeight: 600, boxShadow: '0 2px 8px rgba(181,112,79,0.35)' }}
+          className="sm:absolute sm:left-1/2 sm:top-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 shrink-0 px-4 min-h-[44px] rounded-lg text-[0.75rem] uppercase tracking-[0.16em] whitespace-nowrap flex items-center gap-1.5 transition-all hover:brightness-110"
+          style={{ background: 'rgba(245,237,223,0.14)', color: '#F5EDDF', fontWeight: 700 }}
           title="Open the NMJL card"
           data-coach="card"
           aria-label="NMJL Card"
@@ -968,16 +968,16 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
         <div className="flex items-center gap-2">
           {/* Your seat — lives here on phones so the controls row fits */}
           <span className={`${confirmNewGame ? 'hidden' : 'sm:hidden'} px-2 py-0.5 rounded text-[0.6rem] uppercase`} style={{
-            background: 'rgba(255,253,247,0.1)', color: '#FFFDF7', fontWeight: 600, letterSpacing: '0.08em',
+            background: 'rgba(255, 250, 240,0.1)', color: '#FFFAF0', fontWeight: 600, letterSpacing: '0.08em',
           }} title="Your seat">
             {humanPlayer.seatWind}
           </span>
           {canPauseGame && (
             <button
               onClick={handlePauseToggle}
-              className="px-2 sm:px-3 py-1 min-h-[28px] min-w-[32px] justify-center rounded text-[0.65rem] uppercase tracking-wider transition-colors hover:bg-white/10 flex items-center gap-1.5"
+              className="px-2 sm:px-3 min-h-[44px] min-w-[44px] justify-center rounded-lg text-[0.75rem] uppercase tracking-[0.16em] transition-colors hover:bg-white/10 flex items-center gap-1.5"
               aria-label={isPaused ? 'Resume game' : 'Pause game'}
-              style={{ color: isPaused ? '#FFFDF7' : '#D4A574', border: '1px solid rgba(212,165,116,0.3)', background: isPaused ? 'rgba(181,112,79,0.35)' : 'transparent' }}
+              style={{ color: isPaused ? '#1A2137' : '#D5A896', background: isPaused ? 'linear-gradient(#D4A074, #C08A5C)' : 'rgba(245,237,223,0.1)', fontWeight: 700 }}
               title={isPaused ? 'Resume game' : 'Pause game'}
             >
               {isPaused ? <Play size={12} /> : <Pause size={12} />}
@@ -986,9 +986,9 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
           )}
           {tipsEnabled && (
             <span className="hidden sm:flex text-[0.55rem] px-2 py-0.5 rounded-full items-center gap-1" style={{
-              background: 'rgba(45,106,79,0.25)',
-              color: '#8BB59E',
-              border: '1px solid rgba(45,106,79,0.35)',
+              background: 'rgba(22, 50, 36,0.25)',
+              color: '#D5A896',
+              border: '1px solid rgba(22, 50, 36,0.35)',
               fontWeight: 600,
               letterSpacing: '0.08em',
             }}>
@@ -997,18 +997,18 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
             </span>
           )}
           <span className="text-[0.6rem] px-2 py-0.5 rounded hidden sm:inline-block" style={{
-            background: 'rgba(255,253,247,0.1)',
-            color: 'rgba(255,253,247,0.5)',
+            background: 'rgba(255, 250, 240,0.1)',
+            color: 'rgba(255, 250, 240,0.5)',
           }}>
             {siamese ? 'Siamese' : `${config.playerCount}P`} &middot; {config.totalTiles} tiles &middot; {config.jokerCount}J
           </span>
           <button
             onClick={() => setShowHelp(!showHelp)}
-            className="p-1.5 rounded transition-colors hover:bg-white/10"
-            style={{ color: '#D4A574' }}
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg transition-colors hover:bg-white/10"
+            style={{ color: '#D5A896' }}
             aria-label="Help"
           >
-            <HelpCircle size={14} />
+            <HelpCircle size={18} />
           </button>
         </div>
       </div>
@@ -1017,7 +1017,7 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
       <div className="flex-1 flex flex-col min-h-0">
         {/* Playing Surface */}
         <div className="flex-1 flex flex-col min-h-0 relative" style={{
-          background: '#11121E',
+          background: '#1A2137',
         }}>
           {/* Game content overlay */}
           <div className="flex-1 flex flex-col min-h-0 relative z-10">
@@ -1091,21 +1091,21 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
                   {/* Blank Trade / Joker Exchange mode banner */}
                   {(blankTradeMode || jokerExchangeMode) && (
                     <div className="flex flex-wrap items-center justify-center gap-2 px-4 py-2 rounded-lg" style={{
-                      background: 'rgba(181,112,79,0.25)',
-                      border: '1px solid rgba(181,112,79,0.5)',
+                      background: 'rgba(175, 107, 79,0.25)',
+                      border: '1px solid rgba(175, 107, 79,0.5)',
                       boxShadow: '0 2px 12px rgba(0,0,0,0.3)',
                     }}>
-                      <div className="w-2 h-2 rounded-full animate-pulse" style={{ background: '#B5704F' }} />
-                      <span style={{ color: '#FFFDF7', fontSize: '0.7rem', fontWeight: 600, letterSpacing: '0.05em' }}>
+                      <div className="w-2 h-2 rounded-full animate-pulse" style={{ background: '#AF6B4F' }} />
+                      <span style={{ color: '#FFFAF0', fontSize: '0.7rem', fontWeight: 600, letterSpacing: '0.05em' }}>
                         {blankTradeMode
-                          ? (game.discardPool.some(canTakeWithBlank) ? 'BLANK — Tap a discard to take it' : 'BLANK — No discards to take yet')
-                          : 'JOKER EXCHANGE — Click a Joker in any exposed set'}
+                          ? (game.discardPool.some(canTakeWithBlank) ? 'BLANK: Tap a discard to take it' : 'BLANK: No discards to take yet')
+                          : 'JOKER EXCHANGE: Tap a Joker in any exposed set'}
                       </span>
                       {blankTradeMode && (
                         <button
                           onClick={handleDiscardBlank}
                           className="px-2.5 py-1 rounded text-[0.6rem] uppercase tracking-wider whitespace-nowrap hover:brightness-110 transition-all"
-                          style={{ background: '#FFFDF7', color: '#1B2A4A', fontWeight: 600 }}
+                          style={{ background: '#FFFAF0', color: '#1A2137', fontWeight: 600 }}
                         >
                           Discard Blank
                         </button>
@@ -1113,7 +1113,7 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
                       <button
                         onClick={() => { setBlankTradeMode(null); setJokerExchangeMode(false); setJokerExchangeOptions([]); setGame(prev => ({ ...prev, selectedTileIndex: null })); }}
                         className="px-2.5 py-1 rounded text-[0.6rem] uppercase tracking-wider whitespace-nowrap hover:bg-white/10 transition-colors"
-                        style={{ color: '#FFFDF7', border: '1px solid rgba(255,253,247,0.3)' }}
+                        style={{ color: '#FFFAF0', border: '1px solid rgba(255, 250, 240,0.3)' }}
                       >
                         Cancel
                       </button>
@@ -1124,15 +1124,15 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
                       Mobile maxHeight is capped so the bottom rack and controls
                       stay in view while the center discard field remains readable. */}
                   <div ref={discardPoolRef} className="discard-pool rounded-lg p-2 sm:p-3 w-full max-w-lg overflow-auto" style={{
-                    background: blankTradeMode ? 'rgba(181,112,79,0.2)' : 'rgba(255,253,247,0.1)',
-                    border: blankTradeMode ? '2px solid rgba(181,112,79,0.6)' : '1px solid rgba(255,253,247,0.12)',
+                    background: blankTradeMode ? 'rgba(175, 107, 79,0.2)' : 'rgba(255, 250, 240,0.1)',
+                    border: blankTradeMode ? '2px solid rgba(175, 107, 79,0.6)' : '1px solid rgba(255, 250, 240,0.12)',
                     ['--pool-max' as string]: config.playerCount >= 3 ? 'min(34dvh, 18rem)' : 'min(42dvh, 20rem)',
                     transition: 'background 0.2s ease, border-color 0.2s ease',
                   } as React.CSSProperties}>
                     <div className="flex flex-wrap gap-1 justify-center min-h-[50px]">
                       {game.discardPool.length === 0 ? (
                         <div className="flex items-center justify-center w-full py-6" style={{
-                          color: 'rgba(255,253,247,0.2)',
+                          color: 'rgba(255, 250, 240,0.2)',
                           fontSize: '0.7rem',
                           letterSpacing: '0.2em',
                         }}>
@@ -1142,7 +1142,7 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
                         game.discardPool.map((tile, di) => (
                           <div
                             key={tile.id}
-                            className={blankTradeMode && canTakeWithBlank(tile) ? 'cursor-pointer rounded-[3px] transition-all hover:ring-2 hover:ring-[#B5704F] hover:scale-110' : ''}
+                            className={blankTradeMode && canTakeWithBlank(tile) ? 'cursor-pointer rounded-[3px] transition-all hover:ring-2 hover:ring-[#AF6B4F] hover:scale-110' : ''}
                             style={blankTradeMode && !canTakeWithBlank(tile) ? { opacity: 0.35 } : undefined}
                             title={blankTradeMode && !canTakeWithBlank(tile) ? 'A blank cannot take a Joker or another blank' : undefined}
                             onClick={blankTradeMode && canTakeWithBlank(tile) ? () => handleBlankTradeSelect(di) : undefined}
@@ -1161,13 +1161,13 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
                       <button
                         onClick={handleSkipWait}
                         data-coach="next-turn"
-                        className="h-10 px-5 rounded-full uppercase tracking-[0.14em] whitespace-nowrap flex items-center gap-1.5 transition-all hover:brightness-110 active:scale-95"
+                        className="h-11 px-5 rounded-lg uppercase tracking-[0.16em] whitespace-nowrap flex items-center gap-1.5 transition-all hover:brightness-110 active:scale-95"
                         style={{
-                          background: '#B5704F',
-                          color: '#FFFDF7',
-                          fontSize: '0.68rem',
+                          background: 'linear-gradient(#D4A074, #C08A5C)',
+                          color: '#1A2137',
+                          fontSize: '0.75rem',
                           fontWeight: 700,
-                          boxShadow: '0 4px 12px rgba(181,112,79,0.35)',
+                          boxShadow: '0 4px 12px rgba(12,16,26,0.35)',
                           animation: 'turn-btn-in 0.2s cubic-bezier(0.2, 0.8, 0.2, 1)',
                         }}
                       >
@@ -1181,13 +1181,13 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
                   {isCallingPhase && game.lastDiscarded && (
                     <div data-coach="call" className="flex items-center gap-3 p-3 rounded-lg" style={{
                       background: 'rgba(0,0,0,0.35)',
-                      border: '1px solid rgba(181,112,79,0.3)',
+                      border: '1px solid rgba(175, 107, 79,0.3)',
                       boxShadow: '0 4px 16px rgba(0,0,0,0.3)',
                     }}>
                       <div className="flex flex-col items-center gap-1">
                         <TileComponent tile={game.lastDiscarded} size="lg" />
                         <span style={{
-                          color: 'rgba(255,253,247,0.5)',
+                          color: 'rgba(255, 250, 240,0.5)',
                           fontSize: '0.55rem',
                           letterSpacing: '0.1em',
                         }}>
@@ -1197,9 +1197,9 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
                       <div className="flex flex-col items-center gap-2">
                         <div className="relative flex items-center justify-center" style={{ width: 44, height: 44 }}>
                           <svg width="44" height="44" viewBox="0 0 44 44" style={{ transform: 'rotate(-90deg)' }}>
-                            <circle cx="22" cy="22" r="18" fill="none" stroke="rgba(255,253,247,0.1)" strokeWidth="3" />
+                            <circle cx="22" cy="22" r="18" fill="none" stroke="rgba(255, 250, 240,0.1)" strokeWidth="3" />
                             <circle cx="22" cy="22" r="18" fill="none"
-                              stroke={callCountdown !== null && callCountdown <= 3 ? '#C4453E' : '#B5704F'}
+                              stroke={callCountdown !== null && callCountdown <= 3 ? '#D4A074' : '#AF6B4F'}
                               strokeWidth="3" strokeLinecap="round"
                               strokeDasharray={`${2 * Math.PI * 18}`}
                               strokeDashoffset={`${2 * Math.PI * 18 * (1 - (callCountdown ?? 0) / callWindowSeconds)}`}
@@ -1207,7 +1207,7 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
                             />
                           </svg>
                           <span className="absolute" style={{
-                            color: callCountdown !== null && callCountdown <= 3 ? '#C4453E' : '#FFFDF7',
+                            color: callCountdown !== null && callCountdown <= 3 ? '#D4A074' : '#FFFAF0',
                             fontSize: '0.85rem', fontWeight: 700, fontFamily: "'Jost', sans-serif",
                           }}>{callCountdown ?? 0}</span>
                         </div>
@@ -1215,13 +1215,12 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
                           {humanCanClaimDiscardMahjong && (
                             <button
                               onClick={handleClaimMahjong}
-                              className="px-4 py-2 rounded transition-all uppercase tracking-wider hover:brightness-110"
+                              className="px-4 min-h-[44px] rounded-lg transition-all uppercase tracking-[0.16em] hover:brightness-110"
                               style={{
-                                background: '#2D6A4F',
-                                color: '#FFFDF7',
-                                fontSize: '0.72rem',
+                                background: 'linear-gradient(#D4A074, #C08A5C)',
+                                color: '#1A2137',
+                                fontSize: '0.75rem',
                                 fontWeight: 700,
-                                boxShadow: '0 2px 8px rgba(45,106,79,0.45)',
                                 lineHeight: 1.1,
                               }}
                             >
@@ -1231,7 +1230,7 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
                           {humanCanCall && (
                             <div className="flex flex-col gap-1 items-center">
                               <span style={{
-                                color: 'rgba(255,253,247,0.5)',
+                                color: 'rgba(255, 250, 240,0.5)',
                                 fontSize: '0.5rem',
                                 letterSpacing: '0.12em',
                                 textTransform: 'uppercase',
@@ -1243,13 +1242,12 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
                                   <button
                                     key={option.size}
                                     onClick={() => handleCall(option.size)}
-                                    className="px-3 py-1.5 rounded transition-all uppercase tracking-wider hover:brightness-110"
+                                    className="px-3 py-1.5 min-h-[44px] rounded-lg transition-all uppercase tracking-[0.12em] hover:brightness-110"
                                     style={{
-                                      background: '#B5704F',
-                                      color: '#FFFDF7',
-                                      fontSize: '0.65rem',
-                                      fontWeight: 600,
-                                      boxShadow: '0 2px 8px rgba(181,112,79,0.4)',
+                                      background: 'linear-gradient(#D4A074, #C08A5C)',
+                                      color: '#1A2137',
+                                      fontSize: '0.7rem',
+                                      fontWeight: 700,
                                       lineHeight: 1.2,
                                     }}
                                     title={`${option.label} (${option.size} tiles): ${option.matchUsed} matching + ${option.jokersUsed} joker${option.jokersUsed !== 1 ? 's' : ''}`}
@@ -1274,7 +1272,7 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
                                   {callCoaching.map(a => (
                                     <p key={a.size} style={{
                                       fontSize: '0.55rem', lineHeight: 1.35,
-                                      color: !a.fits ? '#E8A39D' : a.improves ? '#8BB59E' : 'rgba(255,253,247,0.6)',
+                                      color: !a.fits ? '#E8A39D' : a.improves ? '#D5A896' : 'rgba(255, 250, 240,0.6)',
                                     }}>
                                       <Lightbulb size={8} className="inline mr-1" style={{ verticalAlign: 'middle' }} />
                                       {a.message}
@@ -1286,7 +1284,7 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
                           )}
                           <button onClick={handleIgnore}
                             className="px-6 py-1.5 rounded transition-all uppercase tracking-wider hover:bg-white/20"
-                            style={{ background: 'rgba(255,253,247,0.12)', color: '#FFFDF7', fontSize: '0.75rem', fontWeight: 600, border: '1px solid rgba(255,253,247,0.2)' }}>
+                            style={{ background: 'rgba(255, 250, 240,0.12)', color: '#FFFAF0', fontSize: '0.75rem', fontWeight: 600, border: '1px solid rgba(255, 250, 240,0.2)' }}>
                             Ignore
                           </button>
                         </div>
@@ -1296,11 +1294,11 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
 
                   {/* Status */}
                   <div className="text-center">
-                    <p style={{ color: 'rgba(255,253,247,0.65)', fontSize: '0.7rem', maxWidth: 320 }}>
+                    <p style={{ color: 'rgba(255, 250, 240,0.65)', fontSize: '0.7rem', maxWidth: 320 }}>
                       {game.message}
                     </p>
                     <span className="inline-block mt-1 px-2 py-0.5 rounded" style={{
-                      background: 'rgba(0,0,0,0.15)', color: 'rgba(255,253,247,0.45)', fontSize: '0.6rem', letterSpacing: '0.1em',
+                      background: 'rgba(0,0,0,0.15)', color: 'rgba(255, 250, 240,0.45)', fontSize: '0.6rem', letterSpacing: '0.1em',
                     }}>
                       {tilesRemaining} {siamese ? 'in pool' : 'tiles left'}
                     </span>
@@ -1330,16 +1328,16 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
               {humanPlayer.exposures.length > 0 && (
                 <div className="flex items-center gap-2">
                   {siamese && (
-                    <span className="text-[0.4rem] uppercase tracking-wider shrink-0" style={{ color: 'rgba(255,253,247,0.3)' }}>R1</span>
+                    <span className="text-[0.4rem] uppercase tracking-wider shrink-0" style={{ color: 'rgba(255, 250, 240,0.3)' }}>R1</span>
                   )}
                   {humanPlayer.exposures.map((group, gi) => (
-                    <div key={gi} className="flex gap-0.5 px-1 py-0.5 rounded shrink-0" style={{ background: 'rgba(255,253,247,0.08)' }}>
+                    <div key={gi} className="flex gap-0.5 px-1 py-0.5 rounded shrink-0" style={{ background: 'rgba(255, 250, 240,0.08)' }}>
                       {group.map((tile) => {
                         const isClickable = clickableJokerIds.has(tile.id);
                         return (
                           <div
                             key={tile.id}
-                            className={isClickable ? 'cursor-pointer rounded-[3px] ring-2 ring-[#B5704F] animate-pulse transition-all hover:scale-110' : ''}
+                            className={isClickable ? 'cursor-pointer rounded-[3px] ring-2 ring-[#AF6B4F] animate-pulse transition-all hover:scale-110' : ''}
                             onClick={isClickable ? () => handleJokerExchangeSelect(tile.id) : undefined}
                           >
                             <TileComponent tile={tile} size="sm" />
@@ -1353,9 +1351,9 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
               {/* Rack 2 exposures (Siamese only) */}
               {siamese && humanPlayer.exposures2.length > 0 && (
                 <div className="flex items-center gap-2">
-                  <span className="text-[0.4rem] uppercase tracking-wider shrink-0" style={{ color: 'rgba(255,253,247,0.3)' }}>R2</span>
+                  <span className="text-[0.4rem] uppercase tracking-wider shrink-0" style={{ color: 'rgba(255, 250, 240,0.3)' }}>R2</span>
                   {humanPlayer.exposures2.map((group, gi) => (
-                    <div key={`r2-${gi}`} className="flex gap-0.5 px-1 py-0.5 rounded shrink-0" style={{ background: 'rgba(181,112,79,0.08)' }}>
+                    <div key={`r2-${gi}`} className="flex gap-0.5 px-1 py-0.5 rounded shrink-0" style={{ background: 'rgba(175, 107, 79,0.08)' }}>
                       {group.map((tile) => (
                         <TileComponent key={tile.id} tile={tile} size="sm" />
                       ))}
@@ -1369,25 +1367,25 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
         </div>
 
         {/* Player's Area */}
-        <div ref={playerBarRef} className="sticky bottom-0 z-20 shrink-0" style={{ background: '#FFFDF7', borderTop: '3px solid #B5704F', paddingBottom: 'env(safe-area-inset-bottom)' }}>
+        <div ref={playerBarRef} className="sticky bottom-0 z-20 shrink-0" style={{ background: '#FFFAF0', paddingBottom: 'env(safe-area-inset-bottom)' }}>
           {/* Controls — py reduced on mobile to keep full player area on-screen */}
           <div className="flex items-center justify-between gap-1 px-2 sm:px-3 py-1" style={{
-            borderBottom: '1px solid rgba(27,42,74,0.06)',
+            borderBottom: '1px solid rgba(26, 33, 55,0.06)',
           }}>
             <div className="flex items-center gap-1 sm:gap-1.5">
-              <ArrowUpDown size={12} className="sm:hidden shrink-0" style={{ color: '#6B5E4F' }} aria-hidden />
+              <ArrowUpDown size={12} className="sm:hidden shrink-0" style={{ color: '#694131' }} aria-hidden />
               <button
                 onClick={() => handleSort('rank')}
-                className={`${CTRL_BTN} hover:bg-[#F5F0E6]`}
-                style={{ color: '#1B2A4A', border: '1px solid rgba(27,42,74,0.12)' }}
+                className={`${CTRL_BTN} hover:bg-[#F5EDDF]`}
+                style={{ color: '#1A2137', background: 'rgba(26,33,55,0.06)' }}
                 aria-label="Sort by rank"
               >
                 <span className="hidden sm:inline">Sort </span>Rank
               </button>
               <button
                 onClick={() => handleSort('suit')}
-                className={`${CTRL_BTN} hover:bg-[#F5F0E6]`}
-                style={{ color: '#1B2A4A', border: '1px solid rgba(27,42,74,0.12)' }}
+                className={`${CTRL_BTN} hover:bg-[#F5EDDF]`}
+                style={{ color: '#1A2137', background: 'rgba(26,33,55,0.06)' }}
                 aria-label="Sort by suit"
               >
                 <span className="hidden sm:inline">Sort </span>Suit
@@ -1396,16 +1394,14 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
                 onClick={() => setShowAnalyze((v) => !v)}
                 className={`${CTRL_BTN} hover:brightness-110`}
                 style={{
-                  background: showAnalyze ? '#1B2A4A' : '#B5704F',
-                  color: '#FFFDF7',
-                  fontWeight: 600,
-                  border: `2px solid ${showAnalyze ? '#D4A574' : 'transparent'}`,
+                  background: showAnalyze ? '#1A2137' : 'rgba(26,33,55,0.06)',
+                  color: showAnalyze ? '#F5EDDF' : '#1A2137',
                 }}
                 title="Strategy analysis for this hand"
                 aria-label="Analyze"
                 aria-pressed={showAnalyze}
               >
-                <Lightbulb size={12} />
+                <Lightbulb size={14} />
                 <span className="hidden sm:inline">Analyze</span>
               </button>
             </div>
@@ -1415,15 +1411,11 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
                 <button
                   className={`${CTRL_BTN} hover:brightness-110 ${jokerExchangeTipActive ? 'animate-pulse' : ''}`}
                   style={{
-                    background: jokerExchangeMode ? '#1B2A4A' : jokerExchangeTipActive ? '#B5704F' : '#2D6A4F',
-                    color: '#FFFDF7',
-                    fontWeight: 600,
-                    border: `2px solid ${jokerExchangeMode ? '#B5704F' : jokerExchangeTipActive ? '#D4A574' : 'transparent'}`,
-                    boxShadow: jokerExchangeMode
-                      ? '0 0 8px rgba(181,112,79,0.4)'
-                      : jokerExchangeTipActive
-                        ? '0 0 12px rgba(181,112,79,0.6), 0 0 24px rgba(181,112,79,0.3)'
-                        : 'none',
+                    background: jokerExchangeMode ? 'rgba(26,33,55,0.06)' : '#1A2137',
+                    color: jokerExchangeMode ? '#1A2137' : '#F5EDDF',
+                    boxShadow: jokerExchangeTipActive
+                      ? '0 0 0 3px #D4A074, 0 0 16px rgba(212,160,116,0.6)'
+                      : 'none',
                   }}
                   onClick={handleJokerExchangeStart}
                   data-coach="joker-exchange"
@@ -1433,20 +1425,20 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
                 {jokerExchangeTipActive && (
                   <div className="absolute -top-8 left-1/2 -translate-x-1/2 whitespace-nowrap px-2 py-1 rounded pointer-events-none"
                     style={{
-                      background: 'rgba(181,112,79,0.95)',
-                      color: '#FFFDF7',
+                      background: 'rgba(175, 107, 79,0.95)',
+                      color: '#FFFAF0',
                       fontSize: '0.5rem',
                       fontWeight: 600,
                       letterSpacing: '0.05em',
                       boxShadow: '0 2px 8px rgba(0,0,0,0.3)',
                     }}>
                     <Lightbulb size={8} className="inline mr-1" style={{ verticalAlign: 'middle' }} />
-                    You can swap a tile for a Joker!
+                    You can swap a tile for a Joker
                     <div className="absolute top-full left-1/2 -translate-x-1/2 w-0 h-0"
                       style={{
                         borderLeft: '4px solid transparent',
                         borderRight: '4px solid transparent',
-                        borderTop: '4px solid rgba(181,112,79,0.95)',
+                        borderTop: '4px solid rgba(175, 107, 79,0.95)',
                       }}
                     />
                   </div>
@@ -1456,10 +1448,11 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
                 data-coach="mahjong"
                 className={`${CTRL_BTN} hover:brightness-110`}
                 style={{
-                  background: game.phase === 'gameOver' ? '#2D6A4F' : '#C4453E',
-                  border: '2px solid transparent',
-                  color: '#FFFDF7',
-                  fontWeight: 600,
+                  // One dealer-tile button per screen. Mahjong stays a quiet navy button,
+                  // and lights up only at game over, or with tips on when it can be declared.
+                  ...(game.phase === 'gameOver' || (tipsEnabled && isHumanDiscarding && declareMahjong(game, 0).phase === 'gameOver')
+                    ? { background: 'linear-gradient(#D4A074, #C08A5C)', color: '#1A2137' }
+                    : { background: '#1A2137', color: '#F5EDDF' }),
                   cursor: 'pointer',
                 }}
                 onClick={() => {
@@ -1478,9 +1471,9 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
 
             <div className="hidden sm:flex items-center gap-1.5">
               <div className="px-2 py-0.5 rounded" style={{
-                background: '#F5F0E6',
+                background: '#F5EDDF',
                 fontSize: '0.6rem',
-                color: '#1B2A4A',
+                color: '#1A2137',
                 fontWeight: 600,
                 letterSpacing: '0.08em',
               }}>
@@ -1488,8 +1481,8 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
               </div>
               {humanPlayer.exposures.length > 0 && (
                 <span className="text-[0.55rem] px-1.5 py-0.5 rounded" style={{
-                  background: '#F5F0E6',
-                  color: '#6B5E4F',
+                  background: '#F5EDDF',
+                  color: '#694131',
                 }}>
                   {humanPlayer.exposures.length} exp
                 </span>
@@ -1511,8 +1504,8 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
                   <div key={rackNum}
                     className="relative transition-all"
                     style={{
-                      background: rackLocked ? '#EDF4EE' : isActive ? '#FFFDF7' : '#F5F0E6',
-                      borderTop: rackLocked ? '2px solid #2D6A4F' : isActive ? '2px solid #B5704F' : '1px solid rgba(27,42,74,0.06)',
+                      background: rackLocked ? '#EDF4EE' : isActive ? '#FFFAF0' : '#F5EDDF',
+                      borderTop: rackLocked ? '2px solid #163224' : isActive ? '2px solid #AF6B4F' : '1px solid rgba(26, 33, 55,0.06)',
                       cursor: rackLocked || isActive ? 'default' : 'pointer',
                     }}
                     onClick={!rackLocked && !isActive ? () => handleSwitchRack(rackNum) : undefined}
@@ -1520,36 +1513,36 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
                     {/* Rack label */}
                     <div className="flex items-center gap-2 px-3 py-0.5">
                       <span className="text-[0.5rem] uppercase tracking-[0.12em]" style={{
-                        color: rackLocked ? '#2D6A4F' : isActive ? '#B5704F' : '#8B9D83',
+                        color: rackLocked ? '#163224' : isActive ? '#AF6B4F' : '#694131',
                         fontWeight: 700,
                       }}>
                         {rackLabel}
                       </span>
                       {rackLocked && (
                         <span className="text-[0.45rem] px-1.5 py-0.5 rounded" style={{
-                          background: 'rgba(45,106,79,0.12)',
-                          color: '#2D6A4F',
+                          background: 'rgba(22, 50, 36,0.12)',
+                          color: '#163224',
                         }}>
                           Mahjong locked
                         </span>
                       )}
                       <span className="text-[0.45rem] px-1.5 py-0.5 rounded" style={{
-                        background: rackLocked ? 'rgba(45,106,79,0.08)' : isActive ? 'rgba(181,112,79,0.1)' : 'rgba(139,157,131,0.1)',
-                        color: rackLocked ? '#2D6A4F' : isActive ? '#B5704F' : '#8B9D83',
+                        background: rackLocked ? 'rgba(22, 50, 36,0.08)' : isActive ? 'rgba(175, 107, 79,0.1)' : 'rgba(105, 65, 49,0.1)',
+                        color: rackLocked ? '#163224' : isActive ? '#AF6B4F' : '#694131',
                       }}>
                         {rackHand.length} tiles
                       </span>
                       {rackExposures.length > 0 && (
                         <span className="text-[0.45rem] px-1.5 py-0.5 rounded" style={{
-                          background: 'rgba(45,106,79,0.08)',
-                          color: '#2D6A4F',
+                          background: 'rgba(22, 50, 36,0.08)',
+                          color: '#163224',
                         }}>
                           {rackExposures.length} exp
                         </span>
                       )}
                       {!rackLocked && !isActive && (
-                        <span className="text-[0.45rem] ml-auto" style={{ color: '#8B9D83' }}>
-                          Click to switch
+                        <span className="text-[0.45rem] ml-auto" style={{ color: '#694131' }}>
+                          Tap to switch
                         </span>
                       )}
                     </div>
@@ -1581,13 +1574,13 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
                                 <button
                                   className="absolute -top-2 left-1/2 -translate-x-1/2 w-4 h-4 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity z-20"
                                   style={{
-                                    background: '#1B2A4A',
-                                    border: '1px solid rgba(255,253,247,0.3)',
+                                    background: '#1A2137',
+                                    border: '1px solid rgba(255, 250, 240,0.3)',
                                   }}
                                   onClick={(e) => { e.stopPropagation(); handleMoveTileToOtherRack(index, rackNum); }}
                                   title={`Move to ${rackNum === 1 ? 'Rack 2' : 'Rack 1'}`}
                                 >
-                                  <ArrowUpDown size={8} style={{ color: '#FFFDF7' }} />
+                                  <ArrowUpDown size={8} style={{ color: '#FFFAF0' }} />
                                 </button>
                               )}
                             </DraggableHandTile>
@@ -1635,7 +1628,7 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
                     data-tile-id={tile.id}
                     className="relative"
                     style={isAnalyzeHovered ? {
-                      outline: '3px solid #B5704F',
+                      outline: '3px solid #AF6B4F',
                       outlineOffset: 2,
                       borderRadius: 6,
                       zIndex: 5,
@@ -1653,13 +1646,13 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
                         size="lg"
                         scale={rackTileScale}
                         selected={isCharlestonSelected || game.selectedTileIndex === index}
-                        selectedColor={isCharlestonSelected ? '#B5704F' : undefined}
+                        selectedColor={isCharlestonSelected ? '#AF6B4F' : undefined}
                         interactive
                       />
                       {isCharlestonSelected && (
                         <div className="absolute -top-1 -right-1 w-4 h-4 rounded-full flex items-center justify-center z-10"
-                          style={{ background: '#B5704F', border: '2px solid #FFFDF7', boxShadow: '0 1px 4px rgba(0,0,0,0.3)' }}>
-                          <span style={{ color: '#FFFDF7', fontSize: '0.5rem', fontWeight: 700 }}>
+                          style={{ background: '#AF6B4F', border: '2px solid #FFFAF0', boxShadow: '0 1px 4px rgba(0,0,0,0.3)' }}>
+                          <span style={{ color: '#FFFAF0', fontSize: '0.5rem', fontWeight: 700 }}>
                             {charlestonSelected.indexOf(tile.id) + 1}
                           </span>
                         </div>
@@ -1676,7 +1669,7 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
           <div className="px-2 overflow-hidden whitespace-nowrap [&>div]:truncate" style={{ height: 14 }}>
           {game.phase === 'charleston' && charlestonSubPhase === 'selecting' && (
             <div className="text-center pb-1" style={{
-              color: '#B5704F',
+              color: '#AF6B4F',
               fontSize: '0.55rem',
               letterSpacing: '0.05em',
               fontWeight: 600,
@@ -1686,37 +1679,37 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
           )}
           {game.phase === 'charleston' && charlestonSubPhase === 'courtesy' && (
             <div className="text-center pb-1" style={{
-              color: '#D4A574',
+              color: '#D4A074',
               fontSize: '0.55rem',
               letterSpacing: '0.05em',
               fontWeight: 600,
             }}>
-              Courtesy Pass — select 0–3 tiles to exchange with player across &middot; {charlestonSelected.length}/3
+              Courtesy Pass: select 0–3 tiles to exchange with player across &middot; {charlestonSelected.length}/3
             </div>
           )}
           {blankTradeMode && (
             <div className="text-center pb-1" style={{
-              color: '#B5704F',
+              color: '#AF6B4F',
               fontSize: '0.55rem',
               letterSpacing: '0.05em',
               fontWeight: 600,
             }}>
-Blank selected — tap a discard above to take it, or choose Discard Blank
+Blank selected: tap a discard above to take it, or choose Discard Blank
             </div>
           )}
           {jokerExchangeMode && (
             <div className="text-center pb-1" style={{
-              color: '#B5704F',
+              color: '#AF6B4F',
               fontSize: '0.55rem',
               letterSpacing: '0.05em',
               fontWeight: 600,
             }}>
-              Joker Exchange active — click a highlighted Joker in any exposed set
+              Joker Exchange active: tap a highlighted Joker in any exposed set
             </div>
           )}
           {!blankTradeMode && !jokerExchangeMode && game.turnPhase === 'discarding' && game.currentPlayerIndex === 0 && game.phase === 'playing' && (
             <div className="text-center pb-1" style={{
-              color: game.selectedTileIndex !== null ? '#B5704F' : '#8B9D83',
+              color: game.selectedTileIndex !== null ? '#AF6B4F' : '#694131',
               fontSize: '0.55rem',
               letterSpacing: '0.05em',
               fontWeight: game.selectedTileIndex !== null ? 600 : 400,
@@ -1731,14 +1724,14 @@ Blank selected — tap a discard above to take it, or choose Discard Blank
 
           {/* Plan Bar - Quick Reference Hands */}
           <div className="px-2 pb-1.5 overflow-x-auto" style={{
-            borderTop: '1px solid rgba(27,42,74,0.06)',
+            borderTop: '1px solid rgba(26, 33, 55,0.06)',
             background: '#FAF7F0',
           }}>
             <div className="flex items-stretch gap-1.5 min-h-[28px]">
               {/* Label */}
-              <div className="flex items-center shrink-0 pr-1" style={{ borderRight: '1px solid rgba(27,42,74,0.06)' }}>
+              <div className="flex items-center shrink-0 pr-1" style={{ borderRight: '1px solid rgba(26, 33, 55,0.06)' }}>
                 <span className="text-[0.5rem] uppercase tracking-[0.12em]" style={{
-                  color: '#8B9D83',
+                  color: '#694131',
                   fontWeight: 600,
                   writingMode: hasPlanHands ? 'vertical-rl' : undefined,
                   textOrientation: hasPlanHands ? 'mixed' : undefined,
@@ -1754,9 +1747,9 @@ Blank selected — tap a discard above to take it, or choose Discard Blank
                 planHands.map((plan, index) => {
                   const label = (['A', 'B', 'C'] as const)[index];
                   const planColors = {
-                    A: { bg: '#B5704F', border: 'rgba(181,112,79,0.2)' },
-                    B: { bg: '#1B2A4A', border: 'rgba(27,42,74,0.15)' },
-                    C: { bg: '#2D6A4F', border: 'rgba(45,106,79,0.15)' },
+                    A: { bg: '#AF6B4F', border: 'rgba(175, 107, 79,0.2)' },
+                    B: { bg: '#1A2137', border: 'rgba(26, 33, 55,0.15)' },
+                    C: { bg: '#163224', border: 'rgba(22, 50, 36,0.15)' },
                   };
                   const pc = planColors[label];
 
@@ -1765,21 +1758,21 @@ Blank selected — tap a discard above to take it, or choose Discard Blank
                       <button
                         key={`empty-${index}`}
                         onClick={() => setShowNMJL(true)}
-                        className="flex items-center gap-1.5 px-2 py-1 rounded transition-colors hover:bg-[#F5F0E6] shrink-0"
+                        className="flex items-center gap-1.5 px-2 py-1 rounded transition-colors hover:bg-[#F5EDDF] shrink-0"
                         style={{
-                          border: `1px dashed rgba(139,157,131,0.35)`,
+                          border: `1px dashed rgba(105, 65, 49,0.35)`,
                           minWidth: 80,
                         }}
                       >
                         <span className="w-4 h-4 rounded-full flex items-center justify-center shrink-0" style={{
-                          background: 'rgba(139,157,131,0.15)',
-                          color: '#8B9D83',
+                          background: 'rgba(105, 65, 49,0.15)',
+                          color: '#694131',
                           fontSize: '0.5rem',
                           fontWeight: 700,
                         }}>
                           {label}
                         </span>
-                        <span style={{ color: '#8B9D83', fontSize: '0.5rem', letterSpacing: '0.05em' }}>
+                        <span style={{ color: '#694131', fontSize: '0.5rem', letterSpacing: '0.05em' }}>
                           + Add hand
                         </span>
                       </button>
@@ -1791,13 +1784,13 @@ Blank selected — tap a discard above to take it, or choose Discard Blank
                       key={`plan-${index}`}
                       className="flex items-center gap-1.5 px-2 py-1 rounded shrink-0 group"
                       style={{
-                        background: '#FFFDF7',
+                        background: '#FFFAF0',
                         border: `1px solid ${pc.border}`,
                       }}
                     >
                       <span className="w-4 h-4 rounded-full flex items-center justify-center shrink-0" style={{
                         background: pc.bg,
-                        color: '#FFFDF7',
+                        color: '#FFFAF0',
                         fontSize: '0.5rem',
                         fontWeight: 700,
                       }}>
@@ -1808,13 +1801,13 @@ Blank selected — tap a discard above to take it, or choose Discard Blank
                           <PatternDisplayCompact pattern={plan.pattern} colorPattern={plan.colorPattern} />
                           {plan.concealed && (
                             <span className="text-[0.45rem] px-1 rounded" style={{
-                              background: 'rgba(181,112,79,0.1)',
-                              color: '#B5704F',
+                              background: 'rgba(175, 107, 79,0.1)',
+                              color: '#AF6B4F',
                               fontWeight: 700,
                             }}>C</span>
                           )}
                         </div>
-                        <span style={{ color: '#8B9D83', fontSize: '0.45rem', letterSpacing: '0.05em' }}>
+                        <span style={{ color: '#694131', fontSize: '0.45rem', letterSpacing: '0.05em' }}>
                           {plan.category} &middot; {plan.value}pt
                         </span>
                       </div>
@@ -1826,8 +1819,8 @@ Blank selected — tap a discard above to take it, or choose Discard Blank
                         aria-label={`Remove Plan ${label}`}
                       >
                         <span className="w-[18px] h-[18px] rounded-full flex items-center justify-center" style={{
-                          background: 'rgba(196,69,62,0.12)',
-                          color: '#C4453E',
+                          background: 'rgba(175, 107, 79,0.12)',
+                          color: '#AF6B4F',
                           fontSize: '0.8rem',
                           lineHeight: 1,
                         }}>&times;</span>
@@ -1839,14 +1832,14 @@ Blank selected — tap a discard above to take it, or choose Discard Blank
                 /* Empty state */
                 <button
                   onClick={() => setShowNMJL(true)}
-                  className="flex items-center gap-2 px-3 py-1 rounded transition-colors hover:bg-[#F5F0E6]"
+                  className="flex items-center gap-2 px-3 py-1 rounded transition-colors hover:bg-[#F5EDDF]"
                   style={{
-                    border: '1px dashed rgba(139,157,131,0.35)',
+                    border: '1px dashed rgba(105, 65, 49,0.35)',
                   }}
                 >
-                  <BookOpen size={10} style={{ color: '#8B9D83' }} />
-                  <span style={{ color: '#8B9D83', fontSize: '0.55rem', letterSpacing: '0.05em' }}>
-                    Open NMJL Card to add Plan A, B, C hands for quick reference
+                  <BookOpen size={10} style={{ color: '#694131' }} />
+                  <span style={{ color: '#694131', fontSize: '0.55rem', letterSpacing: '0.05em' }}>
+                    Open the Card and tap + Plan to keep up to 3 hands here
                   </span>
                 </button>
               )}
@@ -1860,122 +1853,122 @@ Blank selected — tap a discard above to take it, or choose Discard Blank
 
       {showHelp && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4"
-          style={{ background: 'rgba(27,42,74,0.75)' }}
+          style={{ background: 'rgba(26, 33, 55,0.75)' }}
           onClick={() => setShowHelp(false)}>
           <div className="rounded-lg p-4 sm:p-6 max-w-md w-full"
-            style={{ background: '#FFFDF7', maxHeight: '80vh', overflow: 'auto' }}
+            style={{ background: '#FFFAF0', maxHeight: '80vh', overflow: 'auto' }}
             onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-4">
-              <h3 className="uppercase tracking-[0.1em]" style={{
+              <h3 className="" style={{
                 fontFamily: "'Jost', sans-serif",
-                color: '#1B2A4A',
-                fontSize: '1.1rem',
-                fontWeight: 600,
+                color: '#1A2137',
+                fontSize: '1.59rem',
+                fontWeight: 300,
               }}>
-                Tile Key &amp; How to Play
+                Tile key and how to play
               </h3>
               <button onClick={() => setShowHelp(false)}
-                className="w-6 h-6 flex items-center justify-center rounded hover:bg-[#F5F0E6]"
-                style={{ color: '#6B5E4F', fontSize: '1.2rem' }}>&times;</button>
+                className="w-6 h-6 flex items-center justify-center rounded hover:bg-[#F5EDDF]"
+                style={{ color: '#694131', fontSize: '1.2rem' }}>&times;</button>
             </div>
-            <div className="space-y-3" style={{ color: '#6B5E4F', fontSize: '0.75rem', lineHeight: 1.6 }}>
+            <div className="space-y-3" style={{ color: '#694131', fontSize: '0.75rem', lineHeight: 1.6 }}>
               {/* Cheat sheet: where things are and what to remember, from the lessons */}
-              <details className="rounded-md p-2" style={{ background: '#F5F0E6' }}>
-                <summary className="cursor-pointer uppercase tracking-[0.1em]" style={{ color: '#1B2A4A', fontWeight: 700, fontSize: '0.65rem' }}>Cheat sheet: where things are</summary>
+              <details className="rounded-md p-2" style={{ background: '#F5EDDF' }}>
+                <summary className="cursor-pointer uppercase tracking-[0.1em]" style={{ color: '#1A2137', fontWeight: 700, fontSize: '0.65rem' }}>Cheat sheet: where things are</summary>
                 <div className="pt-2"><CheatSheet compact /></div>
               </details>
               {/* Tile Key */}
               <div>
-                <p className="mb-1.5 uppercase tracking-[0.1em]" style={{ color: '#B5704F', fontWeight: 700, fontSize: '0.6rem' }}>Tile Key</p>
+                <p className="mb-1.5 uppercase tracking-[0.1em]" style={{ color: '#AF6B4F', fontWeight: 700, fontSize: '0.6rem' }}>Tile Key</p>
                 <TileKey showBlanks={(config.blankCount ?? 0) > 0} />
               </div>
               {/* Terminology */}
-              <div style={{ borderTop: '1px solid rgba(27,42,74,0.08)', paddingTop: '0.5rem' }}>
-                <p className="mb-1.5 uppercase tracking-[0.1em]" style={{ color: '#B5704F', fontWeight: 700, fontSize: '0.6rem' }}>Terminology</p>
+              <div style={{ borderTop: '1px solid rgba(26, 33, 55,0.08)', paddingTop: '0.5rem' }}>
+                <p className="mb-1.5 uppercase tracking-[0.1em]" style={{ color: '#AF6B4F', fontWeight: 700, fontSize: '0.6rem' }}>Terminology</p>
                 <div className="grid grid-cols-2 gap-x-4 gap-y-0.5" style={{ fontSize: '0.7rem' }}>
-                  <span><strong style={{ color: '#1B2A4A' }}>Run</strong> — consecutive numbers</span>
-                  <span><strong style={{ color: '#1B2A4A' }}>Pair</strong> — 2 like tiles</span>
-                  <span><strong style={{ color: '#1B2A4A' }}>Pung</strong> — 3 like tiles</span>
-                  <span><strong style={{ color: '#1B2A4A' }}>Kong</strong> — 4 like tiles</span>
-                  <span><strong style={{ color: '#1B2A4A' }}>Quint</strong> — 5 like tiles</span>
-                  <span><strong style={{ color: '#1B2A4A' }}>Sextet</strong> — 6 like tiles</span>
-                  <span><strong style={{ color: '#1B2A4A' }}>F</strong> — Flower</span>
-                  <span><strong style={{ color: '#1B2A4A' }}>D</strong> — Dragon</span>
-                  <span><strong style={{ color: '#1B2A4A' }}>X</strong> — Exposed</span>
-                  <span><strong style={{ color: '#1B2A4A' }}>C</strong> — Concealed</span>
+                  <span><strong style={{ color: '#1A2137' }}>Run</strong>: consecutive numbers</span>
+                  <span><strong style={{ color: '#1A2137' }}>Pair</strong>: 2 like tiles</span>
+                  <span><strong style={{ color: '#1A2137' }}>Pung</strong>: 3 like tiles</span>
+                  <span><strong style={{ color: '#1A2137' }}>Kong</strong>: 4 like tiles</span>
+                  <span><strong style={{ color: '#1A2137' }}>Quint</strong>: 5 like tiles</span>
+                  <span><strong style={{ color: '#1A2137' }}>Sextet</strong>: 6 like tiles</span>
+                  <span><strong style={{ color: '#1A2137' }}>F</strong>: Flower</span>
+                  <span><strong style={{ color: '#1A2137' }}>D</strong>: Dragon</span>
+                  <span><strong style={{ color: '#1A2137' }}>X</strong>: Exposed</span>
+                  <span><strong style={{ color: '#1A2137' }}>C</strong>: Concealed</span>
                 </div>
               </div>
 
-              <div style={{ borderTop: '1px solid rgba(27,42,74,0.08)', paddingTop: '0.5rem' }}>
-                <p className="mb-1 uppercase tracking-[0.1em]" style={{ color: '#B5704F', fontWeight: 700, fontSize: '0.6rem' }}>Tile Suits &amp; Matching Dragons</p>
+              <div style={{ borderTop: '1px solid rgba(26, 33, 55,0.08)', paddingTop: '0.5rem' }}>
+                <p className="mb-1 uppercase tracking-[0.1em]" style={{ color: '#AF6B4F', fontWeight: 700, fontSize: '0.6rem' }}>Tile Suits &amp; Matching Dragons</p>
                 <div className="grid grid-cols-1 gap-0.5" style={{ fontSize: '0.7rem' }}>
-                  <span><span style={{ color: '#2D6A4F', fontWeight: 700 }}>Bamboo (Bam)</span> — matches <span style={{ color: '#2D6A4F', fontWeight: 700 }}>Green Dragon</span></span>
-                  <span><span style={{ color: '#1B2A4A', fontWeight: 700 }}>Character (Crak)</span> — matches <span style={{ color: '#C4453E', fontWeight: 700 }}>Red Dragon</span></span>
-                  <span><span style={{ color: '#B5704F', fontWeight: 700 }}>Dot</span> — matches <span style={{ color: '#8B9D83', fontWeight: 700 }}>White/Soap Dragon</span></span>
+                  <span><span style={{ color: '#163224', fontWeight: 700 }}>Bamboo (Bam)</span>: matches <span style={{ color: '#163224', fontWeight: 700 }}>Green Dragon</span></span>
+                  <span><span style={{ color: '#1A2137', fontWeight: 700 }}>Character (Crak)</span>: matches <span style={{ color: '#C4453E', fontWeight: 700 }}>Red Dragon</span></span>
+                  <span><span style={{ color: '#AF6B4F', fontWeight: 700 }}>Dot</span>: matches <span style={{ color: '#694131', fontWeight: 700 }}>White/Soap Dragon</span></span>
                 </div>
               </div>
 
-              <div style={{ borderTop: '1px solid rgba(27,42,74,0.08)', paddingTop: '0.5rem' }}>
-                <p className="mb-1 uppercase tracking-[0.1em]" style={{ color: '#B5704F', fontWeight: 700, fontSize: '0.6rem' }}>Dealing</p>
+              <div style={{ borderTop: '1px solid rgba(26, 33, 55,0.08)', paddingTop: '0.5rem' }}>
+                <p className="mb-1 uppercase tracking-[0.1em]" style={{ color: '#AF6B4F', fontWeight: 700, fontSize: '0.6rem' }}>Dealing</p>
                 <p>
                   {config.playerCount === 1
-                    ? <>Solo practice starts with <strong style={{ color: '#1B2A4A' }}>13 tiles</strong>, then uses Charleston-style redraws before normal draw-and-discard play.</>
+                    ? <>Solo practice starts with <strong style={{ color: '#1A2137' }}>13 tiles</strong>, then uses Charleston-style redraws before normal draw-and-discard play.</>
                     : config.playerCount === 2
-                      ? <>Siamese deals <strong style={{ color: '#1B2A4A' }}>28 tiles to East</strong> and <strong style={{ color: '#1B2A4A' }}>27 to the opponent</strong>. There is no Charleston.</>
-                      : <>East receives <strong style={{ color: '#1B2A4A' }}>14 tiles</strong>, all other players 13. East discards first without drawing.</>}
+                      ? <>Siamese deals <strong style={{ color: '#1A2137' }}>28 tiles to East</strong> and <strong style={{ color: '#1A2137' }}>27 to the opponent</strong>. There is no Charleston.</>
+                      : <>East receives <strong style={{ color: '#1A2137' }}>14 tiles</strong>, all other players 13. East discards first without drawing.</>}
                 </p>
               </div>
 
-              <div style={{ borderTop: '1px solid rgba(27,42,74,0.08)', paddingTop: '0.5rem' }}>
-                <p className="mb-1 uppercase tracking-[0.1em]" style={{ color: '#B5704F', fontWeight: 700, fontSize: '0.6rem' }}>Charleston</p>
+              <div style={{ borderTop: '1px solid rgba(26, 33, 55,0.08)', paddingTop: '0.5rem' }}>
+                <p className="mb-1 uppercase tracking-[0.1em]" style={{ color: '#AF6B4F', fontWeight: 700, fontSize: '0.6rem' }}>Charleston</p>
                 {config.playerCount === 2 ? (
                   <p>Siamese skips the Charleston entirely so play starts immediately after the 28/27 tile deal.</p>
                 ) : config.playerCount === 3 ? (
                   <p>This 3-player mode follows the official NMJL shortcut: no Charleston and no courtesy pass.</p>
                 ) : (
                   <>
-                    <p><strong style={{ color: '#1B2A4A' }}>1st Charleston</strong> (compulsory): Pass 3 tiles Right → Across → Left.</p>
-                    <p><strong style={{ color: '#1B2A4A' }}>2nd Charleston</strong> (optional): Left → Across → Right.</p>
-                    <p><strong style={{ color: '#1B2A4A' }}>Courtesy Pass</strong> (optional): Exchange 0–3 tiles with player across after Charleston.</p>
-                    <p style={{ color: '#C4453E' }}>Jokers may <strong>never</strong> be passed during Charleston.</p>
+                    <p><strong style={{ color: '#1A2137' }}>1st Charleston</strong> (compulsory): Pass 3 tiles Right → Across → Left.</p>
+                    <p><strong style={{ color: '#1A2137' }}>2nd Charleston</strong> (optional): Left → Across → Right.</p>
+                    <p><strong style={{ color: '#1A2137' }}>Courtesy Pass</strong> (optional): Exchange 0–3 tiles with player across after Charleston.</p>
+                    <p style={{ color: '#AF6B4F' }}>Jokers may <strong>never</strong> be passed during Charleston.</p>
                   </>
                 )}
               </div>
 
-              <div style={{ borderTop: '1px solid rgba(27,42,74,0.08)', paddingTop: '0.5rem' }}>
-                <p className="mb-1 uppercase tracking-[0.1em]" style={{ color: '#B5704F', fontWeight: 700, fontSize: '0.6rem' }}>Gameplay</p>
-                <p>Players draw and discard in turn. Click a tile once to select, click again to discard.</p>
-                <p><strong style={{ color: '#1B2A4A' }}>Reorder:</strong> Click and drag any tile in your hand to rearrange your rack.</p>
-                <p><strong style={{ color: '#1B2A4A' }}>Blank Tiles</strong> (if added in settings): on your turn, tap a blank, then either tap any discard to take it or choose Discard Blank. A blank is never a Joker, cannot take a discarded Joker, cannot be passed in the Charleston, cannot be called once discarded, and you cannot declare Mahjong while holding one.</p>
+              <div style={{ borderTop: '1px solid rgba(26, 33, 55,0.08)', paddingTop: '0.5rem' }}>
+                <p className="mb-1 uppercase tracking-[0.1em]" style={{ color: '#AF6B4F', fontWeight: 700, fontSize: '0.6rem' }}>Gameplay</p>
+                <p>Players draw and discard in turn. Tap a tile once to lift it, tap it again to discard.</p>
+                <p><strong style={{ color: '#1A2137' }}>Reorder:</strong> Drag any tile in your hand to rearrange your rack.</p>
+                <p><strong style={{ color: '#1A2137' }}>Blank Tiles</strong> (if added in settings): on your turn, tap a blank, then either tap any discard to take it or choose Discard Blank. A blank is never a Joker, cannot take a discarded Joker, cannot be passed in the Charleston, cannot be called once discarded, and you cannot declare Mahjong while holding one.</p>
               </div>
 
-              <div style={{ borderTop: '1px solid rgba(27,42,74,0.08)', paddingTop: '0.5rem' }}>
-                <p className="mb-1 uppercase tracking-[0.1em]" style={{ color: '#B5704F', fontWeight: 700, fontSize: '0.6rem' }}>Joker Rules</p>
-                <p>Jokers substitute in <strong style={{ color: '#1B2A4A' }}>Pungs, Kongs, Quints, and Sextets</strong> (groups of 3+).</p>
-                <p style={{ color: '#C4453E' }}>Jokers may <strong>never</strong> be used in a single tile or any part of a pair.</p>
-                <p><strong style={{ color: '#1B2A4A' }}>Joker Exchange:</strong> During your turn, use the "Joker Exchange" button to swap a matching tile from your hand for a Joker in any player's exposed set.</p>
+              <div style={{ borderTop: '1px solid rgba(26, 33, 55,0.08)', paddingTop: '0.5rem' }}>
+                <p className="mb-1 uppercase tracking-[0.1em]" style={{ color: '#AF6B4F', fontWeight: 700, fontSize: '0.6rem' }}>Joker Rules</p>
+                <p>Jokers substitute in <strong style={{ color: '#1A2137' }}>Pungs, Kongs, Quints, and Sextets</strong> (groups of 3+).</p>
+                <p style={{ color: '#AF6B4F' }}>Jokers may <strong>never</strong> be used in a single tile or any part of a pair.</p>
+                <p><strong style={{ color: '#1A2137' }}>Joker Exchange:</strong> During your turn, use the "Joker Exchange" button to swap a matching tile from your hand for a Joker in any player's exposed set.</p>
               </div>
 
-              <div style={{ borderTop: '1px solid rgba(27,42,74,0.08)', paddingTop: '0.5rem' }}>
-                <p className="mb-1 uppercase tracking-[0.1em]" style={{ color: '#B5704F', fontWeight: 700, fontSize: '0.6rem' }}>Claiming Discards</p>
-                <p>When an opponent discards, you have <strong style={{ color: '#1B2A4A' }}>{callWindowSeconds} seconds</strong> to claim. You can use matching tiles and/or Jokers from your hand to form the group.</p>
-                <p><strong style={{ color: '#1B2A4A' }}>Group sizes:</strong> Choose Pung (3), Kong (4), Quint (5), or Sextet (6) when calling. Each button shows how many Jokers will be used.</p>
-                <p><strong style={{ color: '#1B2A4A' }}>Priority:</strong> Mahjong claims always beat exposure claims. For equal claims, next-in-turn has preference.</p>
+              <div style={{ borderTop: '1px solid rgba(26, 33, 55,0.08)', paddingTop: '0.5rem' }}>
+                <p className="mb-1 uppercase tracking-[0.1em]" style={{ color: '#AF6B4F', fontWeight: 700, fontSize: '0.6rem' }}>Claiming Discards</p>
+                <p>When an opponent discards, you have <strong style={{ color: '#1A2137' }}>{callWindowSeconds} seconds</strong> to claim. You can use matching tiles and/or Jokers from your hand to form the group.</p>
+                <p><strong style={{ color: '#1A2137' }}>Group sizes:</strong> Choose Pung (3), Kong (4), Quint (5), or Sextet (6) when calling. Each button shows how many Jokers will be used.</p>
+                <p><strong style={{ color: '#1A2137' }}>Priority:</strong> Mahjong claims always beat exposure claims. For equal claims, next-in-turn has preference.</p>
               </div>
 
-              <div style={{ borderTop: '1px solid rgba(27,42,74,0.08)', paddingTop: '0.5rem' }}>
-                <p className="mb-1 uppercase tracking-[0.1em]" style={{ color: '#B5704F', fontWeight: 700, fontSize: '0.6rem' }}>Pacing &amp; Pause</p>
-                <p>Opponents take about <strong style={{ color: '#1B2A4A' }}>{OPPONENT_DECISION_SECONDS} seconds</strong> to choose a discard or joker exchange line, giving you time to read table state.</p>
-                <p>Use the <strong style={{ color: '#1B2A4A' }}>Pause</strong> button at any time to freeze timers, turn progress, and countdowns until you resume.</p>
+              <div style={{ borderTop: '1px solid rgba(26, 33, 55,0.08)', paddingTop: '0.5rem' }}>
+                <p className="mb-1 uppercase tracking-[0.1em]" style={{ color: '#AF6B4F', fontWeight: 700, fontSize: '0.6rem' }}>Pacing &amp; Pause</p>
+                <p>Opponents take about <strong style={{ color: '#1A2137' }}>{OPPONENT_DECISION_SECONDS} seconds</strong> to choose a discard or joker exchange line, giving you time to read table state.</p>
+                <p>Use the <strong style={{ color: '#1A2137' }}>Pause</strong> button at any time to freeze timers, turn progress, and countdowns until you resume.</p>
               </div>
 
-              <div style={{ borderTop: '1px solid rgba(27,42,74,0.08)', paddingTop: '0.5rem' }}>
-                <p className="mb-1 uppercase tracking-[0.1em]" style={{ color: '#B5704F', fontWeight: 700, fontSize: '0.6rem' }}>Winning</p>
-                <p>Declare <strong style={{ color: '#1B2A4A' }}>Mahjong</strong> when your hand matches a pattern on the NMJL card. Any tile except a Joker may be called for Mahjong.</p>
+              <div style={{ borderTop: '1px solid rgba(26, 33, 55,0.08)', paddingTop: '0.5rem' }}>
+                <p className="mb-1 uppercase tracking-[0.1em]" style={{ color: '#AF6B4F', fontWeight: 700, fontSize: '0.6rem' }}>Winning</p>
+                <p>Declare <strong style={{ color: '#1A2137' }}>Mahjong</strong> when your hand matches a pattern on the NMJL card. Any tile except a Joker may be called for Mahjong.</p>
                 {config.playerCount === 2 && (
                   <p>In Siamese, you can lock a completed rack with Mahjong and keep playing the other rack. You win the game once both racks are complete.</p>
                 )}
-                <p>Tap <strong style={{ color: '#1B2A4A' }}>Card</strong> at the top of the screen to view the NMJL reference card and plan hands.</p>
+                <p>Tap <strong style={{ color: '#1A2137' }}>Card</strong> at the top of the screen to view the NMJL reference card and plan hands.</p>
               </div>
             </div>
           </div>
@@ -1989,13 +1982,13 @@ Blank selected — tap a discard above to take it, or choose Discard Blank
         <div className="fixed inset-0 z-40 flex items-center justify-center p-4 pointer-events-none" style={{ background: 'rgba(17,18,30,0.4)' }}>
           <div
             className="rounded-xl px-5 py-4 text-center pointer-events-auto"
-            style={{ background: 'rgba(27,42,74,0.92)', border: '1px solid rgba(212,165,116,0.35)', boxShadow: '0 12px 32px rgba(0,0,0,0.35)' }}
+            style={{ background: 'rgba(26, 33, 55,0.92)', border: '1px solid rgba(212,165,116,0.35)', boxShadow: '0 12px 32px rgba(0,0,0,0.35)' }}
           >
-            <div className="flex items-center justify-center gap-2 mb-2" style={{ color: '#FFFDF7' }}>
+            <div className="flex items-center justify-center gap-2 mb-2" style={{ color: '#FFFAF0' }}>
               <Pause size={16} />
               <span className="uppercase tracking-[0.14em]" style={{ fontSize: '0.72rem', fontWeight: 700 }}>Game Paused</span>
             </div>
-            <p style={{ color: 'rgba(255,253,247,0.72)', fontSize: '0.72rem', maxWidth: 260 }}>
+            <p style={{ color: 'rgba(255, 250, 240,0.72)', fontSize: '0.72rem', maxWidth: 260 }}>
               Timers and turn progress are frozen. Tap Resume in the top bar to continue from this exact state.
             </p>
           </div>
@@ -2074,25 +2067,25 @@ function CharlestonUI({
   return (
     <div className="flex flex-col items-center gap-3 w-full max-w-md">
       {lastPassNote && subPhase !== 'pre' && subPhase !== 'selecting' && (
-        <p className="text-center" style={{ color: '#8BB59E', fontSize: '0.65rem' }}>{lastPassNote}</p>
+        <p className="text-center" style={{ color: '#D5A896', fontSize: '0.65rem' }}>{lastPassNote}</p>
       )}
       {subPhase === 'pre' && (
         <div className="rounded-lg p-5 text-center" style={{
           background: 'rgba(0,0,0,0.35)',
-          border: '1px solid rgba(181,112,79,0.3)',
+          border: '1px solid rgba(175, 107, 79,0.3)',
           boxShadow: '0 4px 20px rgba(0,0,0,0.3)',
         }}>
           <StarburstIcon />
-          <h3 className="mt-2 mb-1 uppercase tracking-[0.12em]" style={{
+          <h3 className="mt-2 mb-1" style={{
             fontFamily: "'Jost', sans-serif",
-            color: '#FFFDF7',
-            fontSize: '1rem',
-            fontWeight: 700,
+            color: '#FFFAF0',
+            fontSize: '1.45rem',
+            fontWeight: 300,
           }}>
             The Charleston
           </h3>
           <p className="mb-3" style={{
-            color: 'rgba(255,253,247,0.6)',
+            color: 'rgba(255, 250, 240,0.6)',
             fontSize: '0.7rem',
             lineHeight: 1.5,
             maxWidth: 280,
@@ -2104,23 +2097,23 @@ function CharlestonUI({
             <button
               onClick={onStart}
               data-coach="charleston-start"
-              className="px-8 py-2 rounded uppercase tracking-wider transition-all hover:brightness-110"
+              className="px-8 h-[52px] rounded-lg uppercase tracking-[0.16em] transition-all hover:brightness-110"
               style={{
-                background: 'linear-gradient(135deg, #B5704F, #C4805F)',
-                color: '#FFFDF7',
-                fontSize: '0.8rem',
-                fontWeight: 600,
-                boxShadow: '0 3px 12px rgba(181,112,79,0.4)',
+                background: 'linear-gradient(#D4A074, #C08A5C)',
+                color: '#1A2137',
+                fontSize: '0.875rem',
+                fontWeight: 700,
               }}
             >
               Start Charleston
             </button>
             <button
               onClick={onSkip}
-              className="px-4 py-1 rounded text-[0.65rem] uppercase tracking-wider transition-colors hover:bg-white/10"
+              className="px-4 min-h-[44px] rounded-lg text-[0.75rem] uppercase tracking-[0.16em] transition-colors hover:bg-white/10"
               style={{
-                color: 'rgba(255,253,247,0.45)',
-                border: '1px solid rgba(255,253,247,0.12)',
+                color: '#D5A896',
+                background: 'rgba(245,237,223,0.08)',
+                fontWeight: 700,
               }}
             >
               Skip &amp; Start Playing
@@ -2132,32 +2125,32 @@ function CharlestonUI({
       {(subPhase === 'selecting' || subPhase === 'passed') && (
         <div className="rounded-lg p-4 w-full" style={{
           background: 'rgba(0,0,0,0.35)',
-          border: '1px solid rgba(181,112,79,0.25)',
+          border: '1px solid rgba(175, 107, 79,0.25)',
           boxShadow: '0 4px 20px rgba(0,0,0,0.3)',
         }}>
           <div className="flex items-center justify-between mb-3">
             <div>
               <span className="text-[0.55rem] uppercase tracking-[0.15em]" style={{
-                color: isFirstCharleston ? '#B5704F' : '#8BB59E',
+                color: isFirstCharleston ? '#AF6B4F' : '#D5A896',
               }}>
                 {stepInfo.group}
               </span>
-              <h4 className="uppercase tracking-[0.1em]" style={{
+              <h4 className="" style={{
                 fontFamily: "'Jost', sans-serif",
-                color: '#FFFDF7',
-                fontSize: '0.9rem',
-                fontWeight: 700,
+                color: '#FFFAF0',
+                fontSize: '1.3rem',
+                fontWeight: 300,
               }}>
                 Step {stepInGroup} of 3
               </h4>
             </div>
             <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-md" style={{
-              background: 'rgba(181,112,79,0.2)',
-              border: '1px solid rgba(181,112,79,0.3)',
+              background: 'rgba(175, 107, 79,0.2)',
+              border: '1px solid rgba(175, 107, 79,0.3)',
             }}>
-              <DirectionIcon size={16} style={{ color: '#B5704F' }} />
+              <DirectionIcon size={16} style={{ color: '#AF6B4F' }} />
               <span className="uppercase tracking-wider" style={{
-                color: '#FFFDF7',
+                color: '#FFFAF0',
                 fontSize: '0.7rem',
                 fontWeight: 600,
               }}>
@@ -2175,14 +2168,14 @@ function CharlestonUI({
               if (isSecondHalf && charlestonStep < 3) return null;
               return (
                 <div key={s} className="flex items-center gap-1">
-                  {s === 3 && <div className="w-px h-3 mx-0.5" style={{ background: 'rgba(255,253,247,0.15)' }} />}
+                  {s === 3 && <div className="w-px h-3 mx-0.5" style={{ background: 'rgba(255, 250, 240,0.15)' }} />}
                   <div
                     className="rounded-full transition-all"
                     style={{
                       width: isActive ? 10 : 6,
                       height: isActive ? 10 : 6,
-                      background: isDone ? '#2D6A4F' : isActive ? '#B5704F' : 'rgba(255,253,247,0.15)',
-                      boxShadow: isActive ? '0 0 8px rgba(181,112,79,0.5)' : 'none',
+                      background: isDone ? '#163224' : isActive ? '#AF6B4F' : 'rgba(255, 250, 240,0.15)',
+                      boxShadow: isActive ? '0 0 8px rgba(175, 107, 79,0.5)' : 'none',
                     }}
                   />
                 </div>
@@ -2198,16 +2191,16 @@ function CharlestonUI({
                   <div key={i} className="rounded-sm flex items-center justify-center"
                     style={{
                       width: 28, height: 36,
-                      background: i < charlestonSelected.length ? '#B5704F' : 'rgba(255,253,247,0.08)',
-                      border: `1px solid ${i < charlestonSelected.length ? '#B5704F' : 'rgba(255,253,247,0.15)'}`,
+                      background: i < charlestonSelected.length ? '#AF6B4F' : 'rgba(255, 250, 240,0.08)',
+                      border: `1px solid ${i < charlestonSelected.length ? '#AF6B4F' : 'rgba(255, 250, 240,0.15)'}`,
                       transition: 'all 0.2s ease',
                     }}>
                     {i < charlestonSelected.length ? (
                       <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-                        <path d="M2 6L5 9L10 3" stroke="#FFFDF7" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                        <path d="M2 6L5 9L10 3" stroke="#FFFAF0" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                       </svg>
                     ) : (
-                      <span style={{ color: 'rgba(255,253,247,0.2)', fontSize: '0.6rem' }}>?</span>
+                      <span style={{ color: 'rgba(255, 250, 240,0.2)', fontSize: '0.6rem' }}>?</span>
                     )}
                   </div>
                 ))}
@@ -2221,12 +2214,12 @@ function CharlestonUI({
               className="px-5 py-1.5 rounded uppercase tracking-wider transition-all whitespace-nowrap"
               title={blindAllowed && blindCount > 0 ? `Pass ${charlestonSelected.length} of yours and ${blindCount} unseen from the tiles coming to you` : undefined}
               style={{
-                background: canPass ? '#B5704F' : 'rgba(255,253,247,0.08)',
-                color: canPass ? '#FFFDF7' : 'rgba(255,253,247,0.3)',
+                background: canPass ? '#AF6B4F' : 'rgba(255, 250, 240,0.08)',
+                color: canPass ? '#FFFAF0' : 'rgba(255, 250, 240,0.3)',
                 fontSize: '0.7rem',
                 fontWeight: 600,
                 cursor: canPass ? 'pointer' : 'default',
-                boxShadow: canPass ? '0 2px 8px rgba(181,112,79,0.4)' : 'none',
+                boxShadow: canPass ? '0 2px 8px rgba(175, 107, 79,0.4)' : 'none',
               }}
             >
               {blindAllowed && blindCount > 0 ? `Blind Pass · ${blindCount}` : 'Pass Tiles'}
@@ -2234,7 +2227,7 @@ function CharlestonUI({
           </div>
 
           <p className="mt-2" style={{
-            color: charlestonSelected.length === 3 ? '#8BB59E' : 'rgba(255,253,247,0.5)',
+            color: charlestonSelected.length === 3 ? '#D5A896' : 'rgba(255, 250, 240,0.5)',
             fontSize: '0.65rem',
           }}>
             {subPhase === 'passed'
@@ -2245,15 +2238,15 @@ function CharlestonUI({
           </p>
 
           <p className="mt-2 text-center" style={{
-            color: 'rgba(255,253,247,0.35)',
+            color: 'rgba(255, 250, 240,0.35)',
             fontSize: '0.55rem',
             letterSpacing: '0.05em',
           }}>
             {subPhase === 'passed'
               ? 'Preparing next pass...'
               : blindAllowed
-                ? 'Last pass of this Charleston: select up to 3 — any you leave out are passed on, unseen, from the tiles coming to you'
-                : 'Click tiles in your hand below to select them for passing'}
+                ? 'Last pass of this Charleston: select up to 3. Any you leave out are passed on, unseen, from the tiles coming to you'
+                : 'Tap tiles in your hand below to select them for passing'}
           </p>
         </div>
       )}
@@ -2261,44 +2254,43 @@ function CharlestonUI({
       {subPhase === 'optOut' && (
         <div className="rounded-lg p-5 text-center" style={{
           background: 'rgba(0,0,0,0.35)',
-          border: '1px solid rgba(45,106,79,0.3)',
+          border: '1px solid rgba(22, 50, 36,0.3)',
           boxShadow: '0 4px 20px rgba(0,0,0,0.3)',
         }}>
           <div className="flex items-center justify-center gap-1 mb-2">
             <svg width="16" height="16" viewBox="0 0 12 12" fill="none">
-              <path d="M2 6L5 9L10 3" stroke="#2D6A4F" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+              <path d="M2 6L5 9L10 3" stroke="#163224" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
-            <span className="text-[0.6rem] uppercase tracking-[0.15em]" style={{ color: '#8BB59E' }}>
+            <span className="text-[0.6rem] uppercase tracking-[0.15em]" style={{ color: '#D5A896' }}>
               First Charleston Complete
             </span>
           </div>
-          <h4 className="mb-2 uppercase tracking-[0.1em]" style={{
+          <h4 className="mb-2" style={{
             fontFamily: "'Jost', sans-serif",
-            color: '#FFFDF7',
-            fontSize: '0.95rem',
-            fontWeight: 700,
+            color: '#FFFAF0',
+            fontSize: '1.38rem',
+            fontWeight: 300,
           }}>
-            Continue with Second Charleston?
+            Play a second Charleston?
           </h4>
           <p className="mb-4" style={{
-            color: 'rgba(255,253,247,0.5)',
+            color: 'rgba(255, 250, 240,0.5)',
             fontSize: '0.65rem',
             lineHeight: 1.5,
             maxWidth: 260,
             margin: '0 auto',
           }}>
-            The second Charleston is optional. You'll pass left, across, then right — the reverse order.
+            The second Charleston is optional. You'll pass left, across, then right: the reverse order.
           </p>
           <div className="flex gap-2 justify-center">
             <button
               onClick={onContinue}
-              className="px-6 py-1.5 rounded uppercase tracking-wider transition-all hover:brightness-110"
+              className="px-6 h-11 rounded-lg uppercase tracking-[0.16em] transition-all hover:brightness-110"
               style={{
-                background: '#2D6A4F',
-                color: '#FFFDF7',
-                fontSize: '0.7rem',
-                fontWeight: 600,
-                boxShadow: '0 2px 8px rgba(45,106,79,0.4)',
+                background: 'linear-gradient(#D4A074, #C08A5C)',
+                color: '#1A2137',
+                fontSize: '0.75rem',
+                fontWeight: 700,
               }}
             >
               Continue
@@ -2307,10 +2299,10 @@ function CharlestonUI({
               onClick={onEnd}
               className="px-6 py-1.5 rounded uppercase tracking-wider transition-all hover:bg-white/10"
               style={{
-                color: '#FFFDF7',
+                color: '#FFFAF0',
                 fontSize: '0.7rem',
                 fontWeight: 600,
-                border: '1px solid rgba(255,253,247,0.2)',
+                border: '1px solid rgba(255, 250, 240,0.2)',
               }}
             >
               End &amp; Play
@@ -2325,16 +2317,16 @@ function CharlestonUI({
           border: '1px solid rgba(212,165,116,0.3)',
           boxShadow: '0 4px 20px rgba(0,0,0,0.3)',
         }}>
-          <h4 className="mb-1 uppercase tracking-[0.12em]" style={{
+          <h4 className="mb-1" style={{
             fontFamily: "'Jost', sans-serif",
-            color: '#FFFDF7',
-            fontSize: '0.95rem',
-            fontWeight: 700,
+            color: '#FFFAF0',
+            fontSize: '1.38rem',
+            fontWeight: 300,
           }}>
             Courtesy Pass
           </h4>
           <p className="mb-3" style={{
-            color: 'rgba(255,253,247,0.55)',
+            color: 'rgba(255, 250, 240,0.55)',
             fontSize: '0.65rem',
             lineHeight: 1.5,
             maxWidth: 280,
@@ -2348,22 +2340,22 @@ function CharlestonUI({
                 <div key={i} className="rounded-sm flex items-center justify-center"
                   style={{
                     width: 24, height: 32,
-                    background: i < charlestonSelected.length ? '#D4A574' : 'rgba(255,253,247,0.08)',
-                    border: `1px solid ${i < charlestonSelected.length ? '#D4A574' : 'rgba(255,253,247,0.15)'}`,
+                    background: i < charlestonSelected.length ? '#D4A074' : 'rgba(255, 250, 240,0.08)',
+                    border: `1px solid ${i < charlestonSelected.length ? '#D4A074' : 'rgba(255, 250, 240,0.15)'}`,
                     transition: 'all 0.2s ease',
                   }}>
                   {i < charlestonSelected.length ? (
                     <svg width="10" height="10" viewBox="0 0 12 12" fill="none">
-                      <path d="M2 6L5 9L10 3" stroke="#FFFDF7" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                      <path d="M2 6L5 9L10 3" stroke="#FFFAF0" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                     </svg>
                   ) : (
-                    <span style={{ color: 'rgba(255,253,247,0.2)', fontSize: '0.5rem' }}>?</span>
+                    <span style={{ color: 'rgba(255, 250, 240,0.2)', fontSize: '0.5rem' }}>?</span>
                   )}
                 </div>
               ))}
             </div>
             <span style={{
-              color: 'rgba(255,253,247,0.5)',
+              color: 'rgba(255, 250, 240,0.5)',
               fontSize: '0.6rem',
             }}>
               {charlestonSelected.length}/3 selected
@@ -2375,8 +2367,8 @@ function CharlestonUI({
               disabled={charlestonSelected.length === 0}
               className="px-5 py-1.5 rounded uppercase tracking-wider transition-all hover:brightness-110"
               style={{
-                background: charlestonSelected.length > 0 ? '#D4A574' : 'rgba(255,253,247,0.08)',
-                color: charlestonSelected.length > 0 ? '#FFFDF7' : 'rgba(255,253,247,0.3)',
+                background: charlestonSelected.length > 0 ? '#D4A074' : 'rgba(255, 250, 240,0.08)',
+                color: charlestonSelected.length > 0 ? '#FFFAF0' : 'rgba(255, 250, 240,0.3)',
                 fontSize: '0.7rem',
                 fontWeight: 600,
                 cursor: charlestonSelected.length > 0 ? 'pointer' : 'default',
@@ -2388,10 +2380,10 @@ function CharlestonUI({
               onClick={onCourtesySkip}
               className="px-5 py-1.5 rounded uppercase tracking-wider transition-all hover:bg-white/10"
               style={{
-                color: '#FFFDF7',
+                color: '#FFFAF0',
                 fontSize: '0.7rem',
                 fontWeight: 600,
-                border: '1px solid rgba(255,253,247,0.2)',
+                border: '1px solid rgba(255, 250, 240,0.2)',
               }}
             >
               Skip
@@ -2403,15 +2395,15 @@ function CharlestonUI({
       {subPhase === 'done' && (
         <div className="rounded-lg p-4 text-center" style={{
           background: 'rgba(0,0,0,0.3)',
-          border: '1px solid rgba(45,106,79,0.25)',
+          border: '1px solid rgba(22, 50, 36,0.25)',
         }}>
           <p style={{
-            color: '#8BB59E',
+            color: '#D5A896',
             fontSize: '0.75rem',
             fontWeight: 600,
             letterSpacing: '0.1em',
           }}>
-            Charleston complete — starting game...
+            Charleston complete: starting game...
           </p>
         </div>
       )}
@@ -2422,7 +2414,7 @@ function CharlestonUI({
 function StarburstIcon() {
   return (
     <svg width="18" height="18" viewBox="0 0 28 28" fill="none">
-      <path d="M14 0L16.5 10.5L28 14L16.5 17.5L14 28L11.5 17.5L0 14L11.5 10.5Z" fill="#B5704F" />
+      <path d="M14 0L16.5 10.5L28 14L16.5 17.5L14 28L11.5 17.5L0 14L11.5 10.5Z" fill="#AF6B4F" />
     </svg>
   );
 }
@@ -2445,7 +2437,7 @@ function renderExposureRows(groups: TileType[][], clickableJokerIds?: Set<string
         <div
           key={gi}
           className="flex px-1 py-1 rounded-md"
-          style={{ background: tone === 'alt' ? 'rgba(181,112,79,0.08)' : 'rgba(255,253,247,0.08)', gap: EXPOSURE_TILE_GAP }}
+          style={{ background: tone === 'alt' ? 'rgba(175, 107, 79,0.08)' : 'rgba(255, 250, 240,0.08)', gap: EXPOSURE_TILE_GAP }}
         >
           {group.map((tile) => {
             const isClickable = clickableJokerIds?.has(tile.id);
@@ -2453,7 +2445,7 @@ function renderExposureRows(groups: TileType[][], clickableJokerIds?: Set<string
               <div
                 key={tile.id}
                 style={{ transform: `scale(${OPPONENT_TILE_SCALE})`, transformOrigin: 'center center' }}
-                className={isClickable ? 'cursor-pointer rounded-[3px] ring-2 ring-[#B5704F] animate-pulse transition-all hover:scale-110' : ''}
+                className={isClickable ? 'cursor-pointer rounded-[3px] ring-2 ring-[#AF6B4F] animate-pulse transition-all hover:scale-110' : ''}
                 onClick={isClickable ? () => onJokerClick?.(tile.id) : undefined}
               >
                 <TileComponent tile={tile} size="sm" />
@@ -2472,14 +2464,14 @@ function renderExposureColumns(groups: TileType[][], tileRotation: string, click
   return (
     <div className="flex flex-col items-center shrink-0 py-1" style={{ gap: EXPOSURE_GROUP_GAP }}>
       {groups.map((group, gi) => (
-        <div key={gi} className="flex flex-col items-center px-1 py-1 rounded-md" style={{ background: 'rgba(255,253,247,0.08)', gap: EXPOSURE_TILE_GAP }}>
+        <div key={gi} className="flex flex-col items-center px-1 py-1 rounded-md" style={{ background: 'rgba(255, 250, 240,0.08)', gap: EXPOSURE_TILE_GAP }}>
           {group.map((tile) => {
             const isClickable = clickableJokerIds?.has(tile.id);
             return (
               <div
                 key={tile.id}
                 style={{ transform: `${tileRotation} scale(${OPPONENT_TILE_SCALE})`, transformOrigin: 'center center' }}
-                className={isClickable ? 'cursor-pointer rounded-[3px] ring-2 ring-[#B5704F] animate-pulse transition-all hover:scale-110' : ''}
+                className={isClickable ? 'cursor-pointer rounded-[3px] ring-2 ring-[#AF6B4F] animate-pulse transition-all hover:scale-110' : ''}
                 onClick={isClickable ? () => onJokerClick?.(tile.id) : undefined}
               >
                 <TileComponent tile={tile} size="sm" />
@@ -2589,21 +2581,21 @@ function OpponentRow({
         {exposureGroups && <div className="mt-0.5">{exposureGroups}</div>}
         <div className="flex items-center gap-1.5 flex-wrap justify-center">
           <div className={`w-1.5 h-1.5 rounded-full shrink-0 ${isActive ? 'animate-pulse' : ''}`} style={{
-            background: isActive ? '#D4A574' : 'rgba(255,253,247,0.2)',
+            background: isActive ? '#D4A074' : 'rgba(255, 250, 240,0.2)',
           }} />
-          <span className="text-[0.5rem] uppercase tracking-wider" style={{ color: 'rgba(255,253,247,0.65)' }}>
+          <span className="text-[0.5rem] uppercase tracking-wider" style={{ color: 'rgba(255, 250, 240,0.65)' }}>
             {player.name}
           </span>
           <span className="text-[0.45rem] px-1.5 py-0.5 rounded-full" style={{
-            background: 'rgba(255,253,247,0.08)',
-            color: 'rgba(255,253,247,0.42)',
+            background: 'rgba(255, 250, 240,0.08)',
+            color: 'rgba(255, 250, 240,0.42)',
           }}>
             {player.seatWind.toUpperCase()} · {player.hand.length} concealed
           </span>
           {showDrawGap && (
             <span className="text-[0.42rem] px-1.5 py-0.5 rounded-full" style={{
               background: 'rgba(212,165,116,0.16)',
-              color: '#D4A574',
+              color: '#D4A074',
             }}>
               deciding
             </span>
@@ -2614,14 +2606,14 @@ function OpponentRow({
       <div className="hidden sm:flex flex-col items-center py-1.5">
         <div className="flex items-center gap-2 mb-1">
           <div className={`w-2 h-2 rounded-full shrink-0 ${isActive ? 'animate-pulse' : ''}`} style={{
-            background: isActive ? '#D4A574' : 'rgba(255,253,247,0.2)',
+            background: isActive ? '#D4A074' : 'rgba(255, 250, 240,0.2)',
           }} />
-          <span className="text-[0.6rem] uppercase tracking-wider" style={{ color: 'rgba(255,253,247,0.65)' }}>
+          <span className="text-[0.6rem] uppercase tracking-wider" style={{ color: 'rgba(255, 250, 240,0.65)' }}>
             {player.name}
           </span>
           <span className="text-[0.5rem] px-1 py-0.5 rounded" style={{
-            background: 'rgba(255,253,247,0.06)',
-            color: 'rgba(255,253,247,0.35)',
+            background: 'rgba(255, 250, 240,0.06)',
+            color: 'rgba(255, 250, 240,0.35)',
           }}>
             {player.seatWind.toUpperCase()} &middot; {player.hand.length}
           </span>
@@ -2673,17 +2665,17 @@ function OpponentColumn({
       <div className="hidden sm:flex items-start justify-center py-2 px-1">
         <div className="flex flex-col items-center w-8 shrink-0 pt-0.5">
           <div className={`w-2 h-2 rounded-full mb-1 shrink-0 ${isActive ? 'animate-pulse' : ''}`} style={{
-            background: isActive ? '#D4A574' : 'rgba(255,253,247,0.2)',
+            background: isActive ? '#D4A074' : 'rgba(255, 250, 240,0.2)',
           }} />
           <span className="text-[0.45rem] uppercase tracking-wider mb-0.5 text-center shrink-0" style={{
-            color: 'rgba(255,253,247,0.55)',
+            color: 'rgba(255, 250, 240,0.55)',
             writingMode: 'vertical-lr',
           }}>
             {player.name.split(' ')[0]}
           </span>
           <span className="text-[0.4rem] shrink-0 px-1 py-0.5 rounded" style={{
-            background: 'rgba(255,253,247,0.06)',
-            color: 'rgba(255,253,247,0.3)',
+            background: 'rgba(255, 250, 240,0.06)',
+            color: 'rgba(255, 250, 240,0.3)',
           }}>
             {player.hand.length}
           </span>
@@ -2700,17 +2692,17 @@ function OpponentColumn({
         <div className="flex flex-col items-center justify-center gap-2 min-h-0">
           <div className="flex flex-col items-center gap-1">
             <div className={`w-1.5 h-1.5 rounded-full shrink-0 ${isActive ? 'animate-pulse' : ''}`} style={{
-              background: isActive ? '#D4A574' : 'rgba(255,253,247,0.2)',
+              background: isActive ? '#D4A074' : 'rgba(255, 250, 240,0.2)',
             }} />
             <span className="text-[0.42rem] uppercase tracking-[0.18em]" style={{
-              color: 'rgba(255,253,247,0.45)',
+              color: 'rgba(255, 250, 240,0.45)',
               writingMode: 'vertical-lr',
             }}>
               {player.seatWind.toUpperCase()}
             </span>
             <span className="text-[0.42rem] px-1 py-0.5 rounded-full" style={{
-              background: 'rgba(255,253,247,0.08)',
-              color: 'rgba(255,253,247,0.4)',
+              background: 'rgba(255, 250, 240,0.08)',
+              color: 'rgba(255, 250, 240,0.4)',
             }}>
               {player.hand.length}
             </span>
@@ -2754,39 +2746,39 @@ function SiameseOpponentRow({
       <div className="sm:hidden w-full flex flex-col items-center gap-1 pt-1">
         <div className="flex items-center gap-1.5 py-0.5 flex-wrap justify-center">
           <div className={`w-1.5 h-1.5 rounded-full shrink-0 ${isActive ? 'animate-pulse' : ''}`} style={{
-            background: isActive ? '#D4A574' : 'rgba(255,253,247,0.2)',
+            background: isActive ? '#D4A074' : 'rgba(255, 250, 240,0.2)',
           }} />
-          <span className="text-[0.5rem] uppercase tracking-wider" style={{ color: 'rgba(255,253,247,0.55)' }}>
+          <span className="text-[0.5rem] uppercase tracking-wider" style={{ color: 'rgba(255, 250, 240,0.55)' }}>
             {player.name}
           </span>
           <span className="text-[0.45rem] px-1 rounded" style={{
-            background: 'rgba(255,253,247,0.06)',
-            color: 'rgba(255,253,247,0.3)',
+            background: 'rgba(255, 250, 240,0.06)',
+            color: 'rgba(255, 250, 240,0.3)',
           }}>
             {player.seatWind.toUpperCase()} · {totalTiles}
           </span>
         </div>
         <div className="w-full flex flex-col gap-1">
           <div className="flex items-center gap-2">
-            <span className="text-[0.4rem] uppercase tracking-[0.16em] shrink-0 w-6" style={{ color: 'rgba(255,253,247,0.3)' }}>R1</span>
+            <span className="text-[0.4rem] uppercase tracking-[0.16em] shrink-0 w-6" style={{ color: 'rgba(255, 250, 240,0.3)' }}>R1</span>
             <div className="flex-1">
               <MobileTopConcealedRack tileCount={player.hand.length} showDrawGap={showDrawGap && activeRack === 1} />
             </div>
             <span className="text-[0.42rem] px-1 py-0.5 rounded-full shrink-0" style={{
-              background: 'rgba(255,253,247,0.08)',
-              color: 'rgba(255,253,247,0.42)',
+              background: 'rgba(255, 250, 240,0.08)',
+              color: 'rgba(255, 250, 240,0.42)',
             }}>
               {player.hand.length}
             </span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-[0.4rem] uppercase tracking-[0.16em] shrink-0 w-6" style={{ color: 'rgba(255,253,247,0.3)' }}>R2</span>
+            <span className="text-[0.4rem] uppercase tracking-[0.16em] shrink-0 w-6" style={{ color: 'rgba(255, 250, 240,0.3)' }}>R2</span>
             <div className="flex-1">
               <MobileTopConcealedRack tileCount={player.hand2.length} showDrawGap={showDrawGap && activeRack === 2} />
             </div>
             <span className="text-[0.42rem] px-1 py-0.5 rounded-full shrink-0" style={{
-              background: 'rgba(255,253,247,0.08)',
-              color: 'rgba(255,253,247,0.42)',
+              background: 'rgba(255, 250, 240,0.08)',
+              color: 'rgba(255, 250, 240,0.42)',
             }}>
               {player.hand2.length}
             </span>
@@ -2797,21 +2789,21 @@ function SiameseOpponentRow({
       <div className="hidden sm:flex flex-col items-center py-1.5">
         <div className="flex items-center gap-2 mb-1">
           <div className={`w-2 h-2 rounded-full shrink-0 ${isActive ? 'animate-pulse' : ''}`} style={{
-            background: isActive ? '#D4A574' : 'rgba(255,253,247,0.2)',
+            background: isActive ? '#D4A074' : 'rgba(255, 250, 240,0.2)',
           }} />
-          <span className="text-[0.6rem] uppercase tracking-wider" style={{ color: 'rgba(255,253,247,0.65)' }}>
+          <span className="text-[0.6rem] uppercase tracking-wider" style={{ color: 'rgba(255, 250, 240,0.65)' }}>
             {player.name}
           </span>
           <span className="text-[0.5rem] px-1 py-0.5 rounded" style={{
-            background: 'rgba(255,253,247,0.06)',
-            color: 'rgba(255,253,247,0.35)',
+            background: 'rgba(255, 250, 240,0.06)',
+            color: 'rgba(255, 250, 240,0.35)',
           }}>
             {player.seatWind.toUpperCase()} &middot; {totalTiles}
           </span>
         </div>
         <div className="flex flex-col items-center gap-1">
           <div className="flex items-center gap-1.5">
-            <span className="text-[0.4rem] uppercase tracking-wider shrink-0 w-4 text-right" style={{ color: 'rgba(255,253,247,0.25)' }}>R1</span>
+            <span className="text-[0.4rem] uppercase tracking-wider shrink-0 w-4 text-right" style={{ color: 'rgba(255, 250, 240,0.25)' }}>R1</span>
             <div className="flex gap-0.5 flex-wrap justify-center max-w-md">
               {player.hand.map((_: any, i: number) => (
                 <TileBack key={`${player.id}_r1_${i}`} size="sm" />
@@ -2819,7 +2811,7 @@ function SiameseOpponentRow({
             </div>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="text-[0.4rem] uppercase tracking-wider shrink-0 w-4 text-right" style={{ color: 'rgba(255,253,247,0.25)' }}>R2</span>
+            <span className="text-[0.4rem] uppercase tracking-wider shrink-0 w-4 text-right" style={{ color: 'rgba(255, 250, 240,0.25)' }}>R2</span>
             <div className="flex gap-0.5 flex-wrap justify-center max-w-md">
               {player.hand2.map((_: any, i: number) => (
                 <TileBack key={`${player.id}_r2_${i}`} size="sm" />
@@ -2840,13 +2832,13 @@ function GhostWall({ mobileWidth = 6 }: { mobileWidth?: number }) {
   return (
     <div className="shrink-0">
       {/* Mobile: just a hairline placeholder so the flex row still has a left column */}
-      <div className="sm:hidden h-full" style={{ width: mobileWidth, background: 'rgba(255,253,247,0.02)' }} />
+      <div className="sm:hidden h-full" style={{ width: mobileWidth, background: 'rgba(255, 250, 240,0.02)' }} />
       {/* Desktop: labelled ghost column */}
       <div className="hidden sm:flex items-center justify-center py-2 px-2 h-full" style={{ width: 48 }}>
         <div className="flex flex-col items-center gap-1.5">
-          <div className="w-2 h-2 rounded-full" style={{ background: 'rgba(255,253,247,0.06)' }} />
+          <div className="w-2 h-2 rounded-full" style={{ background: 'rgba(255, 250, 240,0.06)' }} />
           <span className="text-[0.4rem] uppercase tracking-wider text-center" style={{
-            color: 'rgba(255,253,247,0.15)',
+            color: 'rgba(255, 250, 240,0.15)',
             writingMode: 'vertical-lr',
             letterSpacing: '0.15em',
           }}>
@@ -2856,8 +2848,8 @@ function GhostWall({ mobileWidth = 6 }: { mobileWidth?: number }) {
             {[0, 1, 2].map(i => (
               <div key={i} className="rounded-sm" style={{
                 width: 16, height: 20,
-                background: 'rgba(255,253,247,0.03)',
-                border: '1px dashed rgba(255,253,247,0.06)',
+                background: 'rgba(255, 250, 240,0.03)',
+                border: '1px dashed rgba(255, 250, 240,0.06)',
               }} />
             ))}
           </div>
