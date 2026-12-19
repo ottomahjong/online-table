@@ -2,16 +2,16 @@ import React, { useMemo, useState } from 'react';
 import { ArrowLeft, Check, X } from 'lucide-react';
 import { LESSONS, tileFromCode, type Lesson, type Step, type QuizStep, type PickStep } from '../learn/lessons';
 import { loadLearnProgress, markLessonDone } from '../storage';
+import { OTTO, PRIMARY, QUIET, DISABLED, LABEL } from '../otto';
 import { TileComponent } from './Tile';
 import { PatternDisplayCompact } from './NMJLCard';
 import { AppChip } from './AppChip';
 import { CheatSheet } from './CheatSheet';
 
 // Learn to Play: lessons with practice, a recall check from the last lesson at
-// the start of each one, three things to remember at the end, Quick Review
+// the start of each one, three things to remember at the end, Quick review
 // mixing questions from finished lessons, and a cheat sheet.
-
-const C = { navy: '#1B2A4A', copper: '#B5704F', cream: '#FFFDF7', page: '#F5F0E6', ink: '#4A4236', sage: '#6E7F67', good: '#2D6A4F', bad: '#C4453E' };
+// Styled to the OTTO system: Besley body, Jost 300 headings, one primary per view.
 
 type View = { kind: 'list' } | { kind: 'lesson'; index: number } | { kind: 'review' } | { kind: 'cheat' };
 
@@ -22,6 +22,13 @@ interface LearnScreenProps {
 
 const shuffle = <T,>(xs: T[]) => [...xs].sort(() => Math.random() - 0.5);
 
+const H1: React.CSSProperties = { fontFamily: OTTO.sans, fontWeight: 300, fontSize: '1.9rem', lineHeight: 1.15, color: OTTO.navy, textWrap: 'balance' as never };
+const H2: React.CSSProperties = { fontFamily: OTTO.sans, fontWeight: 300, fontSize: '1.45rem', lineHeight: 1.2, color: OTTO.navy, textWrap: 'balance' as never };
+const BODY: React.CSSProperties = { fontFamily: OTTO.serif, fontSize: '1.0625rem', lineHeight: 1.5, color: OTTO.navy, textWrap: 'pretty' as never };
+const SMALL: React.CSSProperties = { fontFamily: OTTO.serif, fontSize: '0.9375rem', lineHeight: 1.5, color: OTTO.walnut, textWrap: 'pretty' as never };
+const HAIR = '1px solid rgba(26,33,55,0.12)';
+const BTN = 'min-h-[52px] px-5 rounded-[8px] flex items-center justify-center gap-2 transition-[filter] hover:brightness-[0.97]';
+
 export function LearnScreen({ onBack, onPlayCoached }: LearnScreenProps) {
   const [view, setView] = useState<View>({ kind: 'list' });
   const [done, setDone] = useState<string[]>(() => loadLearnProgress().done);
@@ -29,20 +36,20 @@ export function LearnScreen({ onBack, onPlayCoached }: LearnScreenProps) {
   const finish = (lesson: Lesson) => setDone(markLessonDone(lesson.id).done);
 
   return (
-    <div className="min-h-screen flex flex-col" style={{
-      background: 'linear-gradient(#1B2A4A, #1B2A4A) top / 100% env(safe-area-inset-top, 0px) no-repeat, #F5F0E6',
-      paddingTop: 'env(safe-area-inset-top)', fontFamily: "'Jost', sans-serif", color: C.ink,
+    <div className="otto-page flex flex-col" style={{
+      background: `linear-gradient(${OTTO.navy}, ${OTTO.navy}) top / 100% env(safe-area-inset-top, 0px) no-repeat, ${OTTO.ivory}`,
+      paddingTop: 'env(safe-area-inset-top)', ...BODY,
     }}>
-      <div className="w-full max-w-xl mx-auto px-4 py-6 flex flex-col gap-5">
-        <header className="flex items-center gap-3">
+      <div className="w-full max-w-xl mx-auto px-4 py-5 flex flex-col gap-6">
+        <header className="flex flex-col gap-2">
           <button
             onClick={() => (view.kind === 'list' ? onBack() : setView({ kind: 'list' }))}
-            className="h-9 px-3 rounded-md flex items-center gap-1.5 uppercase tracking-wider"
-            style={{ border: `1px solid rgba(27,42,74,0.2)`, color: C.navy, fontSize: '0.7rem', fontWeight: 600 }}
+            className="self-start min-h-[44px] -ml-1 px-1 flex items-center gap-1.5 underline-offset-4 hover:underline"
+            style={{ ...LABEL, color: OTTO.walnut }}
           >
-            <ArrowLeft size={14} /> {view.kind === 'list' ? 'Setup' : 'Lessons'}
+            <ArrowLeft size={16} /> {view.kind === 'list' ? 'Setup' : 'Lessons'}
           </button>
-          <h1 className="uppercase tracking-[0.12em]" style={{ color: C.navy, fontSize: '1.15rem', fontWeight: 700 }}>Learn to Play</h1>
+          <h1 style={H1}>Learn to Play</h1>
         </header>
 
         {view.kind === 'list' && (
@@ -61,10 +68,10 @@ export function LearnScreen({ onBack, onPlayCoached }: LearnScreenProps) {
         )}
         {view.kind === 'review' && <QuickReview done={done} onDone={() => setView({ kind: 'list' })} />}
         {view.kind === 'cheat' && (
-          <div className="rounded-lg p-4" style={{ background: C.cream, border: '1px solid rgba(27,42,74,0.1)' }}>
-            <h2 className="mb-3 uppercase tracking-[0.1em]" style={{ color: C.navy, fontWeight: 700 }}>Cheat sheet</h2>
+          <section className="flex flex-col gap-4">
+            <h2 style={H2}>Cheat sheet</h2>
             <CheatSheet />
-          </div>
+          </section>
         )}
       </div>
     </div>
@@ -80,39 +87,36 @@ function LessonList({ done, onOpen, onReview, onCheat, onPlayCoached }: {
   const count = LESSONS.filter(l => done.includes(l.id)).length;
   return (
     <>
-      <div className="flex flex-col gap-2">
-        <p style={{ fontSize: '0.9rem' }}>Seven short lessons, about two minutes each. Each one ends with a quick practice and three things to remember.</p>
-        <div className="flex items-center gap-2" aria-label={`${count} of ${LESSONS.length} lessons done`}>
+      <div className="flex flex-col gap-3">
+        <p style={BODY}>Seven short lessons, about two minutes each. Each one ends with a quick practice and three things to remember.</p>
+        <div className="flex items-center gap-3" aria-label={`${count} of ${LESSONS.length} lessons done`}>
           <div className="flex gap-1 flex-1">
             {LESSONS.map(l => (
-              <span key={l.id} className="h-1.5 flex-1 rounded-full" style={{ background: done.includes(l.id) ? C.good : 'rgba(27,42,74,0.12)' }} />
+              <span key={l.id} className="h-1.5 flex-1 rounded-full" style={{ background: done.includes(l.id) ? OTTO.forest : OTTO.warm }} />
             ))}
           </div>
-          <span style={{ fontSize: '0.75rem', fontWeight: 600, color: C.navy }}>{count}/{LESSONS.length}</span>
+          <span style={{ ...LABEL, color: OTTO.navy }}>{count} of {LESSONS.length}</span>
         </div>
       </div>
 
-      <ol className="flex flex-col gap-2">
+      <ol className="flex flex-col" style={{ borderTop: HAIR }}>
         {LESSONS.map((l, i) => {
           const isDone = done.includes(l.id);
           const isNext = i === next;
           return (
-            <li key={l.id}>
-              <button
-                onClick={() => onOpen(i)}
-                className="w-full text-left rounded-lg p-3 flex items-center gap-3 transition-all hover:brightness-[0.98]"
-                style={{ background: C.cream, border: isNext ? `2px solid ${C.copper}` : '1px solid rgba(27,42,74,0.1)' }}
-              >
-                <span className="w-8 h-8 rounded-full flex items-center justify-center shrink-0" style={{
-                  background: isDone ? C.good : isNext ? C.copper : 'rgba(27,42,74,0.08)', color: isDone || isNext ? C.cream : C.navy, fontWeight: 700, fontSize: '0.85rem',
+            <li key={l.id} style={{ borderBottom: HAIR }}>
+              <button onClick={() => onOpen(i)} className="w-full text-left py-3 flex items-center gap-3 min-h-[64px] hover:bg-[#1a2137]/[0.03]">
+                <span className="w-9 h-9 rounded-full flex items-center justify-center shrink-0" style={{
+                  background: isDone ? OTTO.forest : 'transparent', border: isDone ? 'none' : `1px solid ${isNext ? OTTO.walnut : 'rgba(26,33,55,0.25)'}`,
+                  color: isDone ? OTTO.paper : OTTO.navy, fontFamily: OTTO.sans, fontSize: '0.95rem',
                 }}>
-                  {isDone ? <Check size={16} /> : i + 1}
+                  {isDone ? <Check size={16} aria-label="Done" /> : i + 1}
                 </span>
-                <span className="flex flex-col min-w-0">
-                  <span style={{ color: C.navy, fontWeight: 600 }}>{l.title}</span>
-                  <span style={{ fontSize: '0.78rem' }}>{l.goal}</span>
+                <span className="flex flex-col min-w-0 flex-1">
+                  <span style={{ fontFamily: OTTO.sans, fontWeight: 400, fontSize: '1.0625rem', color: OTTO.navy }}>{l.title}</span>
+                  <span style={SMALL}>{l.goal}</span>
                 </span>
-                {isNext && <span className="ml-auto uppercase shrink-0" style={{ color: C.copper, fontSize: '0.6rem', fontWeight: 700, letterSpacing: '0.12em' }}>{count ? 'Next' : 'Start'}</span>}
+                {isNext && <span className="shrink-0 pl-3" style={LABEL}>{count ? 'Next' : 'Start'}</span>}
               </button>
             </li>
           );
@@ -120,21 +124,20 @@ function LessonList({ done, onOpen, onReview, onCheat, onPlayCoached }: {
       </ol>
 
       <div className="flex flex-col sm:flex-row gap-2">
-        <button onClick={onReview} disabled={count === 0} className="sm:flex-1 w-full h-11 shrink-0 rounded-md uppercase tracking-[0.12em]"
-          style={{ background: count ? C.navy : 'rgba(27,42,74,0.1)', color: count ? C.cream : C.sage, fontSize: '0.75rem', fontWeight: 600 }}
-          title={count ? 'Questions from the lessons you have finished' : 'Finish a lesson first'}>
+        <button onClick={onReview} disabled={count === 0} className={`${BTN} sm:flex-1 w-full`}
+          style={count ? QUIET : DISABLED} title={count ? 'Questions from the lessons you have finished' : 'Finish a lesson first'}>
           Quick review
         </button>
-        <button onClick={onCheat} className="sm:flex-1 w-full h-11 shrink-0 rounded-md uppercase tracking-[0.12em]"
-          style={{ border: `1px solid ${C.navy}`, color: C.navy, fontSize: '0.75rem', fontWeight: 600 }}>
+        <button onClick={onCheat} className={`${BTN} sm:flex-1 w-full`} style={QUIET}>
           Cheat sheet
         </button>
       </div>
-      <button onClick={onPlayCoached} className="h-12 rounded-md uppercase tracking-[0.16em]"
-        style={{ background: C.copper, color: C.cream, fontSize: '0.8rem', fontWeight: 700, boxShadow: '0 4px 12px rgba(181,112,79,0.3)' }}>
-        Play a coached game
-      </button>
-      <p style={{ fontSize: '0.75rem' }}>A coached game is a real game with tips on. The first time each moment comes up, a note points to the button to use.</p>
+      <div className="flex flex-col gap-2">
+        <button onClick={onPlayCoached} className={`${BTN} w-full`} style={PRIMARY}>
+          Play a coached game
+        </button>
+        <p style={SMALL}>A real game with tips on. The first time each moment comes up, a note points to the button to use.</p>
+      </div>
     </>
   );
 }
@@ -166,18 +169,18 @@ function LessonPlayer({ index, done, onFinish, onNext, onPlayCoached }: {
   const needsAnswer = step && step.kind !== 'read' && !answered;
 
   return (
-    <article className="rounded-lg p-4 sm:p-5 flex flex-col gap-4" style={{ background: C.cream, border: '1px solid rgba(27,42,74,0.1)' }}>
-      <div className="flex items-center justify-between gap-2">
-        <p className="uppercase" style={{ color: C.copper, fontWeight: 700, fontSize: '0.65rem', letterSpacing: '0.14em' }}>
-          Lesson {index + 1} of {LESSONS.length} · {lesson.title}
-        </p>
-        {!finished && <p style={{ fontSize: '0.7rem' }}>{at + 1}/{steps.length}</p>}
-      </div>
-      {!finished && (
-        <div className="flex gap-1" aria-hidden="true">
-          {steps.map((_, i) => <span key={i} className="h-1 flex-1 rounded-full" style={{ background: i <= at ? C.copper : 'rgba(27,42,74,0.1)' }} />)}
+    <article className="flex flex-col gap-5">
+      <div className="flex flex-col gap-2">
+        <div className="flex items-baseline justify-between gap-3">
+          <p style={LABEL}>Lesson {index + 1} of {LESSONS.length} · {lesson.title}</p>
+          {!finished && <p className="shrink-0" style={{ ...LABEL, color: OTTO.navy }}>{at + 1} of {steps.length}</p>}
         </div>
-      )}
+        {!finished && (
+          <div className="flex gap-1" aria-hidden="true">
+            {steps.map((_, i) => <span key={i} className="h-1 flex-1 rounded-full" style={{ background: i <= at ? OTTO.walnut : OTTO.warm }} />)}
+          </div>
+        )}
+      </div>
 
       {!finished && step.kind === 'read' && <ReadView step={step} />}
       {!finished && step.kind === 'quiz' && (
@@ -187,39 +190,35 @@ function LessonPlayer({ index, done, onFinish, onNext, onPlayCoached }: {
 
       {finished && (
         <div className="flex flex-col gap-3">
-          <h2 style={{ color: C.navy, fontWeight: 700, fontSize: '1.2rem' }}>Remember</h2>
-          <ol className="flex flex-col gap-2">
+          <h2 style={H2}>Remember</h2>
+          <ol className="flex flex-col" style={{ borderTop: HAIR }}>
             {lesson.remember.map((r, i) => (
-              <li key={r} className="flex gap-3 items-start">
-                <span className="w-6 h-6 rounded-full flex items-center justify-center shrink-0" style={{ background: C.navy, color: C.cream, fontSize: '0.75rem', fontWeight: 700 }}>{i + 1}</span>
-                <span style={{ color: C.navy }}>{r}</span>
+              <li key={r} className="flex gap-3 items-baseline py-3" style={{ borderBottom: HAIR }}>
+                <span className="shrink-0" style={{ fontFamily: OTTO.sans, color: OTTO.walnut, minWidth: '1rem' }}>{i + 1}</span>
+                <span style={BODY}>{r}</span>
               </li>
             ))}
           </ol>
-          <p style={{ fontSize: '0.78rem' }}>These come back as a quick question at the start of the next lesson, and in Quick review.</p>
+          <p style={SMALL}>These come back as a quick question at the start of the next lesson, and in Quick review.</p>
         </div>
       )}
 
-      <div className="flex gap-2 pt-1">
+      <div className="flex gap-2">
         {!finished && at > 0 && (
-          <button onClick={() => go(at - 1)} className="h-11 px-4 rounded-md uppercase tracking-wider"
-            style={{ border: '1px solid rgba(27,42,74,0.2)', color: C.navy, fontSize: '0.75rem', fontWeight: 600 }}>Back</button>
+          <button onClick={() => go(at - 1)} className={BTN} style={QUIET}>Back</button>
         )}
         {!finished && (
-          <button onClick={() => go(at + 1)} disabled={needsAnswer} className="flex-1 h-11 rounded-md uppercase tracking-[0.14em]"
-            style={{ background: needsAnswer ? 'rgba(27,42,74,0.1)' : C.navy, color: needsAnswer ? C.sage : C.cream, fontSize: '0.75rem', fontWeight: 600 }}>
+          <button onClick={() => go(at + 1)} disabled={needsAnswer} className={`${BTN} flex-1`} style={needsAnswer ? DISABLED : PRIMARY}>
             {needsAnswer ? 'Answer to continue' : at + 1 === steps.length ? 'Finish lesson' : 'Next'}
           </button>
         )}
         {finished && index + 1 < LESSONS.length && (
-          <button onClick={onNext} className="flex-1 h-11 rounded-md uppercase tracking-[0.14em]"
-            style={{ background: C.navy, color: C.cream, fontSize: '0.75rem', fontWeight: 600 }}>
+          <button onClick={onNext} className={`${BTN} flex-1`} style={PRIMARY}>
             Next: {LESSONS[index + 1].title}
           </button>
         )}
         {finished && index + 1 === LESSONS.length && (
-          <button onClick={onPlayCoached} className="flex-1 h-11 rounded-md uppercase tracking-[0.14em]"
-            style={{ background: C.copper, color: C.cream, fontSize: '0.75rem', fontWeight: 700 }}>
+          <button onClick={onPlayCoached} className={`${BTN} flex-1`} style={PRIMARY}>
             Play a coached game
           </button>
         )}
@@ -236,18 +235,22 @@ function Tiles({ codes, prefix }: { codes: string[]; prefix: string }) {
   );
 }
 
+function Pattern({ pattern }: { pattern: string }) {
+  return <div className="self-start py-1"><PatternDisplayCompact pattern="" colorPattern={pattern} /></div>;
+}
+
 function ReadView({ step }: { step: Extract<Step, { kind: 'read' }> }) {
   return (
     <div className="flex flex-col gap-3">
-      <h2 style={{ color: C.navy, fontWeight: 700, fontSize: '1.15rem', textWrap: 'balance' as never }}>{step.title}</h2>
-      {step.body.map(p => <p key={p}>{p}</p>)}
+      <h2 style={H2}>{step.title}</h2>
+      {step.body.map(p => <p key={p} style={BODY}>{p}</p>)}
       {step.tiles && <Tiles codes={step.tiles} prefix="read" />}
-      {step.pattern && <div className="p-2 rounded-md self-start" style={{ background: C.page }}><PatternDisplayCompact pattern="" colorPattern={step.pattern} /></div>}
+      {step.pattern && <Pattern pattern={step.pattern} />}
       {step.where && (
-        <div className="rounded-md p-3 flex flex-col gap-2" style={{ background: C.page, borderLeft: `3px solid ${C.copper}` }}>
-          <p className="uppercase" style={{ color: C.copper, fontWeight: 700, fontSize: '0.6rem', letterSpacing: '0.14em' }}>Where in the app</p>
+        <div className="flex flex-col gap-2 pt-3 mt-1" style={{ borderTop: HAIR }}>
+          <p style={LABEL}>Where in the app</p>
           <div className="flex flex-wrap gap-1.5">{step.where.chips.map(c => <AppChip key={c} name={c} />)}</div>
-          <p style={{ color: C.navy, fontSize: '0.85rem' }}>{step.where.text}</p>
+          <p style={BODY}>{step.where.text}</p>
         </div>
       )}
     </div>
@@ -255,10 +258,11 @@ function ReadView({ step }: { step: Extract<Step, { kind: 'read' }> }) {
 }
 
 function Feedback({ ok, text }: { ok: boolean; text: string }) {
+  const c = ok ? OTTO.forest : OTTO.walnut;
   return (
-    <div role="status" className="rounded-md p-3 flex gap-2 items-start" style={{ background: ok ? '#E4F0E8' : '#F6E1DE', color: ok ? C.good : C.bad }}>
-      {ok ? <Check size={16} className="shrink-0 mt-0.5" /> : <X size={16} className="shrink-0 mt-0.5" />}
-      <p><strong>{ok ? 'Right. ' : 'Not quite. '}</strong>{text}</p>
+    <div role="status" className="flex gap-2 items-start pl-3" style={{ borderLeft: `3px solid ${c}`, color: c }}>
+      {ok ? <Check size={18} className="shrink-0 mt-1" /> : <X size={18} className="shrink-0 mt-1" />}
+      <p style={{ ...BODY, color: c }}><strong style={{ fontWeight: 500 }}>{ok ? 'Right. ' : 'Not quite. '}</strong>{text}</p>
     </div>
   );
 }
@@ -267,24 +271,21 @@ export function QuizView({ step, label, onAnswered }: { step: QuizStep; label: s
   const [chosen, setChosen] = useState<number | null>(null);
   return (
     <div className="flex flex-col gap-3">
-      <p className="uppercase" style={{ color: C.sage, fontWeight: 700, fontSize: '0.6rem', letterSpacing: '0.14em' }}>{label}</p>
-      <h2 style={{ color: C.navy, fontWeight: 700, fontSize: '1.05rem' }}>{step.prompt}</h2>
+      <p style={LABEL}>{label}</p>
+      <h2 style={H2}>{step.prompt}</h2>
       {step.tiles && <Tiles codes={step.tiles} prefix="quiz" />}
-      {step.pattern && <div className="p-2 rounded-md self-start" style={{ background: C.page }}><PatternDisplayCompact pattern="" colorPattern={step.pattern} /></div>}
+      {step.pattern && <Pattern pattern={step.pattern} />}
       <div className="flex flex-col gap-2">
         {step.options.map((o, i) => {
           const picked = chosen === i;
           const right = chosen !== null && i === step.answer;
+          const ring = right ? OTTO.forest : picked ? OTTO.walnut : 'transparent';
           return (
             <button key={o} disabled={chosen !== null}
               onClick={() => { setChosen(i); onAnswered(i === step.answer); }}
               aria-pressed={picked}
-              className="min-h-11 px-3 py-2 rounded-md text-left transition-all"
-              style={{
-                background: right ? '#E4F0E8' : picked ? '#F6E1DE' : '#FFFFFF',
-                border: `1.5px solid ${right ? C.good : picked ? C.bad : 'rgba(27,42,74,0.15)'}`,
-                color: C.navy,
-              }}>
+              className="min-h-[52px] px-4 py-2 rounded-[8px] text-left"
+              style={{ ...QUIET, fontFamily: OTTO.serif, fontWeight: 400, fontSize: '1rem', boxShadow: `inset 0 0 0 2px ${ring}`, cursor: chosen === null ? 'pointer' : 'default' }}>
               {o}
             </button>
           );
@@ -312,28 +313,28 @@ function PickView({ step, onAnswered }: { step: PickStep; onAnswered: () => void
   };
   return (
     <div className="flex flex-col gap-3">
-      <p className="uppercase" style={{ color: C.sage, fontWeight: 700, fontSize: '0.6rem', letterSpacing: '0.14em' }}>Practice</p>
-      <h2 style={{ color: C.navy, fontWeight: 700, fontSize: '1.05rem' }}>{step.prompt}</h2>
+      <p style={LABEL}>Practice</p>
+      <h2 style={H2}>{step.prompt}</h2>
       <div className="flex flex-wrap gap-1.5 pt-3">
         {step.tiles.map((code, i) => {
           const showRight = result === false && step.correct.includes(i);
           return (
             <button key={i} onClick={() => toggle(i)} aria-pressed={picked.includes(i)} aria-label={`Tile ${i + 1}`}
-              className="rounded-sm" style={{ outline: showRight ? `3px solid ${C.good}` : 'none', outlineOffset: 2 }}>
+              className="rounded-[6px]" style={{ outline: showRight ? `3px solid ${OTTO.forest}` : 'none', outlineOffset: 2 }}>
               <TileComponent tile={tileFromCode(code, `pick_${i}`)} size="lg" selected={picked.includes(i)} interactive
-                selectedColor={result === null ? C.copper : result ? C.good : C.bad} />
+                selectedColor={result === null ? OTTO.navy : result ? OTTO.forest : OTTO.walnut} />
             </button>
           );
         })}
       </div>
       {!single && result !== true && (
-        <button onClick={() => check(picked)} disabled={picked.length === 0} className="self-start h-10 px-5 rounded-md uppercase tracking-wider"
-          style={{ background: picked.length ? C.copper : 'rgba(27,42,74,0.1)', color: picked.length ? C.cream : C.sage, fontSize: '0.72rem', fontWeight: 700 }}>
+        <button onClick={() => check(picked)} disabled={picked.length === 0} className={`${BTN} self-start`}
+          style={picked.length ? QUIET : DISABLED}>
           Check
         </button>
       )}
       {result !== null && <Feedback ok={result} text={step.explain} />}
-      {result === false && <p style={{ fontSize: '0.78rem' }}>The right tiles are outlined in green. {single ? '' : 'Change your picks and check again, or continue.'}</p>}
+      {result === false && <p style={SMALL}>The right tiles are outlined in green. {single ? '' : 'Change your picks and check again, or continue.'}</p>}
     </div>
   );
 }
@@ -347,19 +348,19 @@ function QuickReview({ done, onDone }: { done: string[]; onDone: () => void }) {
   const [answered, setAnswered] = useState(false);
   if (at >= qs.length) {
     return (
-      <div className="rounded-lg p-5 flex flex-col gap-3" style={{ background: C.cream, border: '1px solid rgba(27,42,74,0.1)' }}>
-        <h2 style={{ color: C.navy, fontWeight: 700, fontSize: '1.2rem' }}>{score} of {qs.length} right</h2>
-        <p>{score === qs.length ? 'All of it stuck. Nice.' : 'The ones you missed come back next time you review.'}</p>
-        <button onClick={onDone} className="h-11 rounded-md uppercase tracking-[0.14em]" style={{ background: C.navy, color: C.cream, fontSize: '0.75rem', fontWeight: 600 }}>Back to lessons</button>
+      <div className="flex flex-col gap-4">
+        <h2 style={H2}>{score} of {qs.length} right</h2>
+        <p style={BODY}>{score === qs.length ? 'All of it stuck.' : 'The ones you missed come back next time you review.'}</p>
+        <button onClick={onDone} className={BTN} style={PRIMARY}>Back to lessons</button>
       </div>
     );
   }
   return (
-    <div className="rounded-lg p-4 sm:p-5 flex flex-col gap-4" style={{ background: C.cream, border: '1px solid rgba(27,42,74,0.1)' }}>
+    <div className="flex flex-col gap-5">
       <QuizView key={at} step={qs[at]} label={`Quick review · ${at + 1} of ${qs.length}`}
         onAnswered={ok => { setAnswered(true); if (ok) setScore(s => s + 1); }} />
-      <button onClick={() => { setAt(at + 1); setAnswered(false); }} disabled={!answered} className="h-11 rounded-md uppercase tracking-[0.14em]"
-        style={{ background: answered ? C.navy : 'rgba(27,42,74,0.1)', color: answered ? C.cream : C.sage, fontSize: '0.75rem', fontWeight: 600 }}>
+      <button onClick={() => { setAt(at + 1); setAnswered(false); }} disabled={!answered} className={BTN}
+        style={answered ? PRIMARY : DISABLED}>
         {at + 1 === qs.length ? 'See score' : 'Next'}
       </button>
     </div>

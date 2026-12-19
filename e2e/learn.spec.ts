@@ -97,7 +97,8 @@ test.describe('learn to play', () => {
     await page.getByRole('button', { name: /Learn to Play/ }).click();
     await page.getByRole('button', { name: 'Play a coached game' }).click();
     await t.waitForState();
-    const coach = page.getByRole('dialog', { name: /^Coach:/ });
+    // Charleston tips sit inside the Charleston area (role note); later tips float (role dialog).
+    const coach = page.locator('[aria-label^="Coach:"]');
     await expect(coach).toContainText('Pick a hand to aim for');
     await page.getByRole('button', { name: 'Got it' }).click();
     await expect(coach).toContainText('The Charleston');
@@ -118,7 +119,7 @@ test.describe('learn to play', () => {
     await t.act({ claimMahjong: false }).catch(() => {});
     if (await coach.count()) await page.getByRole('button', { name: 'Got it' }).click();
     await t.act({ claimMahjong: false });
-    const waiting = page.getByRole('dialog', { name: /Other players are taking turns|You can call this tile/ });
+    const waiting = page.locator('[aria-label="Coach: Other players are taking turns"], [aria-label="Coach: You can call this tile"]');
     if (await waiting.count()) {
       const before = (await t.state()).game.discardPool.length;
       await page.waitForTimeout(1500);

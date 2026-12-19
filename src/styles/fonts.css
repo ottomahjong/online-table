@@ -1,1 +1,7 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Jost:ital,wght@0,100..900;1,100..900&display=swap');
+/* OTTO: self-hosted Jost (display, labels) + Besley (body) */
+@import '@fontsource/jost/300.css';
+@import '@fontsource/jost/400.css';
+@import '@fontsource/jost/500.css';
+@import '@fontsource/jost/700.css';
+@import '@fontsource/besley/400.css';
+@import '@fontsource/besley/500.css';

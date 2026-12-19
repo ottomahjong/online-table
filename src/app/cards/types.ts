@@ -18,7 +18,7 @@ export interface CardHand {
   label: string;        // how the line reads on the card
   desc: string;         // the card's small print
   points: number;
-  concealed: boolean;   // "C" on the card — no exposures except the winning tile
+  concealed: boolean;   // "C" on the card: no exposures except the winning tile
   variants: string[];   // every concrete token string this line allows
 }
 

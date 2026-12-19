@@ -45,23 +45,23 @@ export function CoachMark({ step, onDismiss }: { step: CoachStep; onDismiss: () 
       {rect && (
         <div aria-hidden="true" className="fixed pointer-events-none z-[45] rounded-lg" style={{
           left: rect.left - PAD, top: rect.top - PAD, width: rect.width + PAD * 2, height: rect.height + PAD * 2,
-          border: '2.5px solid #D4A574', boxShadow: '0 0 0 4px rgba(212,165,116,0.35)',
+          border: '2.5px solid #d4a074', boxShadow: '0 0 0 4px rgba(212,160,116,0.35)',
           animation: 'coach-pulse 1.6s ease-in-out infinite',
         }} />
       )}
       <div role="dialog" aria-label={`Coach: ${step.title}`} className="fixed z-[46] rounded-lg p-3 flex flex-col gap-2"
-        style={{ left, width, ...notePos, background: '#FFFDF7', color: '#1B2A4A', boxShadow: '0 10px 30px rgba(0,0,0,0.35)', border: '1px solid rgba(181,112,79,0.4)', fontFamily: "'Jost', sans-serif" }}>
+        style={{ left, width, ...notePos, background: '#fffaf0', color: '#1a2137', boxShadow: '0 10px 30px rgba(12,16,26,0.35)', border: 'none', borderRadius: 16 }}>
         {step.lesson && (
-          <p className="uppercase" style={{ color: '#B5704F', fontSize: '0.58rem', fontWeight: 700, letterSpacing: '0.14em' }}>Coach · {step.lesson}</p>
+          <p style={{ color: '#694131', fontFamily: 'Jost, Futura, Arial, sans-serif', fontSize: '0.875rem' }}>Coach · {step.lesson}</p>
         )}
-        <p style={{ fontWeight: 700, fontSize: '0.9rem' }}>{step.title}</p>
-        <p style={{ fontSize: '0.8rem', lineHeight: 1.45, color: '#4A4236' }}>{step.text}</p>
-        <button onClick={onDismiss} className="self-end h-9 px-4 rounded-md uppercase tracking-wider"
-          style={{ background: '#1B2A4A', color: '#FFFDF7', fontSize: '0.68rem', fontWeight: 700 }}>
+        <p style={{ fontFamily: 'Jost, Futura, Arial, sans-serif', fontWeight: 400, fontSize: '1.05rem' }}>{step.title}</p>
+        <p style={{ fontFamily: 'Besley, Georgia, serif', fontSize: '0.95rem', lineHeight: 1.5, color: '#1a2137' }}>{step.text}</p>
+        <button onClick={onDismiss} className="self-end min-h-[44px] px-5 rounded-[8px]"
+          style={{ background: 'rgba(26,33,55,0.08)', color: '#1a2137', fontFamily: 'Jost, Futura, Arial, sans-serif', fontSize: '0.9rem', fontWeight: 500 }}>
           Got it
         </button>
       </div>
-      <style>{'@keyframes coach-pulse{0%,100%{box-shadow:0 0 0 4px rgba(212,165,116,0.35)}50%{box-shadow:0 0 0 9px rgba(212,165,116,0.12)}}@media (prefers-reduced-motion: reduce){[aria-hidden="true"][style*="coach-pulse"]{animation:none!important}}'}</style>
+      <style>{'@keyframes coach-pulse{0%,100%{box-shadow:0 0 0 4px rgba(212,160,116,0.35)}50%{box-shadow:0 0 0 9px rgba(212,160,116,0.12)}}@media (prefers-reduced-motion: reduce){[aria-hidden="true"][style*="coach-pulse"]{animation:none!important}}'}</style>
     </>
   );
 }

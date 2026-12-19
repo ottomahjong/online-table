@@ -5,6 +5,9 @@ import { TileKey } from './TileKey';
 import type { Tile as TileType } from '../types';
 import { loadSettings, loadLearnProgress } from '../storage';
 import { LESSONS } from '../learn/lessons';
+import { OTTO, PRIMARY, QUIET, PRESSED, LABEL } from '../otto';
+import OttoMahjongMark from '../../imports/OttoMahjongMark';
+import { ArrowRight } from 'lucide-react';
 
 interface SetupScreenProps {
   onStartGame: (config: GameConfig) => void;
@@ -51,32 +54,20 @@ export function SetupScreen({ onStartGame, onResume, onLearn }: SetupScreenProps
   }[playerCount];
 
   return (
-    <div className="min-h-screen flex flex-col" style={{
+    <div className="otto-page flex flex-col" style={{
       // In home-screen app mode, a navy band sits behind the status bar so its white text stays readable.
-      background: 'linear-gradient(#1B2A4A, #1B2A4A) top / 100% env(safe-area-inset-top, 0px) no-repeat, #F5F0E6',
+      background: 'linear-gradient(#1a2137, #1a2137) top / 100% env(safe-area-inset-top, 0px) no-repeat, #f5eddf',
       paddingTop: 'env(safe-area-inset-top)',
-      fontFamily: "'Jost', sans-serif",
+      fontFamily: OTTO.serif, color: OTTO.navy,
     }}>
       {/* Header */}
-      <header className="py-8 text-center" style={{ background: 'linear-gradient(180deg, #FFFDF7 0%, #F5F0E6 100%)' }}>
-        <div className="flex items-center justify-center gap-4 mb-3">
-          <Starburst />
-          <span style={{
-            color: '#1B2A4A',
-            fontFamily: "'Futura', 'Trebuchet MS', sans-serif",
-            fontSize: '1.85rem',
-            fontWeight: 700,
-            letterSpacing: '0.08em',
-            textTransform: 'uppercase',
-            lineHeight: 1,
-          }}>
-            Otto Online
-          </span>
-          <Starburst />
+      <header className="pt-8 pb-4 flex flex-col items-center gap-3 text-center">
+        {/* The real OTTO mark, in navy. Never retyped in a font. */}
+        <h1 className="sr-only">Otto Online</h1>
+        <div role="img" aria-label="Otto" className="w-14 h-14" style={{ ['--fill-0' as string]: OTTO.navy }}>
+          <OttoMahjongMark />
         </div>
-        <p className="tracking-[0.3em] uppercase" style={{ color: '#B5704F', fontSize: '0.75rem', fontWeight: 600 }}>
-          Online American Mahjong Practice
-        </p>
+        <p style={LABEL}>Online American Mahjong practice</p>
       </header>
 
       {/* Main Content */}
@@ -91,37 +82,24 @@ export function SetupScreen({ onStartGame, onResume, onLearn }: SetupScreenProps
 
         {/* Learn to Play: first thing a new player sees, above the settings */}
         {onLearn && (
-          <button onClick={onLearn} className="w-full mb-6 rounded-lg p-4 flex items-center gap-4 text-left transition-all hover:brightness-[0.98]" style={{
-            background: '#1B2A4A', color: '#FFFDF7', boxShadow: '0 4px 16px rgba(27,42,74,0.18)',
-          }}>
-            <span className="flex flex-col gap-0.5 flex-1 min-w-0">
-              <span className="uppercase" style={{ color: '#D4A574', fontSize: '0.62rem', fontWeight: 700, letterSpacing: '0.16em' }}>
+          <button onClick={onLearn} className="w-full mb-6 rounded-[16px] p-4 min-h-[52px] flex items-center gap-4 text-left transition-[filter] hover:brightness-[0.97]" style={{ ...QUIET, fontFamily: OTTO.serif }}>
+            <span className="flex flex-col gap-1 flex-1 min-w-0">
+              <span style={LABEL}>
                 {lessonsDone === 0 ? 'New to American Mahjong?' : lessonsDone >= LESSONS.length ? 'Brush up' : 'Keep going'}
               </span>
-              <span style={{ fontSize: '1.05rem', fontWeight: 600, letterSpacing: '0.04em' }}>Learn to Play</span>
-              <span style={{ fontSize: '0.78rem', color: 'rgba(255,253,247,0.75)' }}>
+              <span style={{ fontFamily: OTTO.sans, fontWeight: 300, fontSize: '1.5rem', lineHeight: 1.15, color: OTTO.navy }}>Learn to Play</span>
+              <span style={{ fontSize: '0.95rem', color: OTTO.navy }}>
                 {lessonsDone === 0 ? '7 short lessons, then a coached game.' : `${lessonsDone} of ${LESSONS.length} lessons done.`}
               </span>
             </span>
-            <span className="uppercase shrink-0 h-9 px-4 rounded-md flex items-center" style={{ background: '#B5704F', fontSize: '0.7rem', fontWeight: 700, letterSpacing: '0.14em' }}>
-              {lessonsDone === 0 ? 'Start' : 'Open'}
-            </span>
+            <ArrowRight size={22} className="shrink-0" style={{ color: OTTO.walnut }} aria-hidden="true" />
           </button>
         )}
 
         {/* Setup Card */}
-        <div className="w-full rounded-lg border p-6 md:p-8" style={{
-          background: '#FFFDF7',
-          borderColor: 'rgba(27, 42, 74, 0.1)',
-          boxShadow: '0 4px 24px rgba(27, 42, 74, 0.08)',
-        }}>
-          <h2 className="text-center mb-6 tracking-[0.1em] uppercase" style={{
-            fontFamily: "'Jost', sans-serif",
-            color: '#1B2A4A',
-            fontSize: '1.25rem',
-            fontWeight: 600,
-          }}>
-            Game Settings
+        <div className="w-full rounded-[16px] p-5 md:p-8" style={{ background: OTTO.paper }}>
+          <h2 className="mb-6" style={{ fontFamily: OTTO.sans, color: OTTO.navy, fontSize: '1.6rem', fontWeight: 300 }}>
+            Game settings
           </h2>
 
           {/* Player Count */}
@@ -132,7 +110,7 @@ export function SetupScreen({ onStartGame, onResume, onLearn }: SetupScreenProps
               onChange={(v) => setPlayerCount(v as 1 | 2 | 3 | 4)}
               labels={['Solo', '2 Players', '3 Players', '4 Players']}
             />
-            <p className="mt-1.5" style={{ color: '#8B9D83', fontSize: '0.7rem', lineHeight: 1.4 }}>
+            <p className="mt-1.5" style={{ color: OTTO.walnut, fontSize: '0.9375rem', lineHeight: 1.5 }}>
               {modeSummary}
             </p>
           </SettingRow>
@@ -165,34 +143,34 @@ export function SetupScreen({ onStartGame, onResume, onLearn }: SetupScreenProps
               onChange={(v) => setBlankCount(v as 0 | 2 | 4 | 6 | 8)}
               labels={['None', '2 Blanks', '4 Blanks', '6 Blanks', '8 Blanks']}
             />
-            <p className="mt-1.5" style={{ color: '#8B9D83', fontSize: '0.7rem', lineHeight: 1.4 }}>
+            <p className="mt-1.5" style={{ color: OTTO.walnut, fontSize: '0.9375rem', lineHeight: 1.5 }}>
               {blankCount === 0
                 ? 'Play without blanks, or add some for an extra twist.'
-                : 'On your turn, trade a blank for any tile in the discards — or discard the blank. A blank is never a Joker, cannot pick up a discarded Joker, cannot be passed in the Charleston, and cannot be called once discarded. You cannot declare Mahjong while holding one.'}
+                : 'On your turn, trade a blank for any tile in the discards. Or discard the blank. A blank is never a Joker, cannot pick up a discarded Joker, cannot be passed in the Charleston, and cannot be called once discarded. You cannot declare Mahjong while holding one.'}
             </p>
           </SettingRow>
 
           {/* Bot Skill Level */}
-          <SettingRow label="Bot Skill Level">
+          <SettingRow label="Bot skill level">
             <OptionGroup
               options={[1, 2, 3, 4, 5]}
               value={botSkillLevel}
               onChange={(v) => setBotSkillLevel(v as 1 | 2 | 3 | 4 | 5)}
               labels={['Beginner', 'Intermediate', 'Advanced', 'Expert', 'Master']}
             />
-            <p className="mt-1.5" style={{ color: '#8B9D83', fontSize: '0.7rem', lineHeight: 1.4 }}>
+            <p className="mt-1.5" style={{ color: OTTO.walnut, fontSize: '0.9375rem', lineHeight: 1.5 }}>
               {{
-                1: 'Bots play loosely — they may miss calls and sometimes discard valuable tiles, even Jokers.',
-                2: 'Bots play casually — they make decent decisions but occasionally miss opportunities.',
-                3: 'Bots play solidly — they protect pairs, keep Jokers, and call reliably.',
-                4: 'Bots play sharply — they value Joker economy and make precise discard decisions.',
-                5: 'Bots play masterfully — near-optimal tile evaluation with minimal randomness.',
+                1: 'Bots play loosely: they may miss calls and sometimes discard valuable tiles, even Jokers.',
+                2: 'Bots play casually: they make decent decisions but occasionally miss opportunities.',
+                3: 'Bots play solidly: they protect pairs, keep Jokers, and call reliably.',
+                4: 'Bots play sharply: they value Joker economy and make precise discard decisions.',
+                5: 'Bots play masterfully: near-optimal tile evaluation with minimal randomness.',
               }[botSkillLevel]}
             </p>
           </SettingRow>
 
           {/* New Player Tips */}
-          <SettingRow label="New Player Tips">
+          <SettingRow label="New player tips">
             <div className="flex items-center gap-3">
               <button
                 onClick={() => setTipsEnabled(!tipsEnabled)}
@@ -200,67 +178,62 @@ export function SetupScreen({ onStartGame, onResume, onLearn }: SetupScreenProps
                 aria-checked={tipsEnabled}
                 aria-pressed={tipsEnabled}
                 aria-label="New Player Tips"
-                className="relative rounded-full transition-all"
-                style={{
-                  width: 48,
-                  height: 26,
-                  background: tipsEnabled ? '#2D6A4F' : 'rgba(27, 42, 74, 0.15)',
-                  cursor: 'pointer',
-                  border: 'none',
-                  padding: 0,
-                }}
+                className="relative flex items-center"
+                style={{ width: 56, height: 44, background: 'transparent', cursor: 'pointer', border: 'none', padding: 0 }}
               >
+                <span aria-hidden="true" className="absolute inset-x-0 rounded-full" style={{ top: 9, height: 26, background: tipsEnabled ? OTTO.forest : 'rgba(26,33,55,0.15)', transition: 'background 0.2s ease' }} />
                 <div
-                  className="absolute top-0.5 rounded-full transition-all"
+                  className="absolute rounded-full transition-all"
                   style={{
+                    top: 11,
                     width: 22,
                     height: 22,
-                    background: '#FFFDF7',
-                    boxShadow: '0 1px 4px rgba(0,0,0,0.2)',
-                    left: tipsEnabled ? 24 : 2,
+                    background: OTTO.paper,
+                    boxShadow: '0 1px 4px rgba(12,16,26,0.2)',
+                    left: tipsEnabled ? 32 : 2,
                     transition: 'left 0.2s ease',
                   }}
                 />
               </button>
               <span style={{
-                color: tipsEnabled ? '#2D6A4F' : '#6B5E4F',
+                color: tipsEnabled ? '#163224' : '#694131',
                 fontSize: '0.8rem',
                 fontWeight: tipsEnabled ? 600 : 400,
                 fontFamily: "'Jost', sans-serif",
               }}>
-                {tipsEnabled ? 'Tips On' : 'Tips Off'}
+                {tipsEnabled ? 'Tips on' : 'Tips off'}
               </span>
             </div>
-            <p className="mt-1.5" style={{ color: '#8B9D83', fontSize: '0.7rem', lineHeight: 1.4 }}>
+            <p className="mt-1.5" style={{ color: OTTO.walnut, fontSize: '0.9375rem', lineHeight: 1.5 }}>
               {tipsEnabled
-                ? 'Helpful hints are active! The call timer is extended to 20 seconds, and action buttons will glow when key plays are available — like Joker Exchanges you might miss.'
+                ? 'Helpful hints are active! The call timer is extended to 20 seconds, and action buttons will glow when key plays are available. Like Joker Exchanges you might miss.'
                 : 'Turn on tips for guided hints during gameplay. Great for learning American Mahjong!'}
             </p>
           </SettingRow>
 
           {/* Summary */}
-          <div className="mt-6 p-4 rounded-md" style={{ background: '#F5F0E6' }}>
+          <div className="mt-6 p-4 rounded-md" style={{ background: '#f5eddf' }}>
             <div className="flex flex-wrap justify-between gap-2" style={{ fontSize: '0.85rem' }}>
-              <span style={{ color: '#6B5E4F' }}>
-                Suited & Honor Tiles: <strong style={{ color: '#1B2A4A' }}>136</strong>
+              <span style={{ color: '#694131' }}>
+                Suited and honor tiles: <strong style={{ color: '#1a2137' }}>136</strong>
               </span>
-              <span style={{ color: '#6B5E4F' }}>
-                Jokers: <strong style={{ color: '#1B2A4A' }}>{jokerCount}</strong>
+              <span style={{ color: '#694131' }}>
+                Jokers: <strong style={{ color: '#1a2137' }}>{jokerCount}</strong>
               </span>
-              <span style={{ color: '#6B5E4F' }}>
-                Flowers: <strong style={{ color: '#1B2A4A' }}>{flowerCount}</strong>
+              <span style={{ color: '#694131' }}>
+                Flowers: <strong style={{ color: '#1a2137' }}>{flowerCount}</strong>
               </span>
-              <span style={{ color: '#6B5E4F' }}>
-                Blanks: <strong style={{ color: '#1B2A4A' }}>{blankCount}</strong>
+              <span style={{ color: '#694131' }}>
+                Blanks: <strong style={{ color: '#1a2137' }}>{blankCount}</strong>
               </span>
-              <span style={{ color: '#6B5E4F' }}>
-                Total: <strong style={{ color: isValid ? '#2D6A4F' : '#C4453E' }}>
+              <span style={{ color: '#694131' }}>
+                Total: <strong style={{ color: isValid ? '#163224' : '#694131' }}>
                   {totalTiles}
                 </strong>
               </span>
             </div>
             {!isValid && (
-              <p className="mt-2" style={{ color: '#C4453E', fontSize: '0.8rem' }}>
+              <p className="mt-2" style={{ color: '#694131', fontSize: '0.8rem' }}>
                 Too many special tiles for the selected set size. Please reduce jokers or flowers, or increase the tile set.
               </p>
             )}
@@ -271,11 +244,8 @@ export function SetupScreen({ onStartGame, onResume, onLearn }: SetupScreenProps
             {onResume && (
               <button
                 onClick={onResume}
-                className="px-8 py-3 rounded-md transition-all uppercase tracking-[0.2em]"
-                style={{
-                  background: 'transparent', color: '#1B2A4A', border: '1px solid #1B2A4A',
-                  fontFamily: "'Jost', sans-serif", fontWeight: 600, fontSize: '0.9rem',
-                }}
+                className="min-h-[52px] px-8 rounded-[8px] transition-[filter] hover:brightness-[0.97]"
+                style={{ ...QUIET, fontSize: '1rem' }}
               >
                 Resume Game
               </button>
@@ -283,16 +253,8 @@ export function SetupScreen({ onStartGame, onResume, onLearn }: SetupScreenProps
             <button
               onClick={handleStart}
               disabled={!isValid}
-              className="px-8 py-3 rounded-md transition-all uppercase tracking-[0.2em]"
-              style={{
-                background: isValid ? '#B5704F' : '#ccc',
-                color: '#FFFDF7',
-                fontFamily: "'Jost', sans-serif",
-                fontWeight: 600,
-                fontSize: '0.9rem',
-                cursor: isValid ? 'pointer' : 'not-allowed',
-                boxShadow: isValid ? '0 4px 12px rgba(181, 112, 79, 0.3)' : 'none',
-              }}
+              className="min-h-[52px] px-10 rounded-[8px] transition-[filter] hover:brightness-[0.97]"
+              style={{ ...PRIMARY, fontSize: '1rem' }}
             >
               Start Game
             </button>
@@ -300,53 +262,36 @@ export function SetupScreen({ onStartGame, onResume, onLearn }: SetupScreenProps
         </div>
 
         {/* Tile Key */}
-        <div className="w-full mt-8 p-3 sm:p-6 rounded-lg" style={{ background: '#FFFDF7', border: '1px solid rgba(27, 42, 74, 0.1)' }}>
-          <h3 className="mb-3 tracking-[0.1em] uppercase" style={{
-            fontFamily: "'Jost', sans-serif",
-            color: '#1B2A4A',
-            fontSize: '1rem',
-            fontWeight: 600,
-          }}>
-            Tile Key
+        <div className="w-full mt-8 p-4 sm:p-6 rounded-[16px]" style={{ background: OTTO.paper }}>
+          <h3 className="mb-3" style={{ fontFamily: OTTO.sans, color: OTTO.navy, fontSize: '1.35rem', fontWeight: 300 }}>
+            Tile key
           </h3>
           <TileKey showBlanks={blankCount > 0} />
         </div>
 
         {/* Instructions */}
-        <div className="w-full mt-8 p-6 rounded-lg" style={{ background: 'rgba(27, 42, 74, 0.04)', border: '1px solid rgba(27, 42, 74, 0.08)' }}>
-          <h3 className="mb-3 tracking-[0.1em] uppercase" style={{
-            fontFamily: "'Jost', sans-serif",
-            color: '#1B2A4A',
-            fontSize: '1rem',
-            fontWeight: 600,
-          }}>
-            How to Play
+        <div className="w-full mt-8 px-1 sm:px-6">
+          <h3 className="mb-3" style={{ fontFamily: OTTO.sans, color: OTTO.navy, fontSize: '1.35rem', fontWeight: 300 }}>
+            How to play
           </h3>
-          <div className="space-y-2" style={{ color: '#6B5E4F', fontSize: '0.85rem', lineHeight: 1.6 }}>
-            <p><strong style={{ color: '#1B2A4A' }}>Goal:</strong> Be the first to complete a winning hand of matched sets (Pungs, Kongs, Quints) and pairs.</p>
-            <p><strong style={{ color: '#1B2A4A' }}>Drawing:</strong> On your turn, draw a tile from the wall and discard one you don't need.</p>
-            <p><strong style={{ color: '#1B2A4A' }}>Calling:</strong> When an opponent discards, you can "Call" to claim the tile if you have matching tiles to make an exposure.</p>
-            <p><strong style={{ color: '#1B2A4A' }}>Jokers:</strong> Jokers are wild and can substitute for any tile in a group of 3 or more.</p>
-            <p><strong style={{ color: '#1B2A4A' }}>Practice:</strong> AI opponents will play alongside you. Perfect for learning!</p>
+          <div className="space-y-2" style={{ color: OTTO.navy, fontSize: '1.0625rem', lineHeight: 1.5 }}>
+            <p><strong style={{ color: '#1a2137' }}>Goal:</strong> Be the first to complete a winning hand of matched sets (Pungs, Kongs, Quints) and pairs.</p>
+            <p><strong style={{ color: '#1a2137' }}>Drawing:</strong> On your turn, draw a tile from the wall and discard one you don't need.</p>
+            <p><strong style={{ color: '#1a2137' }}>Calling:</strong> When an opponent discards, you can "Call" to claim the tile if you have matching tiles to make an exposure.</p>
+            <p><strong style={{ color: '#1a2137' }}>Jokers:</strong> Jokers are wild and can substitute for any tile in a group of 3 or more.</p>
+            <p><strong style={{ color: '#1a2137' }}>Practice:</strong> AI opponents will play alongside you. Perfect for learning!</p>
           </div>
         </div>
       </main>
 
       {/* Footer */}
-      <footer className="py-4 text-center" style={{ color: '#8B9D83', fontSize: '0.75rem' }}>
-        <p>Otto Online &middot; American Mahjong Practice</p>
+      <footer className="py-6 text-center" style={{ ...LABEL }}>
+        <p>Online American Mahjong practice</p>
       </footer>
     </div>
   );
 }
 
-function Starburst() {
-  return (
-    <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
-      <path d="M14 0L16.5 10.5L28 14L16.5 17.5L14 28L11.5 17.5L0 14L11.5 10.5Z" fill="#B5704F" />
-    </svg>
-  );
-}
 
 interface SettingRowProps {
   label: string;
@@ -356,12 +301,7 @@ interface SettingRowProps {
 function SettingRow({ label, children }: SettingRowProps) {
   return (
     <div className="mb-5">
-      <label className="block mb-2 tracking-[0.1em] uppercase" style={{
-        color: '#1B2A4A',
-        fontSize: '0.75rem',
-        fontWeight: 600,
-        fontFamily: "'Jost', sans-serif",
-      }}>
+      <label className="block mb-2" style={LABEL}>
         {label}
       </label>
       {children}
@@ -384,16 +324,8 @@ function OptionGroup({ options, value, onChange, labels }: OptionGroupProps) {
           key={opt}
           onClick={() => onChange(opt)}
           aria-pressed={value === opt}
-          className="px-4 py-2 rounded-md transition-all"
-          style={{
-            background: value === opt ? '#1B2A4A' : 'transparent',
-            color: value === opt ? '#FFFDF7' : '#1B2A4A',
-            border: value === opt ? '1px solid #1B2A4A' : '1px solid rgba(27, 42, 74, 0.2)',
-            fontFamily: "'Jost', sans-serif",
-            fontSize: '0.8rem',
-            fontWeight: value === opt ? 600 : 400,
-            cursor: 'pointer',
-          }}
+          className="min-h-[44px] px-4 rounded-[8px] transition-[filter] hover:brightness-[0.97]"
+          style={{ ...(value === opt ? PRESSED : QUIET), fontSize: '0.95rem', fontWeight: 400, cursor: 'pointer' }}
         >
           {labels[i]}
         </button>

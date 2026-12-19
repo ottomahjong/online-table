@@ -138,7 +138,7 @@ export function createGame(config: GameConfig): GameState {
       turnPhase: 'discarding', // Dealer discards first (has 28 tiles = 14+14)
       lastDiscarded: null,
       lastDiscardedBy: null,
-      message: 'Siamese Mahjong — East discards from either rack',
+      message: 'Siamese Mahjong: East discards from either rack',
       winner: null,
       selectedTileIndex: null,
       activeRack: 1,
@@ -179,7 +179,7 @@ export function createGame(config: GameConfig): GameState {
       turnPhase: 'discarding', // East discards first
       lastDiscarded: null,
       lastDiscardedBy: null,
-      message: '3-player game — East discards first (no Charleston)',
+      message: '3-player game: East discards first (no Charleston)',
       winner: null,
       selectedTileIndex: null,
       activeRack: 1,
@@ -197,8 +197,8 @@ export function createGame(config: GameConfig): GameState {
     lastDiscarded: null,
     lastDiscardedBy: null,
     message: config.playerCount === 1
-      ? 'Solo Charleston — select 3 tiles to pass out and draw 3 new tiles'
-      : 'Charleston — select 3 tiles to pass',
+      ? 'Solo Charleston: select 3 tiles to pass out and draw 3 new tiles'
+      : 'Charleston: select 3 tiles to pass',
     winner: null,
     selectedTileIndex: null,
     activeRack: 1,
@@ -284,7 +284,7 @@ export function drawTile(state: GameState): GameState {
     return {
       ...state,
       phase: 'gameOver',
-      message: isSiameseMode(state) ? 'The pool is empty — draw game!' : 'The wall is empty — draw game!',
+      message: isSiameseMode(state) ? 'The pool is empty: draw game!' : 'The wall is empty: draw game!',
     };
   }
 
@@ -319,7 +319,7 @@ export function drawTile(state: GameState): GameState {
         winner: state.currentPlayerIndex,
         winInfo: buildWinInfo(state, newPlayers, state.currentPlayerIndex, true, null),
         message: isHuman
-          ? 'Mahjong! Both hands complete — You win!'
+          ? 'Mahjong! Both hands complete: You win!'
           : `${currentPlayer.name} wins with both hands complete!`,
       };
     }
@@ -409,7 +409,7 @@ export function passTurn(state: GameState): GameState {
     selectedTileIndex: null,
     activeRack: isSiameseMode(state) ? getPlayableRack(nextPlayer, state.activeRack) : state.activeRack,
     message: nextPlayer.isHuman
-      ? 'Your turn — drawing a tile...'
+      ? 'Your turn: drawing a tile...'
       : `${nextPlayer.name}'s turn...`,
   };
 }
@@ -847,7 +847,7 @@ export function declareMahjong(state: GameState, playerIndex: number): GameState
         winInfo: buildWinInfo(state, state.players, playerIndex, selfDrawn, discarder),
         selectedTileIndex: null,
         message: player.isHuman
-          ? 'Mahjong! Both hands complete — You win!'
+          ? 'Mahjong! Both hands complete: You win!'
           : `${player.name} wins with both hands complete!`,
       };
     }

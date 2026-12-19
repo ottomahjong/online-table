@@ -6,29 +6,32 @@ import type { ChipName } from '../learn/lessons';
 // what to look for on screen. Each sits on the background it has in the game
 // (navy table or cream rack) so it is recognised in place.
 
-const NAVY = '#1B2A4A';
-const COPPER = '#B5704F';
+const NAVY = '#1a2137';
+const GOLD = 'linear-gradient(180deg, #d4a074, #c08a5c)';
+const QUIET_D = 'rgba(245,237,223,0.10)';
+const QUIET_L = 'rgba(26,33,55,0.08)';
 
-type ChipSpec = { label: React.ReactNode; bg: string; fg: string; border?: string; round?: boolean; on: 'navy' | 'cream'; name: string };
+type ChipSpec = { label: React.ReactNode; bg: string; fg: string; on: 'navy' | 'cream'; name: string };
 
+// Gold = the game's main action at that moment. Quiet tiles = everything else.
 const CHIPS: Record<ChipName, ChipSpec> = {
-  'card': { label: <><BookOpen size={11} /> Card</>, bg: COPPER, fg: '#FFFDF7', on: 'navy', name: 'Card button' },
-  'help': { label: <HelpCircle size={14} />, bg: 'transparent', fg: '#D4A574', on: 'navy', name: 'Help button' },
-  'pause': { label: <Pause size={11} />, bg: 'transparent', fg: '#D4A574', border: '1px solid rgba(212,165,116,0.4)', on: 'navy', name: 'Pause button' },
-  'next-turn': { label: <>Next Turn <ArrowRight size={11} /></>, bg: COPPER, fg: '#FFFDF7', round: true, on: 'navy', name: 'Next Turn button' },
-  'pass-tiles': { label: 'Pass Tiles', bg: COPPER, fg: '#FFFDF7', on: 'navy', name: 'Pass Tiles button' },
-  'start-charleston': { label: 'Start Charleston', bg: COPPER, fg: '#FFFDF7', on: 'navy', name: 'Start Charleston button' },
-  'continue': { label: 'Continue', bg: COPPER, fg: '#FFFDF7', on: 'navy', name: 'Continue button' },
-  'end-play': { label: 'End & Play', bg: 'transparent', fg: '#FFFDF7', border: '1px solid rgba(255,253,247,0.3)', on: 'navy', name: 'End and Play button' },
-  'call-pung': { label: 'Pung', bg: COPPER, fg: '#FFFDF7', on: 'navy', name: 'Call as Pung button' },
-  'ignore': { label: 'Ignore', bg: 'rgba(255,253,247,0.12)', fg: '#FFFDF7', border: '1px solid rgba(255,253,247,0.2)', on: 'navy', name: 'Ignore button' },
-  'rank': { label: 'Rank', bg: '#FFFDF7', fg: NAVY, border: '1px solid rgba(27,42,74,0.15)', on: 'cream', name: 'Sort by rank button' },
-  'suit': { label: 'Suit', bg: '#FFFDF7', fg: NAVY, border: '1px solid rgba(27,42,74,0.15)', on: 'cream', name: 'Sort by suit button' },
-  'analyze': { label: <Lightbulb size={12} />, bg: COPPER, fg: '#FFFDF7', on: 'cream', name: 'Analyze (lightbulb) button' },
-  'joker-exchange': { label: 'Joker Exchange', bg: '#2D6A4F', fg: '#FFFDF7', on: 'cream', name: 'Joker Exchange button' },
-  'mahjong': { label: 'Mahjong!', bg: '#C4453E', fg: '#FFFDF7', on: 'cream', name: 'Mahjong button' },
-  'plan-add': { label: '+ Plan', bg: NAVY, fg: '#FFFDF7', on: 'cream', name: 'Add to plan button' },
-  'plan-remove': { label: '×', bg: 'rgba(196,69,62,0.12)', fg: '#C4453E', round: true, on: 'cream', name: 'Remove plan button' },
+  'card': { label: <><BookOpen size={14} /> Card</>, bg: QUIET_D, fg: '#f5eddf', on: 'navy', name: 'Card button' },
+  'help': { label: <HelpCircle size={16} />, bg: 'transparent', fg: '#d4a074', on: 'navy', name: 'Help button' },
+  'pause': { label: <Pause size={14} />, bg: QUIET_D, fg: '#f5eddf', on: 'navy', name: 'Pause button' },
+  'next-turn': { label: <>Next Turn <ArrowRight size={14} /></>, bg: GOLD, fg: NAVY, on: 'navy', name: 'Next Turn button' },
+  'pass-tiles': { label: 'Pass Tiles', bg: GOLD, fg: NAVY, on: 'navy', name: 'Pass Tiles button' },
+  'start-charleston': { label: 'Start Charleston', bg: GOLD, fg: NAVY, on: 'navy', name: 'Start Charleston button' },
+  'continue': { label: 'Continue', bg: GOLD, fg: NAVY, on: 'navy', name: 'Continue button' },
+  'end-play': { label: 'End & Play', bg: QUIET_D, fg: '#f5eddf', on: 'navy', name: 'End and Play button' },
+  'call-pung': { label: 'Pung', bg: GOLD, fg: NAVY, on: 'navy', name: 'Call as Pung button' },
+  'ignore': { label: 'Ignore', bg: QUIET_D, fg: '#f5eddf', on: 'navy', name: 'Ignore button' },
+  'rank': { label: 'Rank', bg: QUIET_L, fg: NAVY, on: 'cream', name: 'Sort by rank button' },
+  'suit': { label: 'Suit', bg: QUIET_L, fg: NAVY, on: 'cream', name: 'Sort by suit button' },
+  'analyze': { label: <Lightbulb size={14} />, bg: QUIET_L, fg: NAVY, on: 'cream', name: 'Analyze (lightbulb) button' },
+  'joker-exchange': { label: 'Joker Exchange', bg: QUIET_L, fg: NAVY, on: 'cream', name: 'Joker Exchange button' },
+  'mahjong': { label: 'Mahjong!', bg: QUIET_L, fg: NAVY, on: 'cream', name: 'Mahjong button' },
+  'plan-add': { label: '+ Plan', bg: QUIET_L, fg: NAVY, on: 'cream', name: 'Add to plan button' },
+  'plan-remove': { label: '×', bg: 'rgba(105,65,49,0.12)', fg: '#694131', on: 'cream', name: 'Remove plan button' },
 };
 
 export function AppChip({ name }: { name: ChipName }) {
@@ -37,12 +40,12 @@ export function AppChip({ name }: { name: ChipName }) {
     <span
       role="img"
       aria-label={c.name}
-      className="inline-flex items-center rounded-md p-1"
-      style={{ background: c.on === 'navy' ? NAVY : '#F5F0E6' }}
+      className={`inline-flex items-center rounded-[8px] ${c.on === 'navy' ? 'p-1' : ''}`}
+      style={{ background: c.on === 'navy' ? NAVY : 'transparent' }}
     >
       <span
-        className={`inline-flex items-center gap-1 h-6 px-2 uppercase whitespace-nowrap ${c.round ? 'rounded-full' : 'rounded'}`}
-        style={{ background: c.bg, color: c.fg, border: c.border ?? 'none', fontSize: '0.6rem', fontWeight: 700, letterSpacing: '0.1em' }}
+        className="inline-flex items-center gap-1 h-8 px-2.5 whitespace-nowrap rounded-[6px]"
+        style={{ background: c.bg, color: c.fg, fontFamily: 'Jost, Futura, Arial, sans-serif', fontSize: '0.875rem', fontWeight: 500 }}
       >
         {c.label}
       </span>

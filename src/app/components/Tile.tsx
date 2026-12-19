@@ -117,7 +117,7 @@ function DiamondStar({ color, size = 10 }: { color: string; size?: number }) {
 function OttoMark({ size = 20 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 52.8 52.8" fill="none" preserveAspectRatio="xMidYMid meet">
-      <path d={svgPaths.p340ce500} fill="#AF6B4F" />
+      <path d={svgPaths.p340ce500} fill="#af6b4f" />
     </svg>
   );
 }
@@ -258,9 +258,9 @@ function renderTileFace(tile: TileType, sizeKey: 'sm' | 'md' | 'lg', flowerStyle
       }
 
       const suitColors: Record<string, { primary: string; accent: string; label: string }> = {
-        bam: { primary: '#2D6A4F', accent: '#B5704F', label: 'BAM' },
-        crak: { primary: '#1B2A4A', accent: '#B5704F', label: 'CRAK' },
-        dot: { primary: '#B5704F', accent: '#2D6A4F', label: 'DOT' },
+        bam: { primary: '#163224', accent: '#af6b4f', label: 'BAM' },
+        crak: { primary: '#1a2137', accent: '#af6b4f', label: 'CRAK' },
+        dot: { primary: '#af6b4f', accent: '#163224', label: 'DOT' },
       };
       const s = suitColors[tile.suit];
 
@@ -280,7 +280,7 @@ function renderTileFace(tile: TileType, sizeKey: 'sm' | 'md' | 'lg', flowerStyle
               </svg>
             ))}
           </div>
-          <span className={`${labelSize} tracking-[0.15em] uppercase`} style={{ color: s.primary, fontFamily: "'Jost', sans-serif", fontWeight: 600 }}>
+          <span className={`${labelSize}`} style={{ color: s.primary, fontFamily: "'Jost', sans-serif", fontWeight: 600 }}>
             {s.label}
           </span>
         </div>
@@ -301,10 +301,10 @@ function renderTileFace(tile: TileType, sizeKey: 'sm' | 'md' | 'lg', flowerStyle
       }
 
       const windColors: Record<string, string> = {
-        north: '#B5704F',
-        east: '#1B2A4A',
-        west: '#2D6A4F',
-        south: '#B5704F',
+        north: '#af6b4f',
+        east: '#1a2137',
+        west: '#163224',
+        south: '#af6b4f',
       };
       const color = windColors[tile.direction];
       const letter = tile.direction[0].toUpperCase();
@@ -312,11 +312,11 @@ function renderTileFace(tile: TileType, sizeKey: 'sm' | 'md' | 'lg', flowerStyle
 
       return (
         <div className="flex flex-col items-center justify-center h-full gap-0.5">
-          <Starburst color="#1B2A4A" size={starSize} />
+          <Starburst color="#1a2137" size={starSize} />
           <span className={`${numSize}`} style={{ color, fontFamily: "'Jost', sans-serif", fontWeight: 800 }}>
             {letter}
           </span>
-          <span className={`${labelSize} tracking-[0.1em]`} style={{ color, fontFamily: "'Jost', sans-serif", fontWeight: 600 }}>
+          <span className={`${labelSize}`} style={{ color, fontFamily: "'Jost', sans-serif", fontWeight: 600 }}>
             {fullName}
           </span>
         </div>
@@ -340,9 +340,9 @@ function renderTileFace(tile: TileType, sizeKey: 'sm' | 'md' | 'lg', flowerStyle
       }
 
       const dragonColors: Record<string, { primary: string; accent: string }> = {
-        red: { primary: '#C4453E', accent: '#E8A090' },
-        green: { primary: '#2D6A4F', accent: '#8BB59E' },
-        soap: { primary: '#8B9D83', accent: '#C5CFBF' },
+        red: { primary: '#694131', accent: '#d5a896' },
+        green: { primary: '#163224', accent: '#d5a896' },
+        soap: { primary: '#694131', accent: '#e9d8c4' },
       };
       const d = dragonColors[tile.color];
       const iconSize = isSmall ? 22 : isMed ? 30 : 40;
@@ -351,7 +351,7 @@ function renderTileFace(tile: TileType, sizeKey: 'sm' | 'md' | 'lg', flowerStyle
       return (
         <div className="flex flex-col items-center justify-center h-full gap-0.5 px-0.5">
           <DragonIcon color={tile.color} size={iconSize} primary={d.primary} accent={d.accent} />
-          <span className={`${labelSize} tracking-[0.15em] uppercase`}
+          <span className={`${labelSize}`}
             style={{ color: d.primary, fontFamily: "'Jost', sans-serif", fontWeight: 700 }}>
             {tile.color === 'soap' ? 'SOAP' : tile.color.toUpperCase()}
           </span>
@@ -377,7 +377,7 @@ function renderTileFace(tile: TileType, sizeKey: 'sm' | 'md' | 'lg', flowerStyle
       // Blank tile
       return (
         <div className="flex items-center justify-center h-full">
-          <div className="border border-[#E8DFD0] rounded-sm" style={{
+          <div className="border border-[#e9dac2] rounded-sm" style={{
             width: isSmall ? 16 : isMed ? 24 : 32,
             height: isSmall ? 22 : isMed ? 32 : 42
           }} />
@@ -436,7 +436,7 @@ export function TileComponent({
     );
   }
   const isInteractive = !!onClick || interactive;
-  const ringColor = selectedColor || '#2D6A4F';
+  const ringColor = selectedColor || '#163224';
   const dims = sizeMap[size];
   const w = horizontal ? dims.h : dims.w;
   const h = horizontal ? dims.w : dims.h;
@@ -454,8 +454,8 @@ export function TileComponent({
       >
         <div style={{ transform: horizontal ? 'rotate(-90deg) scale(1)' : 'none', transformOrigin: 'center center', width: horizontal ? h : w, height: horizontal ? w : h, position: horizontal ? 'absolute' : 'relative', top: horizontal ? '50%' : undefined, left: horizontal ? '50%' : undefined, marginTop: horizontal ? -(w / 2) : undefined, marginLeft: horizontal ? -(h / 2) : undefined }}>
           <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 86.3896 115.186">
-            <path d={tileBackPaths.p15faec00} fill="#AF6B4F" />
-            <path d={tileBackPaths.p2c4440f0} fill="#17183C" />
+            <path d={tileBackPaths.p15faec00} fill="#af6b4f" />
+            <path d={tileBackPaths.p2c4440f0} fill="#1a2137" />
           </svg>
         </div>
       </div>
@@ -466,6 +466,7 @@ export function TileComponent({
     <div
       onClick={onClick}
       aria-label={getTileName(tile)}
+      title={getTileName(tile)}
       className={`
         border shadow-sm relative group/tile
         ${isInteractive ? 'cursor-pointer hover:shadow-md active:shadow-inner transition-all' : ''}
@@ -477,10 +478,10 @@ export function TileComponent({
         height: h,
         minWidth: w,
         borderRadius: dims.r,
-        background: '#FFFDF7',
-        borderColor: selected ? ringColor : 'rgba(27, 42, 74, 0.15)',
+        background: '#fffaf0',
+        borderColor: selected ? ringColor : 'rgba(26,33,55, 0.15)',
         boxShadow: selected
-          ? `0 0 0 2.5px ${ringColor}, 0 6px 16px rgba(0,0,0,0.25)`
+          ? `0 0 0 2.5px ${ringColor}, 0 6px 16px rgba(12,16,26,0.25)`
           : undefined,
         transform: selected && !liftless ? `translateY(-${tileLift(1)}px)` : undefined,
         zIndex: selected && !liftless ? 5 : undefined,
@@ -489,13 +490,6 @@ export function TileComponent({
     >
       <div className="size-full overflow-hidden" style={{ borderRadius: Math.max(dims.r - 1, 0) }}>
         {renderTileFace(tile, size, flowerStyle)}
-      </div>
-      {/* Hover tooltip */}
-      <div
-        className="absolute inset-0 flex items-center justify-center bg-[#1B2A4A]/85 text-white opacity-0 pointer-events-none group-hover/tile:opacity-100 transition-opacity"
-        style={{ borderRadius: Math.max(dims.r - 1, 0), fontFamily: "'Jost', sans-serif", fontSize: size === 'sm' ? 9 : size === 'md' ? 10 : 11, lineHeight: 1.2 }}
-      >
-        <span className="px-0.5 text-center break-words hyphens-auto leading-tight" style={{ maxWidth: '100%', wordBreak: 'break-word' }}>{getTileName(tile)}</span>
       </div>
     </div>
   );
@@ -518,8 +512,8 @@ export function TileBack({ size = 'md', horizontal = false, className = '' }: { 
     >
       <div style={{ transform: horizontal ? 'rotate(-90deg) scale(1)' : 'none', transformOrigin: 'center center', width: horizontal ? h : w, height: horizontal ? w : h, position: horizontal ? 'absolute' : 'relative', top: horizontal ? '50%' : undefined, left: horizontal ? '50%' : undefined, marginTop: horizontal ? -(w / 2) : undefined, marginLeft: horizontal ? -(h / 2) : undefined }}>
         <svg className="block size-full" fill="none" preserveAspectRatio="none" viewBox="0 0 86.3896 115.186">
-          <path d={tileBackPaths.p15faec00} fill="#AF6B4F" />
-          <path d={tileBackPaths.p2c4440f0} fill="#17183C" />
+          <path d={tileBackPaths.p15faec00} fill="#af6b4f" />
+          <path d={tileBackPaths.p2c4440f0} fill="#1a2137" />
         </svg>
       </div>
     </div>

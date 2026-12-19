@@ -67,6 +67,7 @@ export const LESSONS: Lesson[] = [
       {
         kind: 'read', title: 'Three suits, numbered 1 to 9',
         body: [
+          'Mahjong began in China in the 1800s. American Mahjong grew from it in the 1920s.',
           'American Mahjong uses 152 tiles. Most of them are three suits, each numbered 1 to 9, with four of every tile.',
           'Bams are green sticks. Craks are copper stars. Dots are navy circles.',
         ],
