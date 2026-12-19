@@ -12,7 +12,7 @@ import { CheatSheet } from './CheatSheet';
 import { assessCall, tileKeyToLabel } from '../analyzer';
 import { rankPlans } from '../handMatcher';
 import { saveGame, clearSavedGame, type SavedGame } from '../storage';
-import { HelpCircle, RotateCcw, BookOpen, ArrowRight, ArrowUp, ArrowLeft, Lightbulb, ArrowUpDown, Pause, Play } from 'lucide-react';
+import { HelpCircle, RotateCcw, BookOpen, ArrowRight, ArrowUp, ArrowLeft, Lightbulb, ArrowUpDown, Pause, Play, Smartphone } from 'lucide-react';
 const DISCARD_CALL_WINDOW_SECONDS = 20;
 const OPPONENT_DECISION_SECONDS = 10;
 const HUMAN_DRAW_DELAY_MS = 500;
@@ -91,6 +91,25 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
   const pendingActionRef = useRef<PendingAction | null>(null);
   const [pendingAction, setPendingAction] = useState<PendingAction | null>(null);
   const [isPaused, setIsPaused] = useState(false);
+  // A phone turned sideways covers the table with a note (see .turn-upright),
+  // so pause the table then and resume once it is upright, unless the player
+  // had paused it themselves.
+  const pausedForTurnRef = useRef(false);
+  useEffect(() => {
+    const mq = window.matchMedia?.('(orientation: landscape) and (max-height: 500px) and (pointer: coarse)');
+    if (!mq) return;
+    const apply = () => {
+      if (mq.matches) {
+        setIsPaused(p => { if (!p) pausedForTurnRef.current = true; return true; });
+      } else if (pausedForTurnRef.current) {
+        pausedForTurnRef.current = false;
+        setIsPaused(false);
+      }
+    };
+    apply();
+    mq.addEventListener('change', apply);
+    return () => mq.removeEventListener('change', apply);
+  }, []);
   const [confirmNewGame, setConfirmNewGame] = useState(false);
   // Coached game: which notes the player has dismissed, and whether one is on screen (it holds the table's timers).
   const [coachSeen, setCoachSeen] = useState<string[]>([]);
@@ -1891,6 +1910,17 @@ Blank selected: tap a discard above to take it, or choose Discard Blank
             </div>
           </div>
         </div>
+      </div>
+
+      {/* A phone on its side is too short for the table: ask for upright. */}
+      <div className="turn-upright" role="alert" aria-live="polite">
+        <Smartphone size={40} strokeWidth={1.25} color="#D4A074" aria-hidden />
+        <h2 style={{ fontFamily: "'Jost', sans-serif", fontWeight: 300, fontSize: '1.6rem', color: '#F5EDDF', margin: 0 }}>
+          Turn your phone upright
+        </h2>
+        <p style={{ fontFamily: "'Besley', serif", fontSize: '1rem', color: '#D5A896', margin: 0 }}>
+          The table fits best that way. Your game is paused where you left it.
+        </p>
       </div>
 
       {/* Help Modal */}
