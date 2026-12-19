@@ -55,3 +55,23 @@ export function loadSavedGame(): SavedGame | null {
 
 export const saveGame = (saved: SavedGame) => write(GAME_KEY, saved);
 export const clearSavedGame = () => write(GAME_KEY, null);
+
+// ─── Learn to Play progress ─────────────────────────────────────────────
+const LEARN_KEY = 'otto.learn.v1';
+
+export interface LearnProgress {
+  /** Lesson ids finished at least once. */
+  done: string[];
+}
+
+export function loadLearnProgress(): LearnProgress {
+  const p = read<LearnProgress>(LEARN_KEY);
+  return { done: Array.isArray(p?.done) ? p!.done.filter(x => typeof x === 'string') : [] };
+}
+
+export function markLessonDone(id: string): LearnProgress {
+  const p = loadLearnProgress();
+  if (!p.done.includes(id)) p.done.push(id);
+  write(LEARN_KEY, p);
+  return p;
+}

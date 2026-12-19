@@ -7,6 +7,8 @@ import { DraggableHandTile } from './DraggableHandTile';
 import { GameOverModal } from './GameOverModal';
 import { AnalyzePanel } from './AnalyzePanel';
 import { TileKey } from './TileKey';
+import { CoachMark, type CoachStep } from './CoachMark';
+import { CheatSheet } from './CheatSheet';
 import { assessCall, tileKeyToLabel } from '../analyzer';
 import { rankPlans } from '../handMatcher';
 import { saveGame, clearSavedGame, type SavedGame } from '../storage';
@@ -90,6 +92,9 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
   const [pendingAction, setPendingAction] = useState<PendingAction | null>(null);
   const [isPaused, setIsPaused] = useState(false);
   const [confirmNewGame, setConfirmNewGame] = useState(false);
+  // Coached game: which notes the player has dismissed, and whether one is on screen (it holds the table's timers).
+  const [coachSeen, setCoachSeen] = useState<string[]>([]);
+  const [coachHold, setCoachHold] = useState(false);
   // Phones and tablets say "Tap"; mouse users "Click".
   const [tapWord] = useState(() => (typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches ? 'Tap' : 'Click'));
   useEffect(() => {
@@ -138,7 +143,7 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
     if (!hook) return;
     const myTurn = game.phase === 'playing' && game.currentPlayerIndex === 0 && game.turnPhase === 'discarding';
     const canMahjong = myTurn && declareMahjong(game, 0).phase === 'gameOver';
-    hook.state = { game, charlestonSubPhase, charlestonStep, charlestonSelected, pendingAction, isPaused, canMahjong };
+    hook.state = { game, charlestonSubPhase, charlestonStep, charlestonSelected, pendingAction, isPaused, canMahjong, coach: coachKey };
   });
 
   // Keep the game in the browser so a reload (or the phone dropping the tab) doesn't lose it.
@@ -333,7 +338,7 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
   useEffect(() => {
     clearSchedulerRefs();
 
-    if (!pendingAction || isPaused) {
+    if (!pendingAction || isPaused || coachHold) {
       return;
     }
 
@@ -356,7 +361,7 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
     }, pendingAction.remainingMs);
 
     return clearSchedulerRefs;
-  }, [pendingAction, isPaused, clearSchedulerRefs, executePendingAction]);
+  }, [pendingAction, isPaused, coachHold, clearSchedulerRefs, executePendingAction]);
 
   const handlePauseToggle = useCallback(() => {
     if (isPaused) {
@@ -737,6 +742,42 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
     executePendingAction(pendingActionRef.current);
   }, [isPaused, executePendingAction]);
 
+  // ─── Coached game ───────────────────────────────────────────────
+  // The first time each moment comes up, one note points at the control to use.
+  // Notes wait while the card or help is open, and the table's timers wait for the note.
+  const coachStep: CoachStep | null = (() => {
+    if (!config.coach || showNMJL || showHelp || isPaused || game.phase === 'gameOver') return null;
+    const candidates: (CoachStep & { when: boolean })[] = [
+      { key: 'plans', target: 'card', lesson: 'Lesson 2', title: 'Pick a hand to aim for',
+        text: 'Open the Card, open a section, and tap + Plan on a hand you like. It stays under your rack in My Plans.',
+        when: game.phase === 'charleston' && charlestonSubPhase === 'pre' && !hasPlanHands },
+      { key: 'charleston', target: 'charleston-start', lesson: 'Lesson 3', title: 'The Charleston',
+        text: 'Everyone trades 3 tiles at a time: right, across, then left. Tap Start Charleston.',
+        when: game.phase === 'charleston' && charlestonSubPhase === 'pre' },
+      { key: 'charleston-pick', target: 'rack', lesson: 'Lesson 3', title: 'Choose 3 tiles to pass',
+        text: 'Tap 3 tiles that fit none of your plans, then Pass Tiles. Jokers can never be passed.',
+        when: game.phase === 'charleston' && charlestonSubPhase === 'selecting' },
+      { key: 'discard', target: 'rack', lesson: 'Lesson 4', title: 'Your turn',
+        text: 'Tap a tile to lift it, then tap it again to discard it. Not sure which? The lightbulb above your rack suggests one.',
+        when: isHumanDiscarding && !(game.turnPhase === 'discarding' && declareMahjong(game, 0).phase === 'gameOver') },
+      { key: 'mahjong', target: 'mahjong', lesson: 'Lesson 7', title: 'You have Mahjong!',
+        text: 'Your tiles match a line on the card. Tap Mahjong! to win.',
+        when: isHumanDiscarding && declareMahjong(game, 0).phase === 'gameOver' },
+      { key: 'call', target: 'call', lesson: 'Lesson 5', title: 'You can call this tile',
+        text: 'Tap a Call as button to take it and show the group face up, or Ignore to let it go. The countdown waits while this note is open.',
+        when: isCallingPhase && (humanCanCall || humanCanClaimDiscardMahjong) },
+      { key: 'joker', target: 'joker-exchange', lesson: 'Lesson 6', title: 'A Joker swap is possible',
+        text: 'You hold the real tile for a Joker in an exposed group. Tap Joker Exchange, then tap that Joker.',
+        when: jokerExchangeTipActive },
+      { key: 'next-turn', target: 'next-turn', lesson: 'Lesson 4', title: 'Other players are taking turns',
+        text: 'Watch their discards, or tap Next Turn to move things along.',
+        when: pendingAction?.kind === 'ai-turn' && hasSkippableWait },
+    ];
+    return candidates.find(c => c.when && !coachSeen.includes(c.key)) ?? null;
+  })();
+  const coachKey = coachStep?.key ?? null;
+  useEffect(() => { setCoachHold(coachKey !== null); }, [coachKey]);
+
   // ─── Charleston Helpers ─────────────────────────────────────────
   const currentCharlestonStepInfo = CHARLESTON_STEPS[charlestonStep] || CHARLESTON_STEPS[0];
   const isFirstCharleston = charlestonStep < 3;
@@ -917,6 +958,7 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
           className="sm:absolute sm:left-1/2 sm:top-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 shrink-0 px-3 py-1 rounded text-[0.7rem] uppercase tracking-wider whitespace-nowrap flex items-center gap-1.5 transition-all hover:brightness-110"
           style={{ background: '#B5704F', color: '#FFFDF7', fontWeight: 600, boxShadow: '0 2px 8px rgba(181,112,79,0.35)' }}
           title="Open the NMJL card"
+          data-coach="card"
           aria-label="NMJL Card"
         >
           <BookOpen size={13} />
@@ -1118,6 +1160,7 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
                     <div className="w-full max-w-lg flex justify-end">
                       <button
                         onClick={handleSkipWait}
+                        data-coach="next-turn"
                         className="h-10 px-5 rounded-full uppercase tracking-[0.14em] whitespace-nowrap flex items-center gap-1.5 transition-all hover:brightness-110 active:scale-95"
                         style={{
                           background: '#B5704F',
@@ -1136,7 +1179,7 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
 
                   {/* Calling UI with Countdown */}
                   {isCallingPhase && game.lastDiscarded && (
-                    <div className="flex items-center gap-3 p-3 rounded-lg" style={{
+                    <div data-coach="call" className="flex items-center gap-3 p-3 rounded-lg" style={{
                       background: 'rgba(0,0,0,0.35)',
                       border: '1px solid rgba(181,112,79,0.3)',
                       boxShadow: '0 4px 16px rgba(0,0,0,0.3)',
@@ -1383,6 +1426,7 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
                         : 'none',
                   }}
                   onClick={handleJokerExchangeStart}
+                  data-coach="joker-exchange"
                 >
                   {jokerExchangeMode ? 'Cancel' : 'Joker Exchange'}
                 </button>
@@ -1409,6 +1453,7 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
                 )}
               </div>
               <button
+                data-coach="mahjong"
                 className={`${CTRL_BTN} hover:brightness-110`}
                 style={{
                   background: game.phase === 'gameOver' ? '#2D6A4F' : '#C4453E',
@@ -1568,7 +1613,7 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
             </div>
           ) : (
             /* ─── Standard Single Rack ─── */
-            <div ref={rackScrollRef} className="px-2 overflow-x-auto" style={{ paddingTop: rackLift + 2, paddingBottom: 4 }}>
+            <div data-coach="rack" ref={rackScrollRef} className="px-2 overflow-x-auto" style={{ paddingTop: rackLift + 2, paddingBottom: 4 }}>
               <div
                 className={rackSingleRow ? 'flex items-end w-max mx-auto' : 'grid mx-auto items-end'}
                 style={rackSingleRow
@@ -1811,6 +1856,8 @@ Blank selected — tap a discard above to take it, or choose Discard Blank
       </div>
 
       {/* Help Modal */}
+      {coachStep && <CoachMark step={coachStep} onDismiss={() => setCoachSeen(seen => [...seen, coachStep.key])} />}
+
       {showHelp && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4"
           style={{ background: 'rgba(27,42,74,0.75)' }}
@@ -1832,6 +1879,11 @@ Blank selected — tap a discard above to take it, or choose Discard Blank
                 style={{ color: '#6B5E4F', fontSize: '1.2rem' }}>&times;</button>
             </div>
             <div className="space-y-3" style={{ color: '#6B5E4F', fontSize: '0.75rem', lineHeight: 1.6 }}>
+              {/* Cheat sheet: where things are and what to remember, from the lessons */}
+              <details className="rounded-md p-2" style={{ background: '#F5F0E6' }}>
+                <summary className="cursor-pointer uppercase tracking-[0.1em]" style={{ color: '#1B2A4A', fontWeight: 700, fontSize: '0.65rem' }}>Cheat sheet: where things are</summary>
+                <div className="pt-2"><CheatSheet compact /></div>
+              </details>
               {/* Tile Key */}
               <div>
                 <p className="mb-1.5 uppercase tracking-[0.1em]" style={{ color: '#B5704F', fontWeight: 700, fontSize: '0.6rem' }}>Tile Key</p>
@@ -2051,6 +2103,7 @@ function CharlestonUI({
           <div className="flex flex-col gap-2 items-center">
             <button
               onClick={onStart}
+              data-coach="charleston-start"
               className="px-8 py-2 rounded uppercase tracking-wider transition-all hover:brightness-110"
               style={{
                 background: 'linear-gradient(135deg, #B5704F, #C4805F)',
@@ -2163,6 +2216,7 @@ function CharlestonUI({
 
             <button
               onClick={onPass}
+              data-coach="pass-tiles"
               disabled={!canPass}
               className="px-5 py-1.5 rounded uppercase tracking-wider transition-all whitespace-nowrap"
               title={blindAllowed && blindCount > 0 ? `Pass ${charlestonSelected.length} of yours and ${blindCount} unseen from the tiles coming to you` : undefined}

@@ -2,9 +2,10 @@ import React, { useState } from 'react';
 import { GameConfig } from './types';
 import { SetupScreen } from './components/SetupScreen';
 import { GameBoard } from './components/GameBoard';
+import { LearnScreen } from './components/LearnScreen';
 import { loadSavedGame, saveSettings, clearSavedGame, type SavedGame } from './storage';
 
-type Screen = 'setup' | 'game';
+type Screen = 'setup' | 'game' | 'learn';
 
 /**
  * Safety net for a saved game that can't be played (e.g. saved by an older
@@ -35,6 +36,15 @@ export default function App() {
     setScreen('game');
   };
 
+  // A coached game: four players, friendly bots, tips on, and coach notes. It
+  // doesn't overwrite the player's saved setup choices.
+  const handlePlayCoached = () => {
+    clearSavedGame();
+    setResume(null);
+    setGameConfig({ playerCount: 4, jokerCount: 8, flowerCount: 8, blankCount: 0, totalTiles: 152, botSkillLevel: 2, tipsEnabled: true, coach: true });
+    setScreen('game');
+  };
+
   const handleResume = () => {
     const saved = loadSavedGame();
     if (!saved) return;
@@ -57,5 +67,9 @@ export default function App() {
     );
   }
 
-  return <SetupScreen onStartGame={handleStartGame} onResume={loadSavedGame() ? handleResume : undefined} />;
+  if (screen === 'learn') {
+    return <LearnScreen onBack={handleBackToSetup} onPlayCoached={handlePlayCoached} />;
+  }
+
+  return <SetupScreen onStartGame={handleStartGame} onResume={loadSavedGame() ? handleResume : undefined} onLearn={() => setScreen('learn')} />;
 }

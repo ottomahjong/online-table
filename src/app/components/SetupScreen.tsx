@@ -3,12 +3,15 @@ import { GameConfig } from '../types';
 import { TileComponent, TileBack } from './Tile';
 import { TileKey } from './TileKey';
 import type { Tile as TileType } from '../types';
-import { loadSettings } from '../storage';
+import { loadSettings, loadLearnProgress } from '../storage';
+import { LESSONS } from '../learn/lessons';
 
 interface SetupScreenProps {
   onStartGame: (config: GameConfig) => void;
   /** Present when there is an unfinished game to go back to. */
   onResume?: () => void;
+  /** Opens Learn to Play. */
+  onLearn?: () => void;
 }
 
 const sampleTiles: TileType[] = [
@@ -21,7 +24,8 @@ const sampleTiles: TileType[] = [
   { type: 'special', specialType: 'flower', number: 1, id: 'sample_flower' },
 ];
 
-export function SetupScreen({ onStartGame, onResume }: SetupScreenProps) {
+export function SetupScreen({ onStartGame, onResume, onLearn }: SetupScreenProps) {
+  const [lessonsDone] = useState(() => loadLearnProgress().done.length);
   // Start from the choices made last time.
   const [saved] = useState(() => loadSettings() ?? {});
   const [playerCount, setPlayerCount] = useState<1 | 2 | 3 | 4>(saved.playerCount ?? 4);
@@ -84,6 +88,26 @@ export function SetupScreen({ onStartGame, onResume }: SetupScreenProps) {
           ))}
           <TileBack size="lg" />
         </div>
+
+        {/* Learn to Play: first thing a new player sees, above the settings */}
+        {onLearn && (
+          <button onClick={onLearn} className="w-full mb-6 rounded-lg p-4 flex items-center gap-4 text-left transition-all hover:brightness-[0.98]" style={{
+            background: '#1B2A4A', color: '#FFFDF7', boxShadow: '0 4px 16px rgba(27,42,74,0.18)',
+          }}>
+            <span className="flex flex-col gap-0.5 flex-1 min-w-0">
+              <span className="uppercase" style={{ color: '#D4A574', fontSize: '0.62rem', fontWeight: 700, letterSpacing: '0.16em' }}>
+                {lessonsDone === 0 ? 'New to American Mahjong?' : lessonsDone >= LESSONS.length ? 'Brush up' : 'Keep going'}
+              </span>
+              <span style={{ fontSize: '1.05rem', fontWeight: 600, letterSpacing: '0.04em' }}>Learn to Play</span>
+              <span style={{ fontSize: '0.78rem', color: 'rgba(255,253,247,0.75)' }}>
+                {lessonsDone === 0 ? '7 short lessons, then a coached game.' : `${lessonsDone} of ${LESSONS.length} lessons done.`}
+              </span>
+            </span>
+            <span className="uppercase shrink-0 h-9 px-4 rounded-md flex items-center" style={{ background: '#B5704F', fontSize: '0.7rem', fontWeight: 700, letterSpacing: '0.14em' }}>
+              {lessonsDone === 0 ? 'Start' : 'Open'}
+            </span>
+          </button>
+        )}
 
         {/* Setup Card */}
         <div className="w-full rounded-lg border p-6 md:p-8" style={{
