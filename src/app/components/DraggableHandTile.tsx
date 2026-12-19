@@ -195,7 +195,7 @@ export function DraggableHandTile({
         transform: lifted
           ? `translate(${dragX}px, ${dragY - 12}px) scale(1.08)`
           : pressed ? 'scale(0.95)' : undefined,
-        filter: lifted ? 'drop-shadow(0 10px 14px rgba(27,42,74,0.35))' : undefined,
+        filter: lifted ? 'drop-shadow(0 10px 14px rgba(26, 33, 55,0.35))' : undefined,
         transition: lifted ? 'filter 0.12s ease' : 'transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.16s ease',
         willChange: 'transform',
       }}

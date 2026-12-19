@@ -5,6 +5,9 @@ import { TileKey } from './TileKey';
 import type { Tile as TileType } from '../types';
 import { loadSettings, loadLearnProgress } from '../storage';
 import { LESSONS } from '../learn/lessons';
+import { BRAND, PRIMARY_BUTTON, SECONDARY_BUTTON, LABEL, DISPLAY } from '../brand';
+
+const markUrl = new URL('../../assets/brand/mark-bronze.svg', import.meta.url).href;
 
 interface SetupScreenProps {
   onStartGame: (config: GameConfig) => void;
@@ -34,6 +37,7 @@ export function SetupScreen({ onStartGame, onResume, onLearn }: SetupScreenProps
   const [blankCount, setBlankCount] = useState<0 | 2 | 4 | 6 | 8>(saved.blankCount ?? 0);
   const [botSkillLevel, setBotSkillLevel] = useState<1 | 2 | 3 | 4 | 5>(saved.botSkillLevel ?? 3);
   const [tipsEnabled, setTipsEnabled] = useState(saved.tipsEnabled ?? false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
 
   const totalTiles = useMemo(() => 136 + jokerCount + flowerCount + blankCount, [jokerCount, flowerCount, blankCount]);
   const isValid = true;
@@ -43,6 +47,16 @@ export function SetupScreen({ onStartGame, onResume, onLearn }: SetupScreenProps
     onStartGame({ playerCount, jokerCount, flowerCount, blankCount, totalTiles, botSkillLevel, tipsEnabled });
   };
 
+  const skillName = ['Beginner', 'Intermediate', 'Advanced', 'Expert', 'Master'][botSkillLevel - 1];
+  const tableSummary = [
+    playerCount === 1 ? 'Solo' : `${playerCount} players`,
+    `${jokerCount} Jokers`,
+    `${flowerCount} flowers`,
+    blankCount === 0 ? 'no blanks' : `${blankCount} blanks`,
+    `${skillName} computer players`,
+    tipsEnabled ? 'tips on' : 'tips off',
+  ].join(' · ');
+
   const modeSummary = {
     1: 'Solo practice deals 13 tiles, runs a solo Charleston against the remaining pile, then continues as draw-and-discard practice.',
     2: 'Two-player uses Siamese rules: no Charleston, 28/27 tile deal, two racks per player, and both racks must eventually Mahjong to win.',
@@ -51,32 +65,19 @@ export function SetupScreen({ onStartGame, onResume, onLearn }: SetupScreenProps
   }[playerCount];
 
   return (
-    <div className="min-h-screen flex flex-col" style={{
+    <div className="otto-page flex flex-col" style={{
       // In home-screen app mode, a navy band sits behind the status bar so its white text stays readable.
-      background: 'linear-gradient(#1B2A4A, #1B2A4A) top / 100% env(safe-area-inset-top, 0px) no-repeat, #F5F0E6',
+      background: 'linear-gradient(#1A2137, #1A2137) top / 100% env(safe-area-inset-top, 0px) no-repeat, #F5EDDF',
+      color: BRAND.navy,
       paddingTop: 'env(safe-area-inset-top)',
       fontFamily: "'Jost', sans-serif",
     }}>
-      {/* Header */}
-      <header className="py-8 text-center" style={{ background: 'linear-gradient(180deg, #FFFDF7 0%, #F5F0E6 100%)' }}>
-        <div className="flex items-center justify-center gap-4 mb-3">
-          <Starburst />
-          <span style={{
-            color: '#1B2A4A',
-            fontFamily: "'Futura', 'Trebuchet MS', sans-serif",
-            fontSize: '1.85rem',
-            fontWeight: 700,
-            letterSpacing: '0.08em',
-            textTransform: 'uppercase',
-            lineHeight: 1,
-          }}>
-            Otto Online
-          </span>
-          <Starburst />
-        </div>
-        <p className="tracking-[0.3em] uppercase" style={{ color: '#B5704F', fontSize: '0.75rem', fontWeight: 600 }}>
-          Online American Mahjong Practice
-        </p>
+      {/* Header: OTTO mark plus label, same bar as Gather. Never retype the logo. */}
+      <header className="flex items-center gap-3.5" style={{ background: BRAND.navy, padding: '22px 22px' }}>
+        <img src={markUrl} alt="OTTO" style={{ height: 44, width: 'auto' }} />
+        <span style={{ fontFamily: BRAND.sans, fontSize: 15, letterSpacing: '0.16em', textTransform: 'uppercase', color: BRAND.tint }}>
+          Online Table
+        </span>
       </header>
 
       {/* Main Content */}
@@ -92,259 +93,192 @@ export function SetupScreen({ onStartGame, onResume, onLearn }: SetupScreenProps
         {/* Learn to Play: first thing a new player sees, above the settings */}
         {onLearn && (
           <button onClick={onLearn} className="w-full mb-6 rounded-lg p-4 flex items-center gap-4 text-left transition-all hover:brightness-[0.98]" style={{
-            background: '#1B2A4A', color: '#FFFDF7', boxShadow: '0 4px 16px rgba(27,42,74,0.18)',
+            background: '#1A2137', color: '#FFFAF0', boxShadow: '0 4px 16px rgba(26, 33, 55,0.18)',
           }}>
             <span className="flex flex-col gap-0.5 flex-1 min-w-0">
-              <span className="uppercase" style={{ color: '#D4A574', fontSize: '0.62rem', fontWeight: 700, letterSpacing: '0.16em' }}>
+              <span style={{ ...LABEL, color: BRAND.tint }}>
                 {lessonsDone === 0 ? 'New to American Mahjong?' : lessonsDone >= LESSONS.length ? 'Brush up' : 'Keep going'}
               </span>
-              <span style={{ fontSize: '1.05rem', fontWeight: 600, letterSpacing: '0.04em' }}>Learn to Play</span>
-              <span style={{ fontSize: '0.78rem', color: 'rgba(255,253,247,0.75)' }}>
+              <span style={{ fontSize: '1.6rem', fontWeight: 300, lineHeight: 1.15 }}>Learn to play</span>
+              <span style={{ fontFamily: BRAND.serif, fontSize: '0.95rem', color: 'rgba(245,237,223,0.8)' }}>
                 {lessonsDone === 0 ? '7 short lessons, then a coached game.' : `${lessonsDone} of ${LESSONS.length} lessons done.`}
               </span>
             </span>
-            <span className="uppercase shrink-0 h-9 px-4 rounded-md flex items-center" style={{ background: '#B5704F', fontSize: '0.7rem', fontWeight: 700, letterSpacing: '0.14em' }}>
+            <span className="shrink-0 h-11 px-4 rounded-md flex items-center" style={{ ...SECONDARY_BUTTON, background: 'rgba(245,237,223,0.12)', fontSize: 12 }}>
               {lessonsDone === 0 ? 'Start' : 'Open'}
             </span>
           </button>
         )}
 
-        {/* Setup Card */}
-        <div className="w-full rounded-lg border p-6 md:p-8" style={{
-          background: '#FFFDF7',
-          borderColor: 'rgba(27, 42, 74, 0.1)',
-          boxShadow: '0 4px 24px rgba(27, 42, 74, 0.08)',
-        }}>
-          <h2 className="text-center mb-6 tracking-[0.1em] uppercase" style={{
-            fontFamily: "'Jost', sans-serif",
-            color: '#1B2A4A',
-            fontSize: '1.25rem',
-            fontWeight: 600,
-          }}>
-            Game Settings
-          </h2>
-
-          {/* Player Count */}
-          <SettingRow label="Players">
-            <OptionGroup
-              options={[1, 2, 3, 4]}
-              value={playerCount}
-              onChange={(v) => setPlayerCount(v as 1 | 2 | 3 | 4)}
-              labels={['Solo', '2 Players', '3 Players', '4 Players']}
-            />
-            <p className="mt-1.5" style={{ color: '#8B9D83', fontSize: '0.7rem', lineHeight: 1.4 }}>
-              {modeSummary}
-            </p>
-          </SettingRow>
-
-          {/* Joker Count */}
-          <SettingRow label="Jokers">
-            <OptionGroup
-              options={[8, 10, 12]}
-              value={jokerCount}
-              onChange={(v) => setJokerCount(v as 8 | 10 | 12)}
-              labels={['8 Jokers', '10 Jokers', '12 Jokers']}
-            />
-          </SettingRow>
-
-          {/* Flower Count */}
-          <SettingRow label="Flowers">
-            <OptionGroup
-              options={[8, 10, 12]}
-              value={flowerCount}
-              onChange={(v) => setFlowerCount(v as 8 | 10 | 12)}
-              labels={['8 Flowers', '10 Flowers', '12 Flowers']}
-            />
-          </SettingRow>
-
-          {/* Blanks */}
-          <SettingRow label="Blanks">
-            <OptionGroup
-              options={[0, 2, 4, 6, 8]}
-              value={blankCount}
-              onChange={(v) => setBlankCount(v as 0 | 2 | 4 | 6 | 8)}
-              labels={['None', '2 Blanks', '4 Blanks', '6 Blanks', '8 Blanks']}
-            />
-            <p className="mt-1.5" style={{ color: '#8B9D83', fontSize: '0.7rem', lineHeight: 1.4 }}>
-              {blankCount === 0
-                ? 'Play without blanks, or add some for an extra twist.'
-                : 'On your turn, trade a blank for any tile in the discards — or discard the blank. A blank is never a Joker, cannot pick up a discarded Joker, cannot be passed in the Charleston, and cannot be called once discarded. You cannot declare Mahjong while holding one.'}
-            </p>
-          </SettingRow>
-
-          {/* Bot Skill Level */}
-          <SettingRow label="Bot Skill Level">
-            <OptionGroup
-              options={[1, 2, 3, 4, 5]}
-              value={botSkillLevel}
-              onChange={(v) => setBotSkillLevel(v as 1 | 2 | 3 | 4 | 5)}
-              labels={['Beginner', 'Intermediate', 'Advanced', 'Expert', 'Master']}
-            />
-            <p className="mt-1.5" style={{ color: '#8B9D83', fontSize: '0.7rem', lineHeight: 1.4 }}>
-              {{
-                1: 'Bots play loosely — they may miss calls and sometimes discard valuable tiles, even Jokers.',
-                2: 'Bots play casually — they make decent decisions but occasionally miss opportunities.',
-                3: 'Bots play solidly — they protect pairs, keep Jokers, and call reliably.',
-                4: 'Bots play sharply — they value Joker economy and make precise discard decisions.',
-                5: 'Bots play masterfully — near-optimal tile evaluation with minimal randomness.',
-              }[botSkillLevel]}
-            </p>
-          </SettingRow>
-
-          {/* New Player Tips */}
-          <SettingRow label="New Player Tips">
-            <div className="flex items-center gap-3">
-              <button
-                onClick={() => setTipsEnabled(!tipsEnabled)}
-                role="switch"
-                aria-checked={tipsEnabled}
-                aria-pressed={tipsEnabled}
-                aria-label="New Player Tips"
-                className="relative rounded-full transition-all"
-                style={{
-                  width: 48,
-                  height: 26,
-                  background: tipsEnabled ? '#2D6A4F' : 'rgba(27, 42, 74, 0.15)',
-                  cursor: 'pointer',
-                  border: 'none',
-                  padding: 0,
-                }}
-              >
-                <div
-                  className="absolute top-0.5 rounded-full transition-all"
-                  style={{
-                    width: 22,
-                    height: 22,
-                    background: '#FFFDF7',
-                    boxShadow: '0 1px 4px rgba(0,0,0,0.2)',
-                    left: tipsEnabled ? 24 : 2,
-                    transition: 'left 0.2s ease',
-                  }}
-                />
-              </button>
-              <span style={{
-                color: tipsEnabled ? '#2D6A4F' : '#6B5E4F',
-                fontSize: '0.8rem',
-                fontWeight: tipsEnabled ? 600 : 400,
-                fontFamily: "'Jost', sans-serif",
-              }}>
-                {tipsEnabled ? 'Tips On' : 'Tips Off'}
-              </span>
-            </div>
-            <p className="mt-1.5" style={{ color: '#8B9D83', fontSize: '0.7rem', lineHeight: 1.4 }}>
-              {tipsEnabled
-                ? 'Helpful hints are active! The call timer is extended to 20 seconds, and action buttons will glow when key plays are available — like Joker Exchanges you might miss.'
-                : 'Turn on tips for guided hints during gameplay. Great for learning American Mahjong!'}
-            </p>
-          </SettingRow>
-
-          {/* Summary */}
-          <div className="mt-6 p-4 rounded-md" style={{ background: '#F5F0E6' }}>
-            <div className="flex flex-wrap justify-between gap-2" style={{ fontSize: '0.85rem' }}>
-              <span style={{ color: '#6B5E4F' }}>
-                Suited & Honor Tiles: <strong style={{ color: '#1B2A4A' }}>136</strong>
-              </span>
-              <span style={{ color: '#6B5E4F' }}>
-                Jokers: <strong style={{ color: '#1B2A4A' }}>{jokerCount}</strong>
-              </span>
-              <span style={{ color: '#6B5E4F' }}>
-                Flowers: <strong style={{ color: '#1B2A4A' }}>{flowerCount}</strong>
-              </span>
-              <span style={{ color: '#6B5E4F' }}>
-                Blanks: <strong style={{ color: '#1B2A4A' }}>{blankCount}</strong>
-              </span>
-              <span style={{ color: '#6B5E4F' }}>
-                Total: <strong style={{ color: isValid ? '#2D6A4F' : '#C4453E' }}>
-                  {totalTiles}
-                </strong>
-              </span>
-            </div>
-            {!isValid && (
-              <p className="mt-2" style={{ color: '#C4453E', fontSize: '0.8rem' }}>
-                Too many special tiles for the selected set size. Please reduce jokers or flowers, or increase the tile set.
-              </p>
-            )}
-          </div>
-
-          {/* Start Button */}
-          <div className="flex flex-wrap justify-center gap-3 mt-8">
+        {/* Your table: one action first. The settings fold away (Gather rule: action first). */}
+        <section className="w-full rounded-2xl p-6 md:p-8" style={{ background: BRAND.paper }}>
+          <h2 className="mb-2" style={{ ...DISPLAY, fontSize: '2rem' }}>Your table</h2>
+          <p className="mb-5" style={{ fontFamily: BRAND.serif, fontSize: '1rem', color: 'rgba(26,33,55,0.8)' }}>
+            {tableSummary}
+          </p>
+          <div className="flex flex-col gap-3">
             {onResume && (
-              <button
-                onClick={onResume}
-                className="px-8 py-3 rounded-md transition-all uppercase tracking-[0.2em]"
-                style={{
-                  background: 'transparent', color: '#1B2A4A', border: '1px solid #1B2A4A',
-                  fontFamily: "'Jost', sans-serif", fontWeight: 600, fontSize: '0.9rem',
-                }}
-              >
-                Resume Game
+              <button onClick={onResume} className="w-full rounded-lg transition-all" style={{ ...PRIMARY_BUTTON, height: 52, fontSize: 14 }}>
+                Resume game
               </button>
             )}
             <button
               onClick={handleStart}
               disabled={!isValid}
-              className="px-8 py-3 rounded-md transition-all uppercase tracking-[0.2em]"
-              style={{
-                background: isValid ? '#B5704F' : '#ccc',
-                color: '#FFFDF7',
-                fontFamily: "'Jost', sans-serif",
-                fontWeight: 600,
-                fontSize: '0.9rem',
-                cursor: isValid ? 'pointer' : 'not-allowed',
-                boxShadow: isValid ? '0 4px 12px rgba(181, 112, 79, 0.3)' : 'none',
-              }}
+              className="w-full rounded-lg transition-all"
+              style={{ ...(onResume ? SECONDARY_BUTTON : PRIMARY_BUTTON), height: 52, fontSize: 14, cursor: isValid ? 'pointer' : 'not-allowed', opacity: isValid ? 1 : 0.5 }}
             >
-              Start Game
+              {onResume ? 'Deal a new game' : 'Deal'}
             </button>
           </div>
-        </div>
 
-        {/* Tile Key */}
-        <div className="w-full mt-8 p-3 sm:p-6 rounded-lg" style={{ background: '#FFFDF7', border: '1px solid rgba(27, 42, 74, 0.1)' }}>
-          <h3 className="mb-3 tracking-[0.1em] uppercase" style={{
-            fontFamily: "'Jost', sans-serif",
-            color: '#1B2A4A',
-            fontSize: '1rem',
-            fontWeight: 600,
-          }}>
-            Tile Key
-          </h3>
-          <TileKey showBlanks={blankCount > 0} />
-        </div>
+          <details className="table-settings mt-5" open={settingsOpen} onToggle={(e) => setSettingsOpen((e.currentTarget as HTMLDetailsElement).open)}>
+            <summary className="cursor-pointer select-none py-3" style={{ fontFamily: BRAND.sans, fontSize: 15, color: BRAND.navy, textDecoration: 'underline', textDecorationColor: BRAND.bronze, textUnderlineOffset: 6, listStyle: 'none' }}>
+              {settingsOpen ? 'Done' : 'Change table'}
+            </summary>
+            <div className="pt-4">
+            {/* Player Count */}
+            <SettingRow label="Players">
+              <OptionGroup
+                options={[1, 2, 3, 4]}
+                value={playerCount}
+                onChange={(v) => setPlayerCount(v as 1 | 2 | 3 | 4)}
+                labels={['Solo', '2 Players', '3 Players', '4 Players']}
+              />
+              <p className="mt-1.5" style={{ color: 'rgba(26,33,55,0.8)', fontFamily: BRAND.serif, fontSize: '0.875rem', lineHeight: 1.45 }}>
+                {modeSummary}
+              </p>
+            </SettingRow>
 
-        {/* Instructions */}
-        <div className="w-full mt-8 p-6 rounded-lg" style={{ background: 'rgba(27, 42, 74, 0.04)', border: '1px solid rgba(27, 42, 74, 0.08)' }}>
-          <h3 className="mb-3 tracking-[0.1em] uppercase" style={{
-            fontFamily: "'Jost', sans-serif",
-            color: '#1B2A4A',
-            fontSize: '1rem',
-            fontWeight: 600,
-          }}>
-            How to Play
-          </h3>
-          <div className="space-y-2" style={{ color: '#6B5E4F', fontSize: '0.85rem', lineHeight: 1.6 }}>
-            <p><strong style={{ color: '#1B2A4A' }}>Goal:</strong> Be the first to complete a winning hand of matched sets (Pungs, Kongs, Quints) and pairs.</p>
-            <p><strong style={{ color: '#1B2A4A' }}>Drawing:</strong> On your turn, draw a tile from the wall and discard one you don't need.</p>
-            <p><strong style={{ color: '#1B2A4A' }}>Calling:</strong> When an opponent discards, you can "Call" to claim the tile if you have matching tiles to make an exposure.</p>
-            <p><strong style={{ color: '#1B2A4A' }}>Jokers:</strong> Jokers are wild and can substitute for any tile in a group of 3 or more.</p>
-            <p><strong style={{ color: '#1B2A4A' }}>Practice:</strong> AI opponents will play alongside you. Perfect for learning!</p>
+            {/* Joker Count */}
+            <SettingRow label="Jokers">
+              <OptionGroup
+                options={[8, 10, 12]}
+                value={jokerCount}
+                onChange={(v) => setJokerCount(v as 8 | 10 | 12)}
+                labels={['8 Jokers', '10 Jokers', '12 Jokers']}
+              />
+            </SettingRow>
+
+            {/* Flower Count */}
+            <SettingRow label="Flowers">
+              <OptionGroup
+                options={[8, 10, 12]}
+                value={flowerCount}
+                onChange={(v) => setFlowerCount(v as 8 | 10 | 12)}
+                labels={['8 Flowers', '10 Flowers', '12 Flowers']}
+              />
+            </SettingRow>
+
+            {/* Blanks */}
+            <SettingRow label="Blanks">
+              <OptionGroup
+                options={[0, 2, 4, 6, 8]}
+                value={blankCount}
+                onChange={(v) => setBlankCount(v as 0 | 2 | 4 | 6 | 8)}
+                labels={['None', '2 Blanks', '4 Blanks', '6 Blanks', '8 Blanks']}
+              />
+              <p className="mt-1.5" style={{ color: 'rgba(26,33,55,0.8)', fontFamily: BRAND.serif, fontSize: '0.875rem', lineHeight: 1.45 }}>
+                {blankCount === 0
+                  ? 'Play without blanks, or add some for an extra twist.'
+                  : 'On your turn, trade a blank for any tile in the discards, or discard the blank. A blank is never a Joker, cannot pick up a discarded Joker, cannot be passed in the Charleston, and cannot be called once discarded. You cannot declare Mahjong while holding one.'}
+              </p>
+            </SettingRow>
+
+            {/* Bot Skill Level */}
+            <SettingRow label="Computer players">
+              <OptionGroup
+                options={[1, 2, 3, 4, 5]}
+                value={botSkillLevel}
+                onChange={(v) => setBotSkillLevel(v as 1 | 2 | 3 | 4 | 5)}
+                labels={['Beginner', 'Intermediate', 'Advanced', 'Expert', 'Master']}
+              />
+              <p className="mt-1.5" style={{ color: 'rgba(26,33,55,0.8)', fontFamily: BRAND.serif, fontSize: '0.875rem', lineHeight: 1.45 }}>
+                {{
+                  1: 'Loose play. They miss calls and sometimes throw away good tiles, even Jokers.',
+                  2: 'Casual play. Sound choices, with the odd missed chance.',
+                  3: 'Solid play. They protect pairs, keep Jokers and call reliably.',
+                  4: 'Sharp play. They spend Jokers carefully and discard with precision.',
+                  5: 'Near-perfect play with very little luck involved.',
+                }[botSkillLevel]}
+              </p>
+            </SettingRow>
+
+            {/* New Player Tips */}
+            <SettingRow label="Tips">
+              <div className="flex items-center gap-3">
+                <button
+                  onClick={() => setTipsEnabled(!tipsEnabled)}
+                  role="switch"
+                  aria-checked={tipsEnabled}
+                  aria-pressed={tipsEnabled}
+                  aria-label="New Player Tips"
+                  className="relative rounded-full transition-all"
+                  style={{
+                    width: 48,
+                    height: 26,
+                    background: tipsEnabled ? '#163224' : 'rgba(26, 33, 55, 0.15)',
+                    cursor: 'pointer',
+                    border: 'none',
+                    padding: 0,
+                  }}
+                >
+                  <div
+                    className="absolute top-0.5 rounded-full transition-all"
+                    style={{
+                      width: 22,
+                      height: 22,
+                      background: '#FFFAF0',
+                      boxShadow: '0 1px 4px rgba(0,0,0,0.2)',
+                      left: tipsEnabled ? 24 : 2,
+                      transition: 'left 0.2s ease',
+                    }}
+                  />
+                </button>
+                <span style={{
+                  color: tipsEnabled ? '#163224' : '#694131',
+                  fontSize: '0.8rem',
+                  fontWeight: tipsEnabled ? 600 : 400,
+                  fontFamily: "'Jost', sans-serif",
+                }}>
+                  {tipsEnabled ? 'Tips on' : 'Tips off'}
+                </span>
+              </div>
+              <p className="mt-1.5" style={{ color: 'rgba(26,33,55,0.8)', fontFamily: BRAND.serif, fontSize: '0.875rem', lineHeight: 1.45 }}>
+                {tipsEnabled
+                  ? 'Tips are on. You get 20 seconds to call, and buttons glow when a key play is open, like a Joker Exchange.'
+                  : 'Turn on tips for hints while you play.'}
+              </p>
+            </SettingRow>
+            </div>
+          </details>
+        </section>
+
+        {/* Reference, folded: the same key and rules live in the in-game Help. */}
+        <details className="w-full mt-6 rounded-2xl p-6" style={{ background: 'rgba(26,33,55,0.04)' }}>
+          <summary className="cursor-pointer select-none" style={{ ...DISPLAY, fontSize: '1.4rem', listStyle: 'none' }}>
+            Tile key and how to play
+          </summary>
+          <div className="mt-4">
+            <TileKey showBlanks={blankCount > 0} />
           </div>
-        </div>
+          <h3 className="mt-6 mb-3" style={{ ...DISPLAY, fontSize: '1.4rem' }}>How to play</h3>
+          <div className="space-y-2" style={{ color: BRAND.navy, fontFamily: BRAND.serif, fontSize: '0.95rem', lineHeight: 1.55 }}>
+            <p>Mahjong began in China in the 1800s. American Mahjong grew from it in the 1920s.</p>
+            <p><strong style={{ color: '#1A2137' }}>Goal:</strong> Be the first to complete a winning hand of matched sets (Pungs, Kongs, Quints) and pairs.</p>
+            <p><strong style={{ color: '#1A2137' }}>Drawing:</strong> On your turn, draw a tile from the wall and discard one you don't need.</p>
+            <p><strong style={{ color: '#1A2137' }}>Calling:</strong> When someone discards a tile you can use, tap Call to take it and show the group.</p>
+            <p><strong style={{ color: '#1A2137' }}>Jokers:</strong> Jokers are wild and can substitute for any tile in a group of 3 or more.</p>
+            <p><strong style={{ color: '#1A2137' }}>Practice:</strong> Three computer players fill the table, so you can play any time.</p>
+          </div>
+        </details>
       </main>
 
       {/* Footer */}
-      <footer className="py-4 text-center" style={{ color: '#8B9D83', fontSize: '0.75rem' }}>
-        <p>Otto Online &middot; American Mahjong Practice</p>
+      <footer className="py-4 text-center" style={{ ...LABEL }}>
+        <p>OTTO Online Table &middot; American Mahjong practice</p>
       </footer>
     </div>
-  );
-}
-
-function Starburst() {
-  return (
-    <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
-      <path d="M14 0L16.5 10.5L28 14L16.5 17.5L14 28L11.5 17.5L0 14L11.5 10.5Z" fill="#B5704F" />
-    </svg>
   );
 }
 
@@ -356,12 +290,7 @@ interface SettingRowProps {
 function SettingRow({ label, children }: SettingRowProps) {
   return (
     <div className="mb-5">
-      <label className="block mb-2 tracking-[0.1em] uppercase" style={{
-        color: '#1B2A4A',
-        fontSize: '0.75rem',
-        fontWeight: 600,
-        fontFamily: "'Jost', sans-serif",
-      }}>
+      <label className="block mb-2" style={LABEL}>
         {label}
       </label>
       {children}
@@ -384,14 +313,15 @@ function OptionGroup({ options, value, onChange, labels }: OptionGroupProps) {
           key={opt}
           onClick={() => onChange(opt)}
           aria-pressed={value === opt}
-          className="px-4 py-2 rounded-md transition-all"
+          className="px-4 rounded-lg transition-all"
           style={{
-            background: value === opt ? '#1B2A4A' : 'transparent',
-            color: value === opt ? '#FFFDF7' : '#1B2A4A',
-            border: value === opt ? '1px solid #1B2A4A' : '1px solid rgba(27, 42, 74, 0.2)',
-            fontFamily: "'Jost', sans-serif",
-            fontSize: '0.8rem',
-            fontWeight: value === opt ? 600 : 400,
+            minHeight: 44,
+            background: value === opt ? BRAND.navy : 'rgba(26,33,55,0.06)',
+            color: value === opt ? BRAND.ivory : BRAND.navy,
+            border: 0,
+            fontFamily: BRAND.sans,
+            fontSize: '0.9rem',
+            fontWeight: 400,
             cursor: 'pointer',
           }}
         >

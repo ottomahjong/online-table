@@ -87,7 +87,7 @@ test.describe('guardrail', () => {
     await t.start();
     await toMyFirstDiscard(t);
     await page.reload();
-    await expect(page.getByRole('button', { name: 'Start Game' })).toBeHidden({ timeout: 3000 });
+    await expect(page.getByRole('button', { name: 'Deal' })).toBeHidden({ timeout: 3000 });
     await t.waitForState();
     const s = await t.state();
     expect(s.game.phase).toBe('playing');
@@ -106,7 +106,7 @@ test.describe('guardrail', () => {
       }));
     });
     await page.goto('./');
-    await expect(page.getByRole('button', { name: 'Start Game' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Deal' })).toBeVisible();
     expect(await page.evaluate(() => localStorage.getItem('otto.savedGame.v1'))).toBeNull();
   });
 
@@ -114,6 +114,7 @@ test.describe('guardrail', () => {
     const t = new Table(page);
     await t.start({ players: '3 Players', skill: 'Master' });
     await page.getByRole('button', { name: 'Menu', exact: true }).click();
+    await t.openTableSettings();
     await expect(page.getByRole('button', { name: '3 Players', exact: true })).toHaveAttribute('aria-pressed', 'true');
     await expect(page.getByRole('button', { name: 'Master', exact: true })).toHaveAttribute('aria-pressed', 'true');
   });
