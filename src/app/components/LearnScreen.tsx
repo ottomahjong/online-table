@@ -7,6 +7,7 @@ import { TileComponent } from './Tile';
 import { PatternDisplayCompact } from './NMJLCard';
 import { AppChip } from './AppChip';
 import { CheatSheet } from './CheatSheet';
+import { CardColorsDemo } from './CardColorsDemo';
 
 // Learn to Play: lessons with practice, a recall check from the last lesson at
 // the start of each one, three things to remember at the end, Quick review
@@ -239,13 +240,31 @@ function Pattern({ pattern }: { pattern: string }) {
   return <div className="self-start py-1"><PatternDisplayCompact pattern="" colorPattern={pattern} /></div>;
 }
 
+// Every suited tile once, with ×4: like a deck of cards, four of each.
+function SuitGrid() {
+  return (
+    <div className="flex flex-col gap-2" role="img" aria-label="Bams, Craks and Dots, each numbered 1 to 9, four of every tile">
+      {(['b', 'c', 'd'] as const).map(s => (
+        <div key={s} className="flex items-center gap-2">
+          <div className="flex gap-0.5">
+            {Array.from({ length: 9 }, (_, i) => <TileComponent key={i} tile={tileFromCode(`${i + 1}${s}`, `grid_${s}${i}`)} size="sm" scale={0.82} />)}
+          </div>
+          <span style={{ color: OTTO.navy, fontWeight: 500, fontFamily: OTTO.sans, fontSize: '0.95rem', whiteSpace: 'nowrap' }}>×4</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function ReadView({ step }: { step: Extract<Step, { kind: 'read' }> }) {
   return (
     <div className="flex flex-col gap-3">
       <h2 style={H2}>{step.title}</h2>
       {step.body.map(p => <p key={p} style={BODY}>{p}</p>)}
       {step.tiles && <Tiles codes={step.tiles} prefix="read" />}
+      {step.suitGrid && <SuitGrid />}
       {step.pattern && <Pattern pattern={step.pattern} />}
+      {step.colorDemo && <CardColorsDemo />}
       {step.where && (
         <div className="flex flex-col gap-2 pt-3 mt-1" style={{ borderTop: HAIR }}>
           <p style={LABEL}>Where in the app</p>

@@ -24,6 +24,10 @@ export interface ReadStep {
   pattern?: string;
   /** "Where in the app": a sentence and the buttons it names. */
   where?: { text: string; chips: ChipName[] };
+  /** Every suit 1 to 9, one row each, marked ×4. */
+  suitGrid?: boolean;
+  /** The animated card-colours explainer. */
+  colorDemo?: boolean;
 }
 
 export interface PickStep {
@@ -71,7 +75,7 @@ export const LESSONS: Lesson[] = [
           'American Mahjong uses 152 tiles. Most of them are three suits, each numbered 1 to 9, with four of every tile.',
           'Bams are green sticks. Craks are copper stars. Dots are navy circles.',
         ],
-        tiles: ['1b', '5b', '9b', '1c', '5c', '9c', '1d', '5d', '9d'],
+        suitGrid: true,
       },
       {
         kind: 'read', title: 'Winds and dragons',
@@ -130,6 +134,7 @@ export const LESSONS: Lesson[] = [
           'This line uses one suit for 222 and 666, and a second suit for 4444 and 8888:',
         ],
         pattern: '222:g 4444:r 666:g 8888:r',
+        colorDemo: true,
       },
       {
         kind: 'read', title: 'Groups',
@@ -147,7 +152,7 @@ export const LESSONS: Lesson[] = [
         where: { text: 'Open the Card, open a section, and tap + Plan. Your picks appear in My Plans. Tap × on a plan to remove it.', chips: ['card', 'plan-add', 'plan-remove'] },
       },
       {
-        kind: 'quiz', prompt: 'In this line, 222 and 666 are green; 4444 and 8888 are red. What does that mean?',
+        kind: 'quiz', prompt: 'In this line, 222 and 666 are green; 4444 and 8888 are brown. What does that mean?',
         pattern: '222:g 4444:r 666:g 8888:r',
         options: ['All four groups are one suit', '222 and 666 share a suit; 4444 and 8888 share another', 'Any suits at all'],
         answer: 1, explain: 'Same colour, same suit. The two colours are two different suits that you choose.',
@@ -341,7 +346,7 @@ export const LESSONS: Lesson[] = [
           'When your 14 tiles match a line on the card, tap Mahjong! You can win after your draw, or by calling the discard that completes your hand, even for a pair.',
           'Not quite there? The game tells you which hand is closest and what it still needs, so it is safe to check.',
         ],
-        where: { text: 'Mahjong! is the red button beside your rack.', chips: ['mahjong'] },
+        where: { text: 'Mahjong! is the button beside your rack, on the right.', chips: ['mahjong'] },
       },
       {
         kind: 'read', title: 'Scoring',
