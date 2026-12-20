@@ -31,7 +31,7 @@ test.describe('learn to play', () => {
   test('a lesson can be completed, is remembered, and the next one opens with a recall question', async ({ page }) => {
     const t = new Table(page);
     await t.open();
-    await page.getByRole('button', { name: /Learn to play/i }).click();
+    await page.getByRole('button', { name: /Learn to Play/ }).click();
     await page.getByRole('button', { name: /Meet the tiles/ }).click();
     // You can't skip past a question without answering it.
     for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Next' }).click();
@@ -47,7 +47,7 @@ test.describe('learn to play', () => {
     await expect(page.getByText(`1 of ${LESSONS.length} lessons done.`)).toBeVisible();
 
     // Lesson 2 starts by checking lesson 1 stuck.
-    await page.getByRole('button', { name: /Learn to play/i }).click();
+    await page.getByRole('button', { name: /Learn to Play/ }).click();
     await page.getByRole('button', { name: /The goal/ }).click();
     await expect(page.getByText('Quick check from lesson 1')).toBeVisible();
     await completeLesson(page, 1, true);
@@ -56,7 +56,7 @@ test.describe('learn to play', () => {
 
   test('a wrong answer explains the right one', async ({ page }) => {
     await new Table(page).open();
-    await page.getByRole('button', { name: /Learn to play/i }).click();
+    await page.getByRole('button', { name: /Learn to Play/ }).click();
     await page.getByRole('button', { name: /Meet the tiles/ }).click();
     for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Next' }).click();
     await page.getByRole('button', { name: 'Tile 1', exact: true }).click(); // the 5 Bam, not the 5 Crak
@@ -68,7 +68,7 @@ test.describe('learn to play', () => {
   test('every lesson can be finished, then Quick review and the cheat sheet work', async ({ page }) => {
     test.setTimeout(120_000);
     await new Table(page).open();
-    await page.getByRole('button', { name: /Learn to play/i }).click();
+    await page.getByRole('button', { name: /Learn to Play/ }).click();
     await page.getByRole('button', { name: /Meet the tiles/ }).click();
     for (let i = 0; i < LESSONS.length; i++) {
       await completeLesson(page, i, i > 0);
@@ -94,10 +94,11 @@ test.describe('learn to play', () => {
   test('coached game: notes point at the right control, in order, and timers wait for them', async ({ page }) => {
     const t = new Table(page);
     await t.open(0.05);
-    await page.getByRole('button', { name: /Learn to play/i }).click();
+    await page.getByRole('button', { name: /Learn to Play/ }).click();
     await page.getByRole('button', { name: 'Play a coached game' }).click();
     await t.waitForState();
-    const coach = page.getByRole('dialog', { name: /^Coach:/ });
+    // Charleston tips sit inside the Charleston area (role note); later tips float (role dialog).
+    const coach = page.locator('[aria-label^="Coach:"]');
     await expect(coach).toContainText('Pick a hand to aim for');
     await page.getByRole('button', { name: 'Got it' }).click();
     await expect(coach).toContainText('The Charleston');
@@ -118,7 +119,7 @@ test.describe('learn to play', () => {
     await t.act({ claimMahjong: false }).catch(() => {});
     if (await coach.count()) await page.getByRole('button', { name: 'Got it' }).click();
     await t.act({ claimMahjong: false });
-    const waiting = page.getByRole('dialog', { name: /Other players are taking turns|You can call this tile/ });
+    const waiting = page.locator('[aria-label="Coach: Other players are taking turns"], [aria-label="Coach: You can call this tile"]');
     if (await waiting.count()) {
       const before = (await t.state()).game.discardPool.length;
       await page.waitForTimeout(1500);
@@ -131,10 +132,9 @@ test.describe('learn to play', () => {
     const t = new Table(page);
     await t.start({ players: '3 Players', skill: 'Master' });
     await page.getByRole('button', { name: 'Menu', exact: true }).click();
-    await page.getByRole('button', { name: /Learn to play/i }).click();
+    await page.getByRole('button', { name: /Learn to Play/ }).click();
     await page.getByRole('button', { name: 'Play a coached game' }).click();
     await page.getByRole('button', { name: 'Menu', exact: true }).click();
-    await t.openTableSettings();
     await expect(page.getByRole('button', { name: '3 Players', exact: true })).toHaveAttribute('aria-pressed', 'true');
     await expect(page.getByRole('switch', { name: 'New Player Tips' })).toHaveAttribute('aria-checked', 'false');
   });

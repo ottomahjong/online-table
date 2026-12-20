@@ -387,7 +387,7 @@ function adviseTile(
     return {
       tileId: tile.id, tile, action: 'KEEP',
       reason: phase === 'charleston'
-        ? 'Jokers may never be passed in the Charleston, and you would not want to: they fill any pung, kong or quint.'
+        ? 'Jokers may never be passed in the Charleston. And you would not want to: they fill any pung, kong or quint.'
         : 'Keep your Jokers. They stand in for any tile in a pung, kong or quint, which makes them the most flexible tiles in your rack.',
       rationaleKey: 'joker-never-discard',
       contributesTo: top.map((_, i) => i),
@@ -444,7 +444,7 @@ function adviseTile(
     if (threat) {
       return {
         tileId: tile.id, tile, action: 'WATCH', danger: true,
-        reason: `${threat.name}'s exposures fit ${threat.likelyHands[0] ?? 'a hand'}, which can use this tile. Discard something safer if you can.`,
+        reason: `${threat.name}'s exposures fit ${threat.likelyHands[0] ?? 'a hand'}: which can use this tile. Discard something safer if you can.`,
         rationaleKey: 'defensive-discard', contributesTo,
       };
     }
@@ -644,11 +644,11 @@ export function assessCall(game: GameState, playerIndex: number, size: CallGroup
 export const GLOSSARY: Record<string, { title: string; body: string }> = {
   'pair-preservation': {
     title: 'Pair Preservation',
-    body: 'A pair is two identical tiles. Jokers can never be used in a pair (or a single, or a run like NEWS or 2025), and you can\'t call a discard to make one, except for Mahjong. So the second tile of a pair is often the hardest tile to get. Protect the pairs your hand needs.',
+    body: 'A pair is two identical tiles. Jokers can never be used in a pair (or a single, or a run like NEWS or 2025), and you can\'t call a discard to make one. Except for Mahjong. So the second tile of a pair is often the hardest tile to get. Protect the pairs your hand needs.',
   },
   'joker-never-discard': {
     title: 'Jokers',
-    body: 'A Joker can stand in for any tile, but only in a pung, kong or quint (3, 4 or 5 identical tiles), flowers and winds included. Never in a pair or single. Jokers may not be passed in the Charleston. On your turn you can trade a matching real tile for a Joker sitting in anyone\'s exposure.',
+    body: 'A Joker can stand in for any tile, but only in a pung, kong or quint (3, 4 or 5 identical tiles). Flowers and winds included. Never in a pair or single. Jokers may not be passed in the Charleston. On your turn you can trade a matching real tile for a Joker sitting in anyone\'s exposure.',
   },
   'flowers': {
     title: 'Flowers',
@@ -656,11 +656,11 @@ export const GLOSSARY: Record<string, { title: string; body: string }> = {
   },
   'white-dragon': {
     title: 'White Dragon (Soap)',
-    body: 'A 0 on the card is a White Dragon, for example the 0 in 2025. Used as a 0 it has no suit. As a dragon, White goes with Dots, Green with Bams and Red with Craks.',
+    body: 'A 0 on the card is a White Dragon. For example the 0 in 2025. Used as a 0 it has no suit. As a dragon, White goes with Dots, Green with Bams and Red with Craks.',
   },
   'charleston-aggressive': {
     title: 'The Charleston',
-    body: 'Everyone passes three tiles at once: right, across, left, then (if all agree) left, across, right, and finally an optional courtesy pass of 0–3 tiles with the player across. On the last pass of each Charleston you may "blind pass": pass along tiles coming to you without looking. Use the Charleston to clear tiles that fit nothing. Jokers may never be passed.',
+    body: 'Everyone passes three tiles at once. Right, across, left, then (if all agree) left, across, right. And finally an optional courtesy pass of 0–3 tiles with the player across. On the last pass of each Charleston you may "blind pass": pass along tiles coming to you without looking. Use the Charleston to clear tiles that fit nothing. Jokers may never be passed.',
   },
   'defensive-discard': {
     title: 'Reading Exposures',
@@ -692,7 +692,7 @@ export const GLOSSARY: Record<string, { title: string; body: string }> = {
   },
   'dead-hand': {
     title: 'Dead Hand',
-    body: 'A hand is dead when no line on the card can be completed, usually because an exposure doesn\'t fit any remaining line, or the tiles you need are all gone. A dead hand can\'t win, so play to stop others instead.',
+    body: 'A hand is dead when no line on the card can be completed. Usually because an exposure doesn\'t fit any remaining line, or the tiles you need are all gone. A dead hand can\'t win, so play to stop others instead.',
   },
 };
 

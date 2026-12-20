@@ -1,23 +1,24 @@
 import React, { useState } from 'react';
+import { PRESSED, QUIET, DISABLED } from '../otto';
 import { TileKey } from './TileKey';
 
 // ─── Theme Colors ──────────────────────────────────────────
 const C = {
-  navy: '#1A2137',
-  terracotta: '#AF6B4F',
+  navy: '#1a2137',
+  terracotta: '#af6b4f',
   green: '#163224',
-  cream: '#FFFAF0',
+  cream: '#fffaf0',
   warmGray: '#694131',
-  lightCream: '#F5EDDF',
+  lightCream: '#f5eddf',
   sage: '#694131',
 };
 
 // Suit display colors (matching NMJL card convention)
 export const SUIT_COLORS = {
   g: '#163224',   // green suit
-  r: '#C4453E',   // red suit (functional: card convention green, red, blue)
-  b: '#2E5090',   // blue suit
-  n: '#1A2137',   // neutral (flowers, winds, dragons, default)
+  r: '#694131',   // red suit
+  b: '#1a2137',   // blue suit
+  n: '#1a2137',   // neutral (flowers, winds, dragons, default)
   o: '#694131',   // operator (+, =)
 };
 
@@ -26,10 +27,10 @@ type TC = 'g' | 'r' | 'b' | 'n' | 'o';
 
 // Suit background tints for token chips
 const SUIT_BG: Record<TC, { bg: string; border: string }> = {
-  g: { bg: '#E8F0EC', border: 'rgba(22, 50, 36,0.2)' },
-  r: { bg: '#F5E8E6', border: 'rgba(192,57,43,0.2)' },
-  b: { bg: '#E8EDF5', border: 'rgba(46,80,144,0.2)' },
-  n: { bg: '#F5EDDF', border: 'rgba(26, 33, 55,0.12)' },
+  g: { bg: 'rgba(22,50,36,0.10)', border: 'rgba(22,50,36,0.2)' },
+  r: { bg: 'rgba(213,168,150,0.35)', border: 'rgba(105,65,49,0.2)' },
+  b: { bg: 'rgba(26,33,55,0.08)', border: 'rgba(26,33,55,0.2)' },
+  n: { bg: '#f5eddf', border: 'rgba(26,33,55,0.12)' },
   o: { bg: 'transparent', border: 'transparent' },
 };
 
@@ -342,7 +343,7 @@ function TokenSpan({ tok, size = 'normal' }: { tok: Tok; size?: 'normal' | 'comp
       <span
         style={{
           color: SUIT_COLORS.o,
-          fontSize: size === 'compact' ? '0.45rem' : '0.6rem',
+          fontSize: '0.75rem',
           fontWeight: 600,
           fontFamily: "'Jost', sans-serif",
           padding: '0 1px',
@@ -359,18 +360,18 @@ function TokenSpan({ tok, size = 'normal' }: { tok: Tok; size?: 'normal' | 'comp
 
   // Flowers get a special warm tint
   if (/^F+$/.test(tok.t)) {
-    bg = '#EDE3D4';
-    borderColor = 'rgba(175, 107, 79,0.2)';
+    bg = '#e9dac2';
+    borderColor = 'rgba(175,107,79,0.2)';
   }
   // Winds get a cool blue-gray tint
   else if (/^[NEWS]+$/.test(tok.t)) {
-    bg = '#E3EBF5';
-    borderColor = 'rgba(26, 33, 55,0.12)';
+    bg = '#e9d8c4';
+    borderColor = 'rgba(26,33,55,0.12)';
   }
   // Dragons: use suit color if colored, otherwise default green tint
   else if (/^D+$/.test(tok.t) && tok.c === 'n') {
-    bg = '#E0EDE6';
-    borderColor = 'rgba(22, 50, 36,0.2)';
+    bg = '#e9dac2';
+    borderColor = 'rgba(22,50,36,0.2)';
   }
 
   const isCompact = size === 'compact';
@@ -386,8 +387,8 @@ function TokenSpan({ tok, size = 'normal' }: { tok: Tok; size?: 'normal' | 'comp
         border: `1px solid ${borderColor}`,
         fontFamily: "'Jost', sans-serif",
         fontWeight: 700,
-        fontSize: isCompact ? '0.5rem' : '0.68rem',
-        letterSpacing: '0.04em',
+        fontSize: '0.75rem',
+
         lineHeight: isCompact ? 1.3 : 1.5,
       }}
     >
@@ -416,7 +417,7 @@ function PatternDisplay({ patterns }: { patterns: HandPattern[] }) {
             <span
               style={{
                 color: C.sage,
-                fontSize: '0.55rem',
+                fontSize: '0.75rem',
                 fontWeight: 600,
                 fontStyle: 'italic',
                 marginRight: 2,
@@ -460,7 +461,7 @@ export function PatternDisplayCompact({ pattern, colorPattern }: { pattern: stri
                 <span
                   style={{
                     color: C.sage,
-                    fontSize: '0.4rem',
+                    fontSize: '0.75rem',
                     fontWeight: 600,
                     fontStyle: 'italic',
                     marginRight: 2,
@@ -492,8 +493,8 @@ export function PatternDisplayCompact({ pattern, colorPattern }: { pattern: stri
             color: C.navy,
             fontFamily: "'Jost', sans-serif",
             fontWeight: 700,
-            fontSize: '0.5rem',
-            letterSpacing: '0.03em',
+            fontSize: '0.75rem',
+
             border: `1px solid ${C.navy}15`,
           }}
         >
@@ -506,15 +507,15 @@ export function PatternDisplayCompact({ pattern, colorPattern }: { pattern: stri
 
 // ─── Section accent colors ─────────────────────────────────
 const SECTION_ACCENTS: Record<string, string> = {
-  '2025': '#AF6B4F',
-  '2468': '#2E5090',
-  'Any Like Numbers': '#7B5EA7',
-  'Quints': '#AF6B4F',
+  '2025': '#af6b4f',
+  '2468': '#1a2137',
+  'Any Like Numbers': '#c08a5c',
+  'Quints': '#694131',
   'Consecutive Run': '#163224',
-  '13579': '#AF6B4F',
-  'Winds & Dragons': '#1A2137',
-  '369': '#2E5090',
-  'Singles & Pairs': '#7B5EA7',
+  '13579': '#af6b4f',
+  'Winds & Dragons': '#1a2137',
+  '369': '#1a2137',
+  'Singles & Pairs': '#c08a5c',
 };
 
 // ─── Main Card Component ───────────────────────────────────
@@ -539,7 +540,7 @@ export function NMJLCard({ isOpen, onClose, planHands, onAddPlan, onRemovePlan, 
     <div
       className="fixed inset-x-0 top-0 z-50 flex items-start justify-center p-4 pt-8"
       style={{
-        background: 'rgba(26, 33, 55,0.8)',
+        background: 'rgba(26,33,55,0.8)',
         bottom: `${playerBarHeight}px`,
       }}
       onClick={onClose}
@@ -549,7 +550,7 @@ export function NMJLCard({ isOpen, onClose, planHands, onAddPlan, onRemovePlan, 
         style={{
           background: C.cream,
           maxHeight: '100%',
-          boxShadow: '0 8px 40px rgba(26, 33, 55,0.25)',
+          boxShadow: '0 8px 40px rgba(26,33,55,0.25)',
         }}
         onClick={(e) => e.stopPropagation()}
       >
@@ -557,7 +558,7 @@ export function NMJLCard({ isOpen, onClose, planHands, onAddPlan, onRemovePlan, 
         <div
           className="shrink-0 px-6 py-4 rounded-t-lg"
           style={{
-            background: `linear-gradient(135deg, ${C.navy} 0%, #243556 100%)`,
+            background: `linear-gradient(135deg, ${C.navy} 0%, #1a2137 100%)`,
             borderBottom: `3px solid ${C.terracotta}`,
           }}
         >
@@ -568,21 +569,20 @@ export function NMJLCard({ isOpen, onClose, planHands, onAddPlan, onRemovePlan, 
               </svg>
               <div>
                 <h2
-                  className="text-[1.4rem] sm:text-[1.7rem] whitespace-nowrap"
+                  className=" sm: text-[0.95rem] sm:text-[1.15rem] whitespace-nowrap"
                   style={{
                     fontFamily: "'Jost', sans-serif",
                     color: C.cream,
-                    fontWeight: 300,
-                    lineHeight: 1.1,
+                    fontWeight: 700,
                   }}
                 >
-                  The card
+                  NMJL Card Reference
                 </h2>
                 <p
                   style={{
-                    color: 'rgba(255, 250, 240,0.5)',
-                    fontSize: '0.65rem',
-                    letterSpacing: '0.15em',
+                    color: 'rgba(255,250,240,0.5)',
+                    fontSize: '0.75rem',
+
                     marginTop: 2,
                   }}
                 >
@@ -592,7 +592,7 @@ export function NMJLCard({ isOpen, onClose, planHands, onAddPlan, onRemovePlan, 
             </div>
             <button
               onClick={onClose}
-              className="w-8 h-8 flex items-center justify-center rounded-full transition-colors hover:bg-white/10"
+              className="w-8 h-8 flex items-center justify-center rounded-full transition-colors hover:bg-[#fffaf0]/10"
               style={{ color: C.cream, fontSize: '1.25rem' }}
             >
               &times;
@@ -600,16 +600,16 @@ export function NMJLCard({ isOpen, onClose, planHands, onAddPlan, onRemovePlan, 
           </div>
 
           {/* Legend */}
-          <div className="flex flex-wrap gap-2 mt-3 pt-3" style={{ borderTop: '1px solid rgba(255, 250, 240,0.1)' }}>
+          <div className="flex flex-wrap gap-2 mt-3 pt-3" style={{ borderTop: '1px solid rgba(255,250,240,0.1)' }}>
             <LegendSwatch label="Suit 1" color={SUIT_COLORS.g} />
             <LegendSwatch label="Suit 2" color={SUIT_COLORS.r} />
             <LegendSwatch label="Suit 3" color={SUIT_COLORS.b} />
             <span
               className="flex items-center gap-1 px-2 py-0.5 rounded"
               style={{
-                background: 'rgba(255, 250, 240,0.08)',
-                fontSize: '0.6rem',
-                color: 'rgba(255, 250, 240,0.6)',
+                background: 'rgba(255,250,240,0.08)',
+                fontSize: '0.75rem',
+                color: 'rgba(255,250,240,0.6)',
               }}
             >
               <span
@@ -621,9 +621,9 @@ export function NMJLCard({ isOpen, onClose, planHands, onAddPlan, onRemovePlan, 
             <span
               className="flex items-center gap-1 px-2 py-0.5 rounded"
               style={{
-                background: 'rgba(255, 250, 240,0.08)',
-                fontSize: '0.6rem',
-                color: 'rgba(255, 250, 240,0.6)',
+                background: 'rgba(255,250,240,0.08)',
+                fontSize: '0.75rem',
+                color: 'rgba(255,250,240,0.6)',
               }}
             >
               Same color = same suit
@@ -640,19 +640,19 @@ export function NMJLCard({ isOpen, onClose, planHands, onAddPlan, onRemovePlan, 
               aria-expanded={showTileKey}
               className="w-full flex items-center justify-between px-4 py-2.5 rounded-md transition-colors"
               style={{
-                background: showTileKey ? `linear-gradient(90deg, ${C.navy}, #2a3d5e)` : C.lightCream,
+                background: showTileKey ? `linear-gradient(90deg, ${C.navy}, #1a2137)` : C.lightCream,
                 color: showTileKey ? C.cream : C.navy,
-                border: `1px solid ${showTileKey ? C.navy : 'rgba(26, 33, 55,0.08)'}`,
+                border: `1px solid ${showTileKey ? C.navy : 'rgba(26,33,55,0.08)'}`,
               }}
             >
               <div className="flex items-center gap-2">
                 <span className="w-1 h-5 rounded-full" style={{ background: C.terracotta }} />
-                <span style={{ fontFamily: "'Jost', sans-serif", fontWeight: 700, fontSize: '0.85rem', letterSpacing: '0.08em' }}>
+                <span style={{ fontFamily: "'Jost', sans-serif", fontWeight: 700, fontSize: '0.85rem', }}>
                   Tile Key
                 </span>
               </div>
-              <span style={{ fontSize: '0.6rem', color: showTileKey ? 'rgba(255, 250, 240,0.5)' : C.sage, letterSpacing: '0.1em' }}>
-                {showTileKey ? 'HIDE' : 'WHICH TILE IS WHICH'}
+              <span style={{ fontSize: '0.75rem', color: showTileKey ? 'rgba(255,250,240,0.5)' : C.sage, }}>
+                {showTileKey ? 'Hide' : 'Which tile is which'}
               </span>
             </button>
             {showTileKey && (
@@ -673,10 +673,10 @@ export function NMJLCard({ isOpen, onClose, planHands, onAddPlan, onRemovePlan, 
                   className="w-full flex items-center justify-between px-4 py-2.5 rounded-md transition-colors"
                   style={{
                     background: isExpanded
-                      ? `linear-gradient(90deg, ${C.navy}, #2a3d5e)`
+                      ? `linear-gradient(90deg, ${C.navy}, #1a2137)`
                       : C.lightCream,
                     color: isExpanded ? C.cream : C.navy,
-                    border: `1px solid ${isExpanded ? C.navy : 'rgba(26, 33, 55,0.08)'}`,
+                    border: `1px solid ${isExpanded ? C.navy : 'rgba(26,33,55,0.08)'}`,
                   }}
                 >
                   <div className="flex items-center gap-2">
@@ -689,7 +689,7 @@ export function NMJLCard({ isOpen, onClose, planHands, onAddPlan, onRemovePlan, 
                         fontFamily: "'Jost', sans-serif",
                         fontWeight: 700,
                         fontSize: '0.85rem',
-                        letterSpacing: '0.08em',
+
                       }}
                     >
                       {section.name}
@@ -698,9 +698,9 @@ export function NMJLCard({ isOpen, onClose, planHands, onAddPlan, onRemovePlan, 
                   <div className="flex items-center gap-2">
                     <span
                       style={{
-                        fontSize: '0.6rem',
-                        color: isExpanded ? 'rgba(255, 250, 240,0.5)' : C.sage,
-                        letterSpacing: '0.1em',
+                        fontSize: '0.75rem',
+                        color: isExpanded ? 'rgba(255,250,240,0.5)' : C.sage,
+
                       }}
                     >
                       {section.hands.length} HANDS
@@ -744,10 +744,10 @@ export function NMJLCard({ isOpen, onClose, planHands, onAddPlan, onRemovePlan, 
                           key={hi}
                           className="flex flex-col gap-1.5 p-3 rounded-md"
                           style={{
-                            background: isAlreadyPlanned ? '#F0EDE4' : C.cream,
+                            background: isAlreadyPlanned ? '#f5eddf' : C.cream,
                             border: isAlreadyPlanned
                               ? `1.5px solid ${C.terracotta}40`
-                              : '1px solid rgba(26, 33, 55,0.06)',
+                              : '1px solid rgba(26,33,55,0.06)',
                           }}
                         >
                           <div className="flex items-start justify-between gap-2">
@@ -757,11 +757,11 @@ export function NMJLCard({ isOpen, onClose, planHands, onAddPlan, onRemovePlan, 
                                 <span
                                   className="px-1.5 py-0.5 rounded"
                                   style={{
-                                    background: 'rgba(175, 107, 79,0.12)',
-                                    color: C.terracotta,
-                                    fontSize: '0.55rem',
+                                    background: 'rgba(175,107,79,0.12)',
+                                    color: '#694131',
+                                    fontSize: '0.75rem',
                                     fontWeight: 700,
-                                    letterSpacing: '0.1em',
+
                                   }}
                                 >
                                   C
@@ -771,11 +771,11 @@ export function NMJLCard({ isOpen, onClose, planHands, onAddPlan, onRemovePlan, 
                                 <span
                                   className="px-1.5 py-0.5 rounded"
                                   style={{
-                                    background: 'rgba(26, 33, 55,0.06)',
+                                    background: 'rgba(26,33,55,0.06)',
                                     color: C.sage,
-                                    fontSize: '0.55rem',
+                                    fontSize: '0.75rem',
                                     fontWeight: 700,
-                                    letterSpacing: '0.1em',
+
                                   }}
                                 >
                                   X
@@ -784,9 +784,9 @@ export function NMJLCard({ isOpen, onClose, planHands, onAddPlan, onRemovePlan, 
                               <span
                                 className="px-2 py-0.5 rounded"
                                 style={{
-                                  background: `linear-gradient(135deg, ${C.green}, #3A7D5F)`,
+                                  background: `linear-gradient(135deg, ${C.green}, #163224)`,
                                   color: C.cream,
-                                  fontSize: '0.65rem',
+                                  fontSize: '0.75rem',
                                   fontWeight: 700,
                                 }}
                               >
@@ -800,14 +800,8 @@ export function NMJLCard({ isOpen, onClose, planHands, onAddPlan, onRemovePlan, 
                                     if (slot >= 0) onRemovePlan?.(slot);
                                   }}
                                   disabled={!onRemovePlan}
-                                  className="px-1.5 py-0.5 min-h-[24px] rounded flex items-center gap-1"
-                                  style={{
-                                    background: C.terracotta,
-                                    color: C.cream,
-                                    fontSize: '0.55rem',
-                                    fontWeight: 700,
-                                    letterSpacing: '0.05em',
-                                  }}
+                                  className="px-3 min-h-[44px] rounded-[8px] flex items-center gap-1.5"
+                                  style={{ ...PRESSED, fontSize: '0.875rem' }}
                                   title={`Remove from Plan ${planSlotLabel}`}
                                   aria-label={`Remove from Plan ${planSlotLabel}`}
                                 >
@@ -829,16 +823,8 @@ export function NMJLCard({ isOpen, onClose, planHands, onAddPlan, onRemovePlan, 
                                     }
                                   }}
                                   disabled={!slotsAvailable}
-                                  className="px-2 py-0.5 min-h-[24px] rounded transition-all"
-                                  style={{
-                                    background: slotsAvailable ? C.navy : 'rgba(26, 33, 55,0.1)',
-                                    color: slotsAvailable ? C.cream : C.sage,
-                                    fontSize: '0.55rem',
-                                    fontWeight: 600,
-                                    letterSpacing: '0.05em',
-                                    cursor: slotsAvailable ? 'pointer' : 'default',
-                                    opacity: slotsAvailable ? 1 : 0.5,
-                                  }}
+                                  className="px-3 min-h-[44px] rounded-[8px] transition-[filter] hover:brightness-[0.97]"
+                                  style={{ ...(slotsAvailable ? QUIET : DISABLED), fontSize: '0.875rem' }}
                                   title={slotsAvailable ? 'Add to your plan bar' : 'All 3 plan slots are full'}
                                 >
                                   + Plan
@@ -850,7 +836,7 @@ export function NMJLCard({ isOpen, onClose, planHands, onAddPlan, onRemovePlan, 
                             <p
                               style={{
                                 color: C.warmGray,
-                                fontSize: '0.7rem',
+                                fontSize: '0.75rem',
                                 lineHeight: 1.4,
                               }}
                             >
@@ -871,10 +857,10 @@ export function NMJLCard({ isOpen, onClose, planHands, onAddPlan, onRemovePlan, 
             className="mt-4 mb-2 p-3 rounded-md text-center"
             style={{
               background: C.lightCream,
-              border: '1px solid rgba(26, 33, 55,0.06)',
+              border: '1px solid rgba(26,33,55,0.06)',
             }}
           >
-            <p style={{ color: C.sage, fontSize: '0.65rem', lineHeight: 1.6 }}>
+            <p style={{ color: C.sage, fontSize: '0.75rem', lineHeight: 1.6 }}>
               These are practice reference hands inspired by NMJL patterns.
               <br />
               For official play, refer to the current year's official NMJL card.
@@ -893,9 +879,9 @@ function LegendSwatch({ label, color }: { label: string; color: string }) {
     <span
       className="flex items-center gap-1.5 px-2 py-0.5 rounded"
       style={{
-        background: 'rgba(255, 250, 240,0.08)',
-        fontSize: '0.6rem',
-        color: 'rgba(255, 250, 240,0.6)',
+        background: 'rgba(255,250,240,0.08)',
+        fontSize: '0.75rem',
+        color: 'rgba(255,250,240,0.6)',
       }}
     >
       <span

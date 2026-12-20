@@ -2,7 +2,3 @@
 @source '../**/*.{js,ts,jsx,tsx}';
 
 @import 'tw-animate-css';
-
-/* The table's full layout needs room both ways. A phone on its side is wide but
-   short, so it keeps the phone layout (opponent chips, compact felt). */
-@custom-variant wide (@media (min-width: 40rem) and (min-height: 35rem));

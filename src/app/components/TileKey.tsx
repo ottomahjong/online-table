@@ -46,24 +46,24 @@ const BLANK_ROW: KeyRow = {
 
 export function TileKey({ showBlanks = false, dark = false }: { showBlanks?: boolean; dark?: boolean }) {
   const rows = showBlanks ? [...ROWS, BLANK_ROW] : ROWS;
-  const heading = dark ? '#FFFAF0' : '#1A2137';
-  const body = dark ? 'rgba(255, 250, 240,0.65)' : '#694131';
+  const heading = dark ? '#fffaf0' : '#1a2137';
+  const body = dark ? 'rgba(255,250,240,0.65)' : '#694131';
   return (
     <div className="flex flex-col gap-3" style={{ fontFamily: "'Jost', sans-serif" }}>
       {rows.map(row => (
         <div key={row.name}>
           <div className="flex items-baseline gap-2 mb-1">
-            <span className="uppercase tracking-[0.1em] shrink-0" style={{ color: heading, fontWeight: 700, fontSize: '0.7rem' }}>
+            <span className=" shrink-0" style={{ color: heading, fontWeight: 700, fontSize: '0.75rem' }}>
               {row.name}
             </span>
-            <span style={{ color: body, fontSize: '0.65rem', lineHeight: 1.35 }}>{row.note}</span>
+            <span style={{ color: body, fontSize: '0.75rem', lineHeight: 1.35 }}>{row.note}</span>
           </div>
           <div className="flex flex-wrap gap-px">
             {row.tiles.map((tile, i) => (
               <div key={tile.id} className="flex flex-col items-start" style={{ width: row.captions ? 72 : undefined }}>
                 <TileComponent tile={tile} size="sm" flowerStyle={row.flowerStyles?.[i]} />
                 {row.captions && (
-                  <span className="mt-0.5" style={{ color: body, fontSize: '0.55rem', lineHeight: 1.2 }}>
+                  <span className="mt-0.5" style={{ color: body, fontSize: '0.75rem', lineHeight: 1.2 }}>
                     {row.captions[i]}
                   </span>
                 )}

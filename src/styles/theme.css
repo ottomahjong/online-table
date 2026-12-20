@@ -2,60 +2,53 @@
 
 :root {
   --font-size: 16px;
-  --background: #F5EDDF;
-  --foreground: #1A2137;
-  --card: #FFFAF0;
-  --card-foreground: #1A2137;
-  --popover: #FFFAF0;
-  --popover-foreground: #1A2137;
-  --primary: #1A2137;
-  --primary-foreground: #FFFAF0;
-  --secondary: #E9DAC2;
-  --secondary-foreground: #1A2137;
-  --muted: #E9DAC2;
+  --background: #f5eddf;
+  --foreground: #1a2137;
+  --card: #fffaf0;
+  --card-foreground: #1a2137;
+  --popover: #fffaf0;
+  --popover-foreground: #1a2137;
+  --primary: #1a2137;
+  --primary-foreground: #fffaf0;
+  --secondary: #e9dac2;
+  --secondary-foreground: #1a2137;
+  --muted: #e9dac2;
   --muted-foreground: #694131;
-  --accent: #AF6B4F;
-  --accent-foreground: #FFFAF0;
-  --destructive: #AF6B4F;
-  --destructive-foreground: #ffffff;
+  --accent: #af6b4f;
+  --accent-foreground: #fffaf0;
+  --destructive: #694131;
+  --destructive-foreground: #fffaf0;
   --border: rgba(26, 33, 55, 0.15);
   --input: transparent;
-  --input-background: #F0EBE1;
-  --switch-background: #cbced4;
+  --input-background: #e9d8c4;
+  --switch-background: #e9dac2;
   --font-weight-medium: 500;
   --font-weight-normal: 400;
   --ring: #163224;
-  --chart-1: #AF6B4F;
+  --chart-1: #af6b4f;
   --chart-2: #163224;
-  --chart-3: #1A2137;
-  --chart-4: #D4A074;
+  --chart-3: #1a2137;
+  --chart-4: #d4a074;
   --chart-5: #694131;
   --radius: 0.5rem;
-  --sidebar: #1A2137;
-  --sidebar-foreground: #FFFAF0;
-  --sidebar-primary: #AF6B4F;
-  --sidebar-primary-foreground: #FFFAF0;
-  --sidebar-accent: #243556;
-  --sidebar-accent-foreground: #FFFAF0;
-  --sidebar-border: rgba(255, 255, 255, 0.1);
+  --sidebar: #1a2137;
+  --sidebar-foreground: #fffaf0;
+  --sidebar-primary: #af6b4f;
+  --sidebar-primary-foreground: #fffaf0;
+  --sidebar-accent: #0c101a;
+  --sidebar-accent-foreground: #fffaf0;
+  --sidebar-border: rgba(255, 250, 240, 0.1);
   --sidebar-ring: #163224;
 
-  --mcm-navy: #1A2137;
-  --mcm-terracotta: #AF6B4F;
+  --mcm-navy: #1a2137;
+  --mcm-terracotta: #af6b4f;
   --mcm-green: #163224;
-  --mcm-cream: #F5EDDF;
-  --mcm-warm-white: #FFFAF0;
-  --mcm-gold: #D4A074;
+  --mcm-cream: #f5eddf;
+  --mcm-warm-white: #fffaf0;
+  --mcm-gold: #d4a074;
   --mcm-sage: #694131;
-  --mcm-red: #AF6B4F;
+  --mcm-red: #694131;
   --mcm-table: #163224;
-
-  /* OTTO brand guide tokens, same values as Gather (otto-gatherings styles/tokens.css) */
-  --otto-navy: #1A2137; --otto-ivory: #F5EDDF; --otto-paper: #FFFAF0; --otto-warm: #E9DAC2;
-  --otto-night: #0C101A; --otto-forest: #163224; --otto-bronze: #AF6B4F; --otto-tint: #D5A896;
-  --otto-walnut: #694131; --otto-linen: #E9D8C4; --otto-dealer-light: #D4A074; --otto-dealer: #C08A5C;
-  --otto-dealer-face: linear-gradient(#D4A074, #C08A5C);
-  --otto-sans: 'Jost', Futura, Arial, sans-serif; --otto-serif: 'Besley', Georgia, serif;
 }
 
 .dark {
@@ -152,7 +145,6 @@
 
   body {
     @apply bg-background text-foreground;
-    font-family: var(--otto-sans);
   }
 
   /**

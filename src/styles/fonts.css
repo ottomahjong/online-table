@@ -1,8 +1,7 @@
-/* OTTO brand fonts, self-hosted from the brand folder (same files as Gather).
-   Jost: display and UI. Besley: reading text. */
-@font-face { font-family: 'Jost'; font-weight: 300; font-style: normal; font-display: swap; src: url('../assets/fonts/jost-latin-300-normal.woff2') format('woff2'); }
-@font-face { font-family: 'Jost'; font-weight: 400 500; font-style: normal; font-display: swap; src: url('../assets/fonts/jost-latin-400-normal.woff2') format('woff2'); }
-@font-face { font-family: 'Jost'; font-weight: 600 900; font-style: normal; font-display: swap; src: url('../assets/fonts/jost-latin-700-normal.woff2') format('woff2'); }
-@font-face { font-family: 'Besley'; font-weight: 400; font-style: normal; font-display: swap; src: url('../assets/fonts/besley-latin-400-normal.woff2') format('woff2'); }
-@font-face { font-family: 'Besley'; font-weight: 400; font-style: italic; font-display: swap; src: url('../assets/fonts/besley-latin-400-italic.woff2') format('woff2'); }
-@font-face { font-family: 'Besley'; font-weight: 500 900; font-style: normal; font-display: swap; src: url('../assets/fonts/besley-latin-500-normal.woff2') format('woff2'); }
+/* OTTO: self-hosted Jost (display, labels) + Besley (body) */
+@import '@fontsource/jost/300.css';
+@import '@fontsource/jost/400.css';
+@import '@fontsource/jost/500.css';
+@import '@fontsource/jost/700.css';
+@import '@fontsource/besley/400.css';
+@import '@fontsource/besley/500.css';

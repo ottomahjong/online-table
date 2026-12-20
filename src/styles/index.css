@@ -42,17 +42,11 @@ body {
   to { opacity: 1; transform: none; }
 }
 
-/* Brand rule (same as Gather): fill the visible screen. svh first, then dvh,
-   so no blank band shows when Safari's address bar shrinks. */
-.otto-page { min-height: 100svh; min-height: 100dvh; }
+/* OTTO system preview */
+body{font-family:Besley,Georgia,serif}
+h1,h2,h3,button,label,.font-sans{font-family:Jost,Futura,Arial,sans-serif}
+h1,h2{font-weight:300!important;text-wrap:balance}
+p{text-wrap:pretty}
 
-/* Game table: a phone held sideways (touch, short and wide) gets a full-screen
-   note to turn upright instead of a cramped table. */
-.turn-upright { display: none; }
-@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
-  .turn-upright {
-    display: flex; position: fixed; inset: 0; z-index: 1000;
-    flex-direction: column; align-items: center; justify-content: center; gap: 12px;
-    padding: 24px; text-align: center; background: #1A2137;
-  }
-}
+/* OTTO: pages fill the iPhone screen (svh first, then dvh where supported). */
+.otto-page{min-height:100svh;min-height:100dvh}
