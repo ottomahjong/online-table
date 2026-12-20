@@ -44,7 +44,7 @@ test.describe('learn to play', () => {
     await page.getByRole('button', { name: 'Lessons' }).click();
     await expect(page.getByLabel(`1 of ${LESSONS.length} lessons done`)).toBeVisible();
     await page.getByRole('button', { name: 'Setup' }).click();
-    await expect(page.getByText(`1 of ${LESSONS.length} lessons done.`)).toBeVisible();
+    await expect(page.getByText(`1 of ${LESSONS.length} done`)).toBeVisible();
 
     // Lesson 2 starts by checking lesson 1 stuck.
     await page.getByRole('button', { name: /Learn to Play/ }).click();

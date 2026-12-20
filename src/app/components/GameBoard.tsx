@@ -1180,19 +1180,13 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
                       stay in view while the center discard field remains readable. */}
                   <div ref={discardPoolRef} className="discard-pool rounded-lg p-2 wide:p-3 w-full max-w-lg overflow-auto" style={{
                     background: blankTradeMode ? 'rgba(175,107,79,0.2)' : 'rgba(255,250,240,0.1)',
-                    border: blankTradeMode ? '2px solid rgba(175,107,79,0.6)' : '1px solid rgba(255,250,240,0.12)',
+                    boxShadow: blankTradeMode ? 'inset 0 0 0 2px rgba(213,168,150,0.7)' : 'none',
                     ['--pool-max' as string]: config.playerCount >= 3 ? 'min(34dvh, 18rem)' : 'min(42dvh, 20rem)',
                     transition: 'background 0.2s ease, border-color 0.2s ease',
                   } as React.CSSProperties}>
                     <div className="flex flex-wrap gap-1 justify-center min-h-[50px]">
                       {game.discardPool.length === 0 ? (
-                        <div className="flex items-center justify-center w-full py-6" style={{
-                          color: 'rgba(255,250,240,0.2)',
-                          fontSize: '0.75rem',
-
-                        }}>
-                          DISCARDS
-                        </div>
+                        <div className="w-full py-6" aria-hidden="true" />
                       ) : (
                         game.discardPool.map((tile, di) => (
                           <div
@@ -1408,7 +1402,7 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
         </div>
 
         {/* Player's Area */}
-        <div ref={playerBarRef} className="sticky bottom-0 z-20 shrink-0" style={{ background: '#fffaf0', borderTop: '3px solid #af6b4f', paddingBottom: 'env(safe-area-inset-bottom)' }}>
+        <div ref={playerBarRef} className="sticky bottom-0 z-20 shrink-0" style={{ background: '#fffaf0', boxShadow: '0 -8px 24px rgba(12,16,26,0.18)', paddingBottom: 'env(safe-area-inset-bottom)' }}>
           {/* Controls — py reduced on mobile to keep full player area on-screen */}
           <div className="flex items-center justify-between gap-1 px-2 wide:px-3 py-1" style={{
             borderBottom: '1px solid rgba(26,33,55,0.06)',
@@ -1692,53 +1686,49 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
           )}
 
           {/* Hint — fixed-height row so the bar keeps its position in every state */}
-          <div className="px-2 overflow-hidden whitespace-nowrap [&>div]:truncate" style={{ height: 14 }}>
+          <div className="px-2 overflow-hidden whitespace-nowrap [&>div]:truncate" style={{ height: 18, fontFamily: "'Jost', sans-serif" }}>
           {game.phase === 'charleston' && charlestonSubPhase === 'selecting' && (
             <div className="text-center pb-1" style={{
               color: '#694131',
-              fontSize: '0.75rem',
-
-              fontWeight: 600,
+              fontSize: 13,
+              fontWeight: 400,
             }}>
-              Select 3 tiles to pass {currentCharlestonStepInfo.direction} &middot; {charlestonSelected.length}/3 selected &middot; Jokers cannot be passed
+              Pick 3 to pass {currentCharlestonStepInfo.direction.toLowerCase()} &middot; {charlestonSelected.length} of 3 &middot; no Jokers
             </div>
           )}
           {game.phase === 'charleston' && charlestonSubPhase === 'courtesy' && (
             <div className="text-center pb-1" style={{
-              color: '#d4a074',
-              fontSize: '0.75rem',
-
-              fontWeight: 600,
+              color: '#694131',
+              fontSize: 13,
+              fontWeight: 400,
             }}>
-              Courtesy Pass: select 0–3 tiles to exchange with player across &middot; {charlestonSelected.length}/3
+              Courtesy pass: pick 0 to 3 for across &middot; {charlestonSelected.length} of 3
             </div>
           )}
           {blankTradeMode && (
             <div className="text-center pb-1" style={{
               color: '#694131',
-              fontSize: '0.75rem',
-
-              fontWeight: 600,
+              fontSize: 13,
+              fontWeight: 400,
             }}>
-Blank selected: tap a discard above to take it, or choose Discard Blank
+Blank: tap a discard to take it, or Discard Blank
             </div>
           )}
           {jokerExchangeMode && (
             <div className="text-center pb-1" style={{
               color: '#694131',
-              fontSize: '0.75rem',
-
-              fontWeight: 600,
+              fontSize: 13,
+              fontWeight: 400,
             }}>
-              Joker Exchange is on: tap a highlighted Joker in any exposed set
+              Tap a lit Joker in any exposed set
             </div>
           )}
           {!blankTradeMode && !jokerExchangeMode && game.turnPhase === 'discarding' && game.currentPlayerIndex === 0 && game.phase === 'playing' && (
             <div className="text-center pb-1" style={{
-              color: game.selectedTileIndex !== null ? '#af6b4f' : '#694131',
-              fontSize: '0.75rem',
+              color: '#694131',
+              fontSize: 13,
 
-              fontWeight: game.selectedTileIndex !== null ? 600 : 400,
+              fontWeight: 400,
             }}>
               {game.selectedTileIndex !== null
                 ? `${tapWord} the raised tile again to discard it`
@@ -1750,12 +1740,11 @@ Blank selected: tap a discard above to take it, or choose Discard Blank
 
           {/* Plan Bar - Quick Reference Hands */}
           <div className="px-2 pb-1.5 overflow-x-auto" style={{
-            borderTop: '1px solid rgba(26,33,55,0.06)',
             background: '#fffaf0',
           }}>
             <div className="flex items-stretch gap-1.5 min-h-[28px]">
               {/* Label */}
-              <div className="flex items-center shrink-0 pr-1" style={{ borderRight: '1px solid rgba(26,33,55,0.06)' }}>
+              <div className="flex items-center shrink-0 pr-1">
                 <span className="text-[0.75rem]" style={{
                   color: '#694131',
                   fontWeight: 600,
@@ -1786,7 +1775,7 @@ Blank selected: tap a discard above to take it, or choose Discard Blank
                         onClick={() => setShowNMJL(true)}
                         className="flex items-center gap-1.5 px-2 py-1 rounded transition-colors hover:bg-[#f5eddf] shrink-0"
                         style={{
-                          border: `1px dashed rgba(105,65,49,0.35)`,
+                          background: 'rgba(26,33,55,0.05)',
                           minWidth: 80,
                         }}
                       >
@@ -1858,14 +1847,10 @@ Blank selected: tap a discard above to take it, or choose Discard Blank
                 /* Empty state */
                 <button
                   onClick={() => setShowNMJL(true)}
-                  className="flex items-center gap-2 px-3 py-1 rounded transition-colors hover:bg-[#f5eddf]"
-                  style={{
-                    border: '1px dashed rgba(105,65,49,0.35)',
-                  }}
+                  className="flex items-center px-2 min-h-[32px] transition-colors"
                 >
-                  <BookOpen size={10} style={{ color: '#694131' }} />
-                  <span style={{ color: '#694131', fontSize: '0.75rem', }}>
-                    Open NMJL Card to add Plan A, B, C hands for quick reference
+                  <span style={{ color: '#1a2137', fontFamily: "'Jost', sans-serif", fontSize: 14, textDecoration: 'underline', textDecorationColor: '#af6b4f', textUnderlineOffset: 6 }}>
+                    Pick hands from the card
                   </span>
                 </button>
               )}
@@ -2147,34 +2132,31 @@ function CharlestonUI({
       {(subPhase === 'selecting' || subPhase === 'passed') && (
         <div className="rounded-lg p-4 w-full" style={{
           background: 'rgba(12,16,26,0.35)',
-          border: '1px solid rgba(175,107,79,0.25)',
           boxShadow: '0 4px 20px rgba(12,16,26,0.3)',
         }}>
           <div className="flex items-center justify-between mb-3">
             <div>
               <span className="text-[0.75rem]" style={{
-                color: isFirstCharleston ? '#af6b4f' : '#d5a896',
+                color: '#d5a896', fontSize: 13,
               }}>
                 {stepInfo.group}
               </span>
               <h4 className="" style={{
                 fontFamily: "'Jost', sans-serif",
                 color: '#fffaf0',
-                fontSize: '0.9rem',
-                fontWeight: 700,
+                fontSize: 22,
+                fontWeight: 300,
               }}>
                 Step {stepInGroup} of 3
               </h4>
             </div>
             <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-md" style={{
-              background: 'rgba(175,107,79,0.2)',
-              border: '1px solid rgba(175,107,79,0.3)',
-            }}>
-              <DirectionIcon size={16} style={{ color: '#694131' }} />
+                          }}>
+              <DirectionIcon size={16} style={{ color: '#d5a896' }} />
               <span className="" style={{
                 color: '#fffaf0',
-                fontSize: '0.75rem',
-                fontWeight: 600,
+                fontFamily: "'Jost', sans-serif",
+                fontSize: 15,
               }}>
                 {stepInfo.label}
               </span>
@@ -2196,8 +2178,7 @@ function CharlestonUI({
                     style={{
                       width: isActive ? 10 : 6,
                       height: isActive ? 10 : 6,
-                      background: isDone ? '#163224' : isActive ? '#af6b4f' : 'rgba(255,250,240,0.15)',
-                      boxShadow: isActive ? '0 0 8px rgba(175,107,79,0.5)' : 'none',
+                      background: isDone ? 'rgba(255,250,240,0.6)' : isActive ? '#d5a896' : 'rgba(255,250,240,0.15)',
                     }}
                   />
                 </div>
@@ -2213,17 +2194,14 @@ function CharlestonUI({
                   <div key={i} className="rounded-sm flex items-center justify-center"
                     style={{
                       width: 28, height: 36,
-                      background: i < charlestonSelected.length ? '#af6b4f' : 'rgba(255,250,240,0.08)',
-                      border: `1px solid ${i < charlestonSelected.length ? '#af6b4f' : 'rgba(255,250,240,0.15)'}`,
+                      background: i < charlestonSelected.length ? '#d5a896' : 'rgba(255,250,240,0.1)',
                       transition: 'all 0.2s ease',
                     }}>
                     {i < charlestonSelected.length ? (
                       <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-                        <path d="M2 6L5 9L10 3" stroke="#fffaf0" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                        <path d="M2 6L5 9L10 3" stroke="#1a2137" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                       </svg>
-                    ) : (
-                      <span style={{ color: 'rgba(255,250,240,0.2)', fontSize: '0.75rem' }}>?</span>
-                    )}
+                    ) : null}
                   </div>
                 ))}
               </div>
@@ -2242,25 +2220,25 @@ function CharlestonUI({
 
           <p className="mt-2" style={{
             color: charlestonSelected.length === 3 ? '#d5a896' : 'rgba(255,250,240,0.5)',
-            fontSize: '0.75rem',
+            fontSize: 13,
           }}>
             {subPhase === 'passed'
               ? 'Tiles passed!'
               : blindAllowed && blindCount > 0
-                ? `${charlestonSelected.length}/3 tiles selected · ${blindCount} will be passed on unseen`
-                : `${charlestonSelected.length}/3 tiles selected`}
+                ? `${blindCount} will be passed on unseen`
+                : ''}
           </p>
 
           <p className="mt-2 text-center" style={{
             color: 'rgba(255,250,240,0.35)',
-            fontSize: '0.75rem',
+            fontSize: 13,
 
           }}>
             {subPhase === 'passed'
               ? 'Preparing next pass...'
               : blindAllowed
                 ? 'Last pass of this Charleston: select up to 3: any you leave out are passed on, unseen, from the tiles coming to you'
-                : 'Click tiles in your hand below to select them for passing'}
+                : 'Tap tiles in your rack to choose them'}
           </p>
         </div>
       )}
@@ -2268,7 +2246,6 @@ function CharlestonUI({
       {subPhase === 'optOut' && (
         <div className="rounded-lg p-5 text-center" style={{
           background: 'rgba(12,16,26,0.35)',
-          border: '1px solid rgba(22,50,36,0.3)',
           boxShadow: '0 4px 20px rgba(12,16,26,0.3)',
         }}>
           <div className="flex items-center justify-center gap-1 mb-2">
@@ -2289,7 +2266,7 @@ function CharlestonUI({
           </h4>
           <p className="mb-4" style={{
             color: 'rgba(255,250,240,0.5)',
-            fontSize: '0.75rem',
+            fontSize: 13,
             lineHeight: 1.5,
             maxWidth: 260,
             margin: '0 auto',
@@ -2331,12 +2308,12 @@ function CharlestonUI({
           </h4>
           <p className="mb-3" style={{
             color: 'rgba(255,250,240,0.55)',
-            fontSize: '0.75rem',
+            fontSize: 13,
             lineHeight: 1.5,
             maxWidth: 280,
             margin: '0 auto',
           }}>
-            Optionally exchange 0–3 tiles with the player across. Select tiles below, then exchange. Jokers cannot be passed.
+            Swap up to 3 tiles with the player across, if you both want to. No Jokers.
           </p>
           <div className="flex items-center justify-center gap-2 mb-2">
             <div className="flex gap-1">
@@ -2344,25 +2321,22 @@ function CharlestonUI({
                 <div key={i} className="rounded-sm flex items-center justify-center"
                   style={{
                     width: 24, height: 32,
-                    background: i < charlestonSelected.length ? '#d4a074' : 'rgba(255,250,240,0.08)',
-                    border: `1px solid ${i < charlestonSelected.length ? '#d4a074' : 'rgba(255,250,240,0.15)'}`,
+                    background: i < charlestonSelected.length ? '#d5a896' : 'rgba(255,250,240,0.1)',
                     transition: 'all 0.2s ease',
                   }}>
                   {i < charlestonSelected.length ? (
                     <svg width="10" height="10" viewBox="0 0 12 12" fill="none">
-                      <path d="M2 6L5 9L10 3" stroke="#fffaf0" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                      <path d="M2 6L5 9L10 3" stroke="#1a2137" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                     </svg>
-                  ) : (
-                    <span style={{ color: 'rgba(255,250,240,0.2)', fontSize: '0.75rem' }}>?</span>
-                  )}
+                  ) : null}
                 </div>
               ))}
             </div>
             <span style={{
               color: 'rgba(255,250,240,0.5)',
-              fontSize: '0.75rem',
+              fontSize: 13,
             }}>
-              {charlestonSelected.length}/3 selected
+              {charlestonSelected.length} of 3
             </span>
           </div>
           <div className="flex gap-2 justify-center">
