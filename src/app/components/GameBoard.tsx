@@ -1110,7 +1110,11 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
             {/* Center: Charleston / Discard Pool + Actions
                 On mobile reduce padding/gap to keep the discard pool as large
                 as possible without the player area being pushed off screen. */}
-            <div className="flex-1 flex flex-col items-center justify-center p-3 wide:p-4 mx-2 my-1 wide:m-2 min-h-0 gap-2 rounded-2xl" style={{
+            <div className="flex-1 flex flex-col items-center p-3 wide:p-4 mx-2 my-1 wide:m-2 min-h-0 gap-2 rounded-2xl overflow-y-auto" style={{
+              // Centred, but when a coach note makes the content taller than
+              // the felt it starts at the top and scrolls instead of spilling
+              // over the header.
+              justifyContent: 'safe center',
               // The felt: same forest table as Gather's seat sheets.
               background: '#163224',
               boxShadow: 'inset 0 0 0 6px #0c1f16',
