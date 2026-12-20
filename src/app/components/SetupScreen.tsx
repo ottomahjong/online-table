@@ -37,6 +37,7 @@ export function SetupScreen({ onStartGame, onResume, onLearn }: SetupScreenProps
   const [blankCount, setBlankCount] = useState<0 | 2 | 4 | 6 | 8>(saved.blankCount ?? 0);
   const [botSkillLevel, setBotSkillLevel] = useState<1 | 2 | 3 | 4 | 5>(saved.botSkillLevel ?? 3);
   const [tipsEnabled, setTipsEnabled] = useState(saved.tipsEnabled ?? false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
 
   const totalTiles = useMemo(() => 136 + jokerCount + flowerCount + blankCount, [jokerCount, flowerCount, blankCount]);
   const isValid = true;
@@ -45,6 +46,17 @@ export function SetupScreen({ onStartGame, onResume, onLearn }: SetupScreenProps
     if (!isValid) return;
     onStartGame({ playerCount, jokerCount, flowerCount, blankCount, totalTiles, botSkillLevel, tipsEnabled });
   };
+
+  // One line that says what Start Game will deal; the choices fold away below it.
+  const skillName = ['Beginner', 'Intermediate', 'Advanced', 'Expert', 'Master'][botSkillLevel - 1];
+  const tableSummary = [
+    playerCount === 1 ? 'Solo' : `${playerCount} players`,
+    `${jokerCount} Jokers`,
+    `${flowerCount} flowers`,
+    blankCount === 0 ? 'no blanks' : `${blankCount} blanks`,
+    `${skillName} bots`,
+    tipsEnabled ? 'tips on' : 'tips off',
+  ].join(' · ');
 
   const modeSummary = {
     1: 'Solo practice deals 13 tiles, runs a solo Charleston against the remaining pile, then continues as draw-and-discard practice.',
@@ -98,9 +110,37 @@ export function SetupScreen({ onStartGame, onResume, onLearn }: SetupScreenProps
 
         {/* Setup Card */}
         <div className="w-full rounded-[16px] p-5 md:p-8" style={{ background: OTTO.paper }}>
-          <h2 className="mb-6" style={{ fontFamily: OTTO.sans, color: OTTO.navy, fontSize: '1.6rem', fontWeight: 300 }}>
-            Game settings
+          {/* Action first: what you'll get, then Start. The choices fold away. */}
+          <h2 className="mb-2" style={{ fontFamily: OTTO.sans, color: OTTO.navy, fontSize: '1.6rem', fontWeight: 300 }}>
+            Your table
           </h2>
+          <p className="mb-2" style={{ color: OTTO.walnut, fontSize: '1rem', lineHeight: 1.5 }}>{tableSummary}</p>
+          {/* Start Button */}
+          <div className="flex flex-wrap justify-center gap-3 mt-4">
+            {onResume && (
+              <button
+                onClick={onResume}
+                className="min-h-[52px] px-8 rounded-[8px] transition-[filter] hover:brightness-[0.97]"
+                style={{ ...QUIET, fontSize: '1rem' }}
+              >
+                Resume Game
+              </button>
+            )}
+            <button
+              onClick={handleStart}
+              disabled={!isValid}
+              className="min-h-[52px] px-10 rounded-[8px] transition-[filter] hover:brightness-[0.97]"
+              style={{ ...PRIMARY, fontSize: '1rem' }}
+            >
+              Start Game
+            </button>
+          </div>
+
+          <details className="table-settings mt-4" open={settingsOpen} onToggle={(e) => setSettingsOpen((e.currentTarget as HTMLDetailsElement).open)}>
+            <summary className="cursor-pointer select-none min-h-[44px] flex items-center justify-center" style={{ fontFamily: OTTO.sans, fontSize: '1rem', color: OTTO.navy, textDecoration: 'underline', textDecorationColor: OTTO.bronze, textUnderlineOffset: 6, listStyle: 'none' }}>
+              {settingsOpen ? 'Done' : 'Change table'}
+            </summary>
+          <div className="pt-4">
 
           {/* Player Count */}
           <SettingRow label="Players">
@@ -239,26 +279,8 @@ export function SetupScreen({ onStartGame, onResume, onLearn }: SetupScreenProps
             )}
           </div>
 
-          {/* Start Button */}
-          <div className="flex flex-wrap justify-center gap-3 mt-8">
-            {onResume && (
-              <button
-                onClick={onResume}
-                className="min-h-[52px] px-8 rounded-[8px] transition-[filter] hover:brightness-[0.97]"
-                style={{ ...QUIET, fontSize: '1rem' }}
-              >
-                Resume Game
-              </button>
-            )}
-            <button
-              onClick={handleStart}
-              disabled={!isValid}
-              className="min-h-[52px] px-10 rounded-[8px] transition-[filter] hover:brightness-[0.97]"
-              style={{ ...PRIMARY, fontSize: '1rem' }}
-            >
-              Start Game
-            </button>
           </div>
+          </details>
         </div>
 
         {/* Tile Key */}

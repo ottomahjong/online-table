@@ -135,7 +135,9 @@ test.describe('learn to play', () => {
     await page.getByRole('button', { name: /Learn to Play/ }).click();
     await page.getByRole('button', { name: 'Play a coached game' }).click();
     await page.getByRole('button', { name: 'Menu', exact: true }).click();
+    await t.openTableSettings();
     await expect(page.getByRole('button', { name: '3 Players', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await page.locator('details.table-settings').evaluate(d => { (d as HTMLDetailsElement).open = true; });
     await expect(page.getByRole('switch', { name: 'New Player Tips' })).toHaveAttribute('aria-checked', 'false');
   });
 
