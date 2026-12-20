@@ -1,5 +1,6 @@
+import { QUIET } from '../otto';
 import React, { useState, useMemo } from 'react';
-import { X, ChevronDown, ChevronRight, Lightbulb, AlertTriangle, BookOpen } from 'lucide-react';
+import { X, ChevronDown, ChevronRight, AlertTriangle, BookOpen } from 'lucide-react';
 import { GameState } from '../types';
 import { PatternDisplayCompact, SUIT_COLORS, type PlanHand } from './NMJLCard';
 import { analyze, GLOSSARY, type AnalysisResult, type TileAction, type CandidateHand, type TileAdvice } from '../analyzer';
@@ -60,62 +61,44 @@ export function AnalyzePanel({ open, game, playerIndex, rack = 1, onClose, onTil
     <div
       // Phones: a sheet between the top bar and the player's bar, so the rack and
       // controls stay visible. Wider screens: a side panel.
-      className="fixed z-50 flex flex-col inset-x-0 top-12 bottom-[var(--analyze-bottom)] border-t-[3px] sm:inset-x-auto sm:right-0 sm:top-0 sm:bottom-0 sm:w-[420px] sm:border-t-0 sm:border-l-[3px]"
+      className="fixed z-50 flex flex-col inset-x-0 top-12 bottom-[var(--analyze-bottom)] sm:inset-x-auto sm:right-0 sm:top-0 sm:bottom-0 sm:w-[420px]"
       style={{
         ['--analyze-bottom' as string]: `${playerBarHeight}px`,
         background: C.cream,
-        borderColor: C.terracotta,
         boxShadow: '0 0 32px rgba(12,16,26,0.25)',
         fontFamily: "'Jost', sans-serif",
       } as React.CSSProperties}
       onMouseLeave={() => onTileHover?.(null)}
     >
-      {/* Header */}
-      <div
-        className="flex items-center justify-between px-4 py-2 shrink-0"
-        style={{ borderBottom: `1px solid rgba(26,33,55,0.1)`, background: C.lightCream }}
-      >
-        <div className="flex items-center gap-2">
-          <Lightbulb size={16} style={{ color: '#694131' }} />
-          <span style={{ color: C.navy, fontWeight: 700, fontSize: '0.85rem' }}>
-            ANALYZE
-          </span>
+      {/* Header: Gather's navy bar */}
+      <div className="flex items-center justify-between gap-3 pl-4 pr-2 py-2 shrink-0" style={{ background: C.navy }}>
+        <div className="flex items-baseline gap-3 min-w-0">
+          <span style={{ color: C.cream, fontWeight: 300, fontSize: 22 }}>Analyze</span>
           {result && (
-            <span
-              className="ml-2 px-2 py-0.5 rounded"
-              style={{
-                background: 'rgba(22,50,36,0.12)',
-                color: C.green,
-                fontSize: '0.75rem',
-                fontWeight: 700,
-              }}
-            >
-              {result.phase}
-            </span>
+            <span className="truncate" style={{ color: '#d5a896', fontSize: 14 }}>{result.phase}</span>
           )}
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1 shrink-0">
           <button
             onClick={() => setBeginnerMode(!beginnerMode)}
-            className="px-2 py-0.5 rounded transition-colors"
-            style={{
-              background: beginnerMode ? C.green : 'transparent',
-              color: beginnerMode ? C.cream : C.warmGray,
-              fontSize: '0.75rem',
-              fontWeight: 600,
-              border: `1px solid ${beginnerMode ? C.green : 'rgba(26,33,55,0.18)'}`,
-            }}
+            role="switch"
+            aria-checked={beginnerMode}
+            className="flex items-center gap-2 px-2 min-h-[44px] rounded-[8px] transition-colors hover:bg-[#fffaf0]/10"
+            style={{ color: C.cream, fontSize: 14 }}
             title="Toggle beginner explanations"
           >
+            <span aria-hidden="true" className="relative inline-block w-8 h-[18px] rounded-full transition-colors" style={{ background: beginnerMode ? '#d5a896' : 'rgba(255,250,240,0.25)' }}>
+              <span className="absolute top-[2px] w-[14px] h-[14px] rounded-full transition-all" style={{ left: beginnerMode ? 16 : 2, background: C.cream }} />
+            </span>
             Beginner
           </button>
           <button
             onClick={onClose}
-            className="p-1 rounded transition-colors hover:bg-[#1a2137]/5"
-            style={{ color: C.warmGray }}
+            className="w-11 h-11 flex items-center justify-center rounded-full transition-colors hover:bg-[#fffaf0]/10"
+            style={{ color: C.cream }}
             aria-label="Close"
           >
-            <X size={16} />
+            <X size={20} strokeWidth={1.5} />
           </button>
         </div>
       </div>
@@ -123,15 +106,15 @@ export function AnalyzePanel({ open, game, playerIndex, rack = 1, onClose, onTil
       {/* Body */}
       <div className="flex-1 overflow-y-auto">
         {!result ? (
-          <div className="p-4 text-center" style={{ color: C.warmGray, fontSize: '0.75rem' }}>
+          <div className="p-4 text-center" style={{ color: C.warmGray, fontSize: 13 }}>
             No analysis available.
           </div>
         ) : (
           <>
             {result.handDead && (
-              <div className="mx-4 mt-3 px-3 py-2 rounded flex items-start gap-2" style={{ background: 'rgba(105,65,49,0.1)', border: `1px solid ${C.red}55` }}>
+              <div className="mx-4 mt-3 px-3 py-2 rounded flex items-start gap-2" style={{ background: 'rgba(105,65,49,0.1)', }}>
                 <AlertTriangle size={13} style={{ color: C.red, marginTop: 1 }} />
-                <span style={{ fontSize: '0.75rem', color: C.navy, lineHeight: 1.4 }}>
+                <span style={{ fontSize: 13, color: C.navy, lineHeight: 1.4 }}>
                   Dead hand: no line on the card can still be completed.{' '}
                   <button onClick={() => setGlossaryKey('dead-hand')} className="underline" style={{ color: '#694131' }}>Why?</button>
                 </span>
@@ -144,7 +127,7 @@ export function AnalyzePanel({ open, game, playerIndex, rack = 1, onClose, onTil
               accent={C.terracotta}
               defaultOpen={true}
             >
-              <p style={{ fontSize: '0.75rem', lineHeight: 1.45, color: C.navy }}>
+              <p style={{ fontSize: 13, lineHeight: 1.45, color: C.navy }}>
                 {result.teachingNote}
               </p>
             </Section>
@@ -157,7 +140,7 @@ export function AnalyzePanel({ open, game, playerIndex, rack = 1, onClose, onTil
               onToggle={() => setOpenCandidates(!openCandidates)}
             >
               {result.topCandidates.length === 0 ? (
-                <p style={{ fontSize: '0.75rem', color: C.warmGray }}>
+                <p style={{ fontSize: 13, color: C.warmGray }}>
                   No clear candidates yet. Focus on releasing tiles that fit no section.
                 </p>
               ) : (
@@ -213,7 +196,7 @@ export function AnalyzePanel({ open, game, playerIndex, rack = 1, onClose, onTil
                       style={{ background: 'rgba(105,65,49,0.08)' }}
                     >
                       <AlertTriangle size={12} style={{ color: C.red, marginTop: 2 }} />
-                      <span style={{ fontSize: '0.75rem', color: C.navy, lineHeight: 1.4 }}>{w}</span>
+                      <span style={{ fontSize: 13, color: C.navy, lineHeight: 1.4 }}>{w}</span>
                     </li>
                   ))}
                 </ul>
@@ -253,17 +236,15 @@ function Section({
   const open = isOpen ?? internalOpen;
   const toggle = onToggle ?? (() => setInternalOpen(!internalOpen));
   return (
-    <div className="border-b" style={{ borderColor: 'rgba(26,33,55,0.06)' }}>
+    <div className="border-b" style={{ borderColor: 'rgba(26,33,55,0.08)' }}>
       <button
         onClick={toggle}
-        className="w-full flex items-center justify-between px-4 py-2 hover:bg-[#1a2137]/[0.03] transition-colors"
+        className="w-full flex items-center justify-between px-4 min-h-[44px] hover:bg-[#1a2137]/[0.03] transition-colors"
         style={{ background: 'transparent' }}
       >
         <div className="flex items-center gap-2">
-          <div style={{ width: 3, height: 14, background: accent, borderRadius: 2 }} />
           <span
-            className=""
-            style={{ color: C.navy, fontWeight: 700, fontSize: '0.75rem', }}
+            style={{ color: C.warmGray, fontSize: 14 }}
           >
             {title}
           </span>
@@ -309,15 +290,14 @@ function CandidateCard({
     <div
       className="rounded p-2"
       style={{
-        background: C.lightCream,
-        border: `1px solid ${c.fading ? 'rgba(105,65,49,0.4)' : 'rgba(26,33,55,0.1)'}`,
+        background: c.fading ? 'rgba(213,168,150,0.22)' : C.lightCream,
       }}
     >
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-1.5 min-w-0">
           <span
             className="px-1.5 py-0.5 rounded shrink-0"
-            style={{ background: C.navy, color: C.cream, fontSize: '0.75rem', fontWeight: 700 }}
+            style={{ background: C.navy, color: C.cream, fontSize: 13, fontWeight: 700 }}
           >
             #{rank}
           </span>
@@ -326,7 +306,7 @@ function CandidateCard({
         </div>
         <FeasibilityBar value={c.feasibility} />
       </div>
-      <div className="mb-1 mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5" style={{ color: C.warmGray, fontSize: '0.75rem', minHeight: '0.8rem' }} title={`Card line ${c.handId}`}>
+      <div className="mb-1 mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5" style={{ color: C.warmGray, fontSize: 13, minHeight: '0.8rem' }} title={`Card line ${c.handId}`}>
         {c.suitColors.map(sc => (
           <span key={sc.color} className="inline-flex items-center gap-1">
             <span className="inline-block rounded-full" style={{ width: 7, height: 7, background: SUIT_COLORS[sc.color] }} />
@@ -345,13 +325,13 @@ function CandidateCard({
         {c.fading && <Tag label="Fading" color={C.red} />}
       </div>
       {beginnerMode && (
-        <p style={{ fontSize: '0.75rem', color: C.warmGray, lineHeight: 1.4, marginTop: 4 }}>
+        <p style={{ fontSize: 13, color: C.warmGray, lineHeight: 1.4, marginTop: 4 }}>
           {c.reasoning}
         </p>
       )}
       {c.tilesYouNeed.length > 0 && (
         <div className="mt-1.5">
-          <span style={{ fontSize: '0.75rem', color: C.warmGray }}>
+          <span style={{ fontSize: 13, color: C.warmGray }}>
             Still need:
           </span>
           <div className="flex flex-wrap gap-1 mt-0.5">
@@ -359,7 +339,7 @@ function CandidateCard({
               <span
                 key={i}
                 className="px-1.5 py-0.5 rounded"
-                style={{ background: 'rgba(175,107,79,0.12)', color: C.navy, fontSize: '0.75rem' }}
+                style={{ background: 'rgba(175,107,79,0.12)', color: C.navy, fontSize: 13 }}
               >
                 {label}
               </span>
@@ -376,7 +356,7 @@ function CandidateCard({
             style={{
               background: existing ? 'rgba(22,50,36,0.12)' : slotsFull ? 'rgba(26,33,55,0.06)' : C.navy,
               color: existing ? C.green : slotsFull ? C.warmGray : C.cream,
-              fontSize: '0.75rem', fontWeight: 700,
+              fontSize: 13, fontWeight: 700,
             }}
             title={slotsFull && !existing ? 'All three plan slots are full. Remove one to add this hand' : undefined}
           >
@@ -410,7 +390,7 @@ function FeasibilityBar({ value }: { value: number }) {
           }}
         />
       </div>
-      <span style={{ fontSize: '0.75rem', fontWeight: 700, color, minWidth: 24, textAlign: 'right' }}>
+      <span style={{ fontSize: 13, fontWeight: 700, color, minWidth: 24, textAlign: 'right' }}>
         {value}
       </span>
     </div>
@@ -424,10 +404,8 @@ function Tag({ label, color }: { label: string; color: string }) {
       style={{
         background: `${color}1A`,
         color,
-        fontSize: '0.75rem',
-        fontWeight: 700,
-
-        border: `1px solid ${color}33`,
+        fontSize: 13,
+        fontWeight: 600,
       }}
     >
       {label}
@@ -464,7 +442,7 @@ function TileAdviceRow({
         className="px-1.5 py-0.5 rounded shrink-0"
         style={{
           background: styles.bg, color: styles.fg,
-          fontSize: '0.75rem', fontWeight: 700,
+          fontSize: 13, fontWeight: 700,
           minWidth: 56, textAlign: 'center', marginTop: 1,
         }}
       >
@@ -472,13 +450,13 @@ function TileAdviceRow({
       </span>
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-1.5">
-          <span style={{ fontSize: '0.75rem', color: C.navy, fontWeight: 600 }}>
+          <span style={{ fontSize: 13, color: C.navy, fontWeight: 600 }}>
             {tileLabel}
           </span>
           {a.danger && <AlertTriangle size={10} style={{ color: C.red }} />}
         </div>
         {beginnerMode && (
-          <p style={{ fontSize: '0.75rem', color: C.warmGray, lineHeight: 1.35, marginTop: 1 }}>
+          <p style={{ fontSize: 13, color: C.warmGray, lineHeight: 1.35, marginTop: 1 }}>
             {a.reason}
           </p>
         )}
@@ -533,23 +511,22 @@ function GlossaryModal({
         className="rounded p-4 max-w-sm"
         style={{
           background: C.cream,
-          border: `2px solid ${C.terracotta}`,
           boxShadow: '0 8px 24px rgba(12,16,26,0.3)',
         }}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center gap-2 mb-2">
           <BookOpen size={14} style={{ color: '#694131' }} />
-          <span style={{ color: C.navy, fontWeight: 700, fontSize: '0.85rem' }}>{item.title}</span>
+          <span style={{ color: C.navy, fontWeight: 700, fontSize: 15 }}>{item.title}</span>
         </div>
-        <p style={{ fontSize: '0.75rem', color: C.navy, lineHeight: 1.5 }}>{item.body}</p>
+        <p style={{ fontSize: 13, color: C.navy, lineHeight: 1.5 }}>{item.body}</p>
         <div className="flex justify-end mt-3">
           <button
             onClick={onClose}
-            className="px-3 py-1 rounded"
-            style={{ background: C.navy, color: C.cream, fontSize: '0.75rem', fontWeight: 600 }}
+            className="px-4 min-h-[44px] rounded-[8px]"
+            style={{ ...QUIET, fontSize: 14 }}
           >
-            Close
+            Got it
           </button>
         </div>
       </div>

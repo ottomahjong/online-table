@@ -1892,37 +1892,26 @@ Blank selected: tap a discard above to take it, or choose Discard Blank
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4"
           style={{ background: 'rgba(26,33,55,0.75)' }}
           onClick={() => setShowHelp(false)}>
-          <div className="rounded-lg p-4 wide:p-6 max-w-md w-full"
-            style={{ background: '#fffaf0', maxHeight: '80vh', overflow: 'auto' }}
+          <div className="rounded-[16px] max-w-md w-full flex flex-col overflow-hidden"
+            style={{ background: '#fffaf0', maxHeight: '85dvh' }}
             onClick={e => e.stopPropagation()}>
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="" style={{
-                fontFamily: "'Jost', sans-serif",
-                color: '#1a2137',
-                fontSize: '1.1rem',
-                fontWeight: 600,
-              }}>
-                Tile Key &amp; How to Play
+            <div className="flex items-center justify-between gap-3 pl-5 pr-2 py-2 shrink-0" style={{ background: '#1a2137' }}>
+              <h3 style={{ fontFamily: "'Jost', sans-serif", color: '#fffaf0', fontSize: 26, fontWeight: 300 }}>
+                Help
               </h3>
-              <button onClick={() => setShowHelp(false)}
-                className="w-6 h-6 flex items-center justify-center rounded hover:bg-[#f5eddf]"
-                style={{ color: '#694131', fontSize: '1.2rem' }}>&times;</button>
+              <button onClick={() => setShowHelp(false)} aria-label="Close help"
+                className="w-11 h-11 flex items-center justify-center rounded-full hover:bg-[#fffaf0]/10"
+                style={{ color: '#fffaf0', fontSize: 26, fontWeight: 300, lineHeight: 1 }}>&times;</button>
             </div>
-            <div className="space-y-3" style={{ color: '#694131', fontSize: '0.75rem', lineHeight: 1.6 }}>
+            <div className="overflow-y-auto px-4 py-4" style={{ color: '#694131', fontFamily: "'Besley', serif", fontSize: 14, lineHeight: 1.55 }}>
+              <p className="px-1 pb-3" style={{ color: '#694131' }}>Mahjong began in China in the 1800s. American Mahjong grew from it in the 1920s.</p>
               {/* Cheat sheet: where things are and what to remember, from the lessons */}
-              <details className="rounded-md p-2" style={{ background: '#f5eddf' }}>
-                <summary className="cursor-pointer" style={{ color: '#1a2137', fontWeight: 700, fontSize: '0.75rem' }}>Cheat sheet: where things are</summary>
-                <div className="pt-2"><CheatSheet compact /></div>
-              </details>
+              <HelpFold title="Cheat sheet: where things are"><CheatSheet compact /></HelpFold>
               {/* Tile Key */}
-              <div>
-                <p className="mb-1.5" style={{ color: '#694131', fontWeight: 700, fontSize: '0.75rem' }}>Tile Key</p>
-                <TileKey showBlanks={(config.blankCount ?? 0) > 0} />
-              </div>
+              <HelpFold title="Tile key" defaultOpen><TileKey showBlanks={(config.blankCount ?? 0) > 0} /></HelpFold>
               {/* Terminology */}
-              <div style={{ borderTop: '1px solid rgba(26,33,55,0.08)', paddingTop: '0.5rem' }}>
-                <p className="mb-1.5" style={{ color: '#694131', fontWeight: 700, fontSize: '0.75rem' }}>Terminology</p>
-                <div className="grid grid-cols-2 gap-x-4 gap-y-0.5" style={{ fontSize: '0.75rem' }}>
+              <HelpFold title="Terminology">
+                <div className="grid grid-cols-2 gap-x-4 gap-y-0.5" style={{ fontSize: 14 }}>
                   <span><strong style={{ color: '#1a2137' }}>Run</strong>: consecutive numbers</span>
                   <span><strong style={{ color: '#1a2137' }}>Pair</strong>: 2 like tiles</span>
                   <span><strong style={{ color: '#1a2137' }}>Pung</strong>: 3 like tiles</span>
@@ -1934,19 +1923,17 @@ Blank selected: tap a discard above to take it, or choose Discard Blank
                   <span><strong style={{ color: '#1a2137' }}>X</strong>: Exposed</span>
                   <span><strong style={{ color: '#1a2137' }}>C</strong>: Concealed</span>
                 </div>
-              </div>
+              </HelpFold>
 
-              <div style={{ borderTop: '1px solid rgba(26,33,55,0.08)', paddingTop: '0.5rem' }}>
-                <p className="mb-1" style={{ color: '#694131', fontWeight: 700, fontSize: '0.75rem' }}>Tile Suits &amp; Matching Dragons</p>
-                <div className="grid grid-cols-1 gap-0.5" style={{ fontSize: '0.75rem' }}>
+              <HelpFold title="Tile suits &amp; matching dragons">
+                <div className="grid grid-cols-1 gap-0.5" style={{ fontSize: 14 }}>
                   <span><span style={{ color: '#163224', fontWeight: 700 }}>Bamboo (Bam)</span>: matches <span style={{ color: '#163224', fontWeight: 700 }}>Green Dragon</span></span>
                   <span><span style={{ color: '#694131', fontWeight: 700 }}>Character (Crak)</span>: matches <span style={{ color: '#694131', fontWeight: 700 }}>Red Dragon</span></span>
                   <span><span style={{ color: '#1a2137', fontWeight: 700 }}>Dot</span>: matches <span style={{ color: '#1a2137', fontWeight: 700 }}>White/Soap Dragon</span></span>
                 </div>
-              </div>
+              </HelpFold>
 
-              <div style={{ borderTop: '1px solid rgba(26,33,55,0.08)', paddingTop: '0.5rem' }}>
-                <p className="mb-1" style={{ color: '#694131', fontWeight: 700, fontSize: '0.75rem' }}>Dealing</p>
+              <HelpFold title="Dealing">
                 <p>
                   {config.playerCount === 1
                     ? <>Solo practice starts with <strong style={{ color: '#1a2137' }}>13 tiles</strong>, then uses Charleston-style redraws before normal draw-and-discard play.</>
@@ -1954,10 +1941,9 @@ Blank selected: tap a discard above to take it, or choose Discard Blank
                       ? <>Siamese deals <strong style={{ color: '#1a2137' }}>28 tiles to East</strong> and <strong style={{ color: '#1a2137' }}>27 to the opponent</strong>. There is no Charleston.</>
                       : <>East receives <strong style={{ color: '#1a2137' }}>14 tiles</strong>, all other players 13. East discards first without drawing.</>}
                 </p>
-              </div>
+              </HelpFold>
 
-              <div style={{ borderTop: '1px solid rgba(26,33,55,0.08)', paddingTop: '0.5rem' }}>
-                <p className="mb-1" style={{ color: '#694131', fontWeight: 700, fontSize: '0.75rem' }}>Charleston</p>
+              <HelpFold title="Charleston">
                 {config.playerCount === 2 ? (
                   <p>Siamese skips the Charleston entirely so play starts immediately after the 28/27 tile deal.</p>
                 ) : config.playerCount === 3 ? (
@@ -1970,43 +1956,38 @@ Blank selected: tap a discard above to take it, or choose Discard Blank
                     <p style={{ color: '#694131' }}>Jokers may <strong>never</strong> be passed during Charleston.</p>
                   </>
                 )}
-              </div>
+              </HelpFold>
 
-              <div style={{ borderTop: '1px solid rgba(26,33,55,0.08)', paddingTop: '0.5rem' }}>
-                <p className="mb-1" style={{ color: '#694131', fontWeight: 700, fontSize: '0.75rem' }}>Gameplay</p>
+              <HelpFold title="Gameplay">
                 <p>Players draw and discard in turn. Click a tile once to select, click again to discard.</p>
                 <p><strong style={{ color: '#1a2137' }}>Reorder:</strong> Click and drag any tile in your hand to rearrange your rack.</p>
                 <p><strong style={{ color: '#1a2137' }}>Blank Tiles</strong> (if added in settings): on your turn, tap a blank, then either tap any discard to take it or choose Discard Blank. A blank is never a Joker, cannot take a discarded Joker, cannot be passed in the Charleston, cannot be called once discarded, and you cannot declare Mahjong while holding one.</p>
-              </div>
+              </HelpFold>
 
-              <div style={{ borderTop: '1px solid rgba(26,33,55,0.08)', paddingTop: '0.5rem' }}>
-                <p className="mb-1" style={{ color: '#694131', fontWeight: 700, fontSize: '0.75rem' }}>Joker Rules</p>
+              <HelpFold title="Joker rules">
                 <p>Jokers substitute in <strong style={{ color: '#1a2137' }}>Pungs, Kongs, Quints, and Sextets</strong> (groups of 3+).</p>
                 <p style={{ color: '#694131' }}>Jokers may <strong>never</strong> be used in a single tile or any part of a pair.</p>
                 <p><strong style={{ color: '#1a2137' }}>Joker Exchange:</strong> During your turn, use the "Joker Exchange" button to swap a matching tile from your hand for a Joker in any player's exposed set.</p>
-              </div>
+              </HelpFold>
 
-              <div style={{ borderTop: '1px solid rgba(26,33,55,0.08)', paddingTop: '0.5rem' }}>
-                <p className="mb-1" style={{ color: '#694131', fontWeight: 700, fontSize: '0.75rem' }}>Claiming Discards</p>
+              <HelpFold title="Claiming discards">
                 <p>When an opponent discards, you have <strong style={{ color: '#1a2137' }}>{callWindowSeconds} seconds</strong> to claim. You can use matching tiles and/or Jokers from your hand to form the group.</p>
                 <p><strong style={{ color: '#1a2137' }}>Group sizes:</strong> Choose Pung (3), Kong (4), Quint (5), or Sextet (6) when calling. Each button shows how many Jokers will be used.</p>
                 <p><strong style={{ color: '#1a2137' }}>Priority:</strong> Mahjong claims always beat exposure claims. For equal claims, next-in-turn has preference.</p>
-              </div>
+              </HelpFold>
 
-              <div style={{ borderTop: '1px solid rgba(26,33,55,0.08)', paddingTop: '0.5rem' }}>
-                <p className="mb-1" style={{ color: '#694131', fontWeight: 700, fontSize: '0.75rem' }}>Pacing &amp; Pause</p>
+              <HelpFold title="Pacing &amp; pause">
                 <p>Opponents take about <strong style={{ color: '#1a2137' }}>{OPPONENT_DECISION_SECONDS} seconds</strong> to choose a discard or joker exchange line, giving you time to read table state.</p>
                 <p>Use the <strong style={{ color: '#1a2137' }}>Pause</strong> button at any time to freeze timers, turn progress, and countdowns until you resume.</p>
-              </div>
+              </HelpFold>
 
-              <div style={{ borderTop: '1px solid rgba(26,33,55,0.08)', paddingTop: '0.5rem' }}>
-                <p className="mb-1" style={{ color: '#694131', fontWeight: 700, fontSize: '0.75rem' }}>Winning</p>
+              <HelpFold title="Winning">
                 <p>Declare <strong style={{ color: '#1a2137' }}>Mahjong</strong> when your hand matches a pattern on the NMJL card. Any tile except a Joker may be called for Mahjong.</p>
                 {config.playerCount === 2 && (
                   <p>In Siamese, you can lock a completed rack with Mahjong and keep playing the other rack. You win the game once both racks are complete.</p>
                 )}
                 <p>Tap <strong style={{ color: '#1a2137' }}>Card</strong> at the top of the screen to view the NMJL reference card and plan hands.</p>
-              </div>
+              </HelpFold>
             </div>
           </div>
         </div>
@@ -2949,5 +2930,20 @@ function GhostWall({ mobileWidth = 6 }: { mobileWidth?: number }) {
         </div>
       </div>
     </div>
+  );
+}
+
+// One fold per help topic, in Gather's row style: title left, chevron right.
+function HelpFold({ title, defaultOpen, children }: { title: string; defaultOpen?: boolean; children: React.ReactNode }) {
+  return (
+    <details className="help-fold mb-1" open={defaultOpen}>
+      <summary className="flex items-center justify-between gap-4 px-4 min-h-[52px] rounded-[8px] cursor-pointer" style={{ background: '#f5eddf', color: '#1a2137', fontSize: 16 }}>
+        <span>{title}</span>
+        <svg className="fold-caret shrink-0" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+          <path d="M3 4.5L6 7.5L9 4.5" stroke="#694131" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </summary>
+      <div className="px-4 pt-3 pb-4 space-y-1.5">{children}</div>
+    </details>
   );
 }

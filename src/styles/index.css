@@ -66,6 +66,8 @@ p{text-wrap:pretty}
 summary { list-style: none; }
 summary::-webkit-details-marker { display: none; }
 details[open] > summary .fold-caret { transform: rotate(90deg); }
+.help-fold[open] > summary .fold-caret { transform: rotate(180deg); }
+.fold-caret { transition: transform .2s ease; }
 
 /* Gather's button lettering for full-size buttons (52px gold and quiet):
    Jost 700, 14px, spaced capitals. Small table controls stay Title Case. */

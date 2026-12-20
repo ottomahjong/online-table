@@ -554,105 +554,49 @@ export function NMJLCard({ isOpen, onClose, planHands, onAddPlan, onRemovePlan, 
         }}
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header */}
-        <div
-          className="shrink-0 px-6 py-4 rounded-t-lg"
-          style={{
-            background: `linear-gradient(135deg, ${C.navy} 0%, #1a2137 100%)`,
-            borderBottom: `3px solid ${C.terracotta}`,
-          }}
-        >
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <svg width="24" height="24" viewBox="0 0 28 28" fill="none" className="hidden sm:block shrink-0">
-                <path d="M14 0L16.5 10.5L28 14L16.5 17.5L14 28L11.5 17.5L0 14L11.5 10.5Z" fill={C.terracotta} />
-              </svg>
-              <div>
-                <h2
-                  className=" sm: text-[0.95rem] sm:text-[1.15rem] whitespace-nowrap"
-                  style={{
-                    fontFamily: "'Jost', sans-serif",
-                    color: C.cream,
-                    fontWeight: 700,
-                  }}
-                >
-                  NMJL Card Reference
-                </h2>
-                <p
-                  style={{
-                    color: 'rgba(255,250,240,0.5)',
-                    fontSize: '0.75rem',
-
-                    marginTop: 2,
-                  }}
-                >
-                  PRACTICE HANDS
-                </p>
-              </div>
+        {/* Header: Gather's navy bar, quiet legend */}
+        <div className="shrink-0 px-5 pt-3 pb-4 rounded-t-lg" style={{ background: C.navy }}>
+          <div className="flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <h2 style={{ fontFamily: "'Jost', sans-serif", fontWeight: 300, fontSize: 26, lineHeight: 1.2, color: C.cream }}>
+                NMJL Card
+              </h2>
+              <p style={{ fontFamily: "'Jost', sans-serif", fontSize: 14, color: '#d5a896', marginTop: 2 }}>
+                Practice hands
+              </p>
             </div>
             <button
               onClick={onClose}
-              className="w-8 h-8 flex items-center justify-center rounded-full transition-colors hover:bg-[#fffaf0]/10"
-              style={{ color: C.cream, fontSize: '1.25rem' }}
+              aria-label="Close card"
+              className="w-11 h-11 -mr-2 flex items-center justify-center rounded-full transition-colors hover:bg-[#fffaf0]/10 shrink-0"
+              style={{ color: C.cream, fontSize: 26, fontWeight: 300, lineHeight: 1 }}
             >
               &times;
             </button>
           </div>
-
-          {/* Legend */}
-          <div className="flex flex-wrap gap-2 mt-3 pt-3" style={{ borderTop: '1px solid rgba(255,250,240,0.1)' }}>
-            <LegendSwatch label="Suit 1" color={SUIT_COLORS.g} />
-            <LegendSwatch label="Suit 2" color={SUIT_COLORS.r} />
-            <LegendSwatch label="Suit 3" color={SUIT_COLORS.b} />
-            <span
-              className="flex items-center gap-1 px-2 py-0.5 rounded"
-              style={{
-                background: 'rgba(255,250,240,0.08)',
-                fontSize: '0.75rem',
-                color: 'rgba(255,250,240,0.6)',
-              }}
-            >
-              <span
-                className="inline-block w-2 h-2 rounded-full"
-                style={{ background: C.terracotta }}
-              />
-              C = Concealed Only
-            </span>
-            <span
-              className="flex items-center gap-1 px-2 py-0.5 rounded"
-              style={{
-                background: 'rgba(255,250,240,0.08)',
-                fontSize: '0.75rem',
-                color: 'rgba(255,250,240,0.6)',
-              }}
-            >
-              Same color = same suit
-            </span>
-          </div>
         </div>
 
         {/* Categories */}
-        <div className="flex-1 overflow-y-auto px-4 py-3">
+        <div className="flex-1 overflow-y-auto px-4 py-4">
+          <div className="flex flex-wrap gap-x-4 gap-y-1 px-1 pb-3" style={{ fontFamily: "'Jost', sans-serif", fontSize: 13, color: C.warmGray }}>
+            <LegendSwatch label="Suit 1" color={SUIT_COLORS.g} />
+            <LegendSwatch label="Suit 2" color={SUIT_COLORS.r} />
+            <LegendSwatch label="Suit 3" color={SUIT_COLORS.b} />
+            <span>C = concealed only</span>
+            <span>Same color = same suit</span>
+          </div>
           {/* Tile Key */}
           <div className="mb-2">
             <button
               onClick={() => setShowTileKey(v => !v)}
               aria-expanded={showTileKey}
-              className="w-full flex items-center justify-between px-4 py-2.5 rounded-md transition-colors"
-              style={{
-                background: showTileKey ? `linear-gradient(90deg, ${C.navy}, #1a2137)` : C.lightCream,
-                color: showTileKey ? C.cream : C.navy,
-                border: `1px solid ${showTileKey ? C.navy : 'rgba(26,33,55,0.08)'}`,
-              }}
+              className="w-full flex items-center justify-between gap-4 px-4 min-h-[52px] rounded-[8px] transition-colors hover:bg-[#1a2137]/[0.04]"
+              style={{ background: C.cream }}
             >
-              <div className="flex items-center gap-2">
-                <span className="w-1 h-5 rounded-full" style={{ background: C.terracotta }} />
-                <span style={{ fontFamily: "'Jost', sans-serif", fontWeight: 700, fontSize: '0.85rem', }}>
-                  Tile Key
-                </span>
-              </div>
-              <span style={{ fontSize: '0.75rem', color: showTileKey ? 'rgba(255,250,240,0.5)' : C.sage, }}>
+              <span style={{ fontFamily: "'Besley', serif", fontSize: 16, color: C.navy }}>Tile key</span>
+              <span className="flex items-center gap-2" style={{ fontFamily: "'Besley', serif", fontSize: 14, color: C.warmGray, whiteSpace: 'nowrap' }}>
                 {showTileKey ? 'Hide' : 'Which tile is which'}
+                <Chevron open={showTileKey} />
               </span>
             </button>
             {showTileKey && (
@@ -667,63 +611,21 @@ export function NMJLCard({ isOpen, onClose, planHands, onAddPlan, onRemovePlan, 
             const accent = SECTION_ACCENTS[section.name] || C.navy;
 
             return (
-              <div key={section.name} className="mb-2">
+              <div key={section.name} className="mb-1">
                 <button
                   onClick={() => setExpandedCategory(isExpanded ? null : section.name)}
-                  className="w-full flex items-center justify-between px-4 py-2.5 rounded-md transition-colors"
-                  style={{
-                    background: isExpanded
-                      ? `linear-gradient(90deg, ${C.navy}, #1a2137)`
-                      : C.lightCream,
-                    color: isExpanded ? C.cream : C.navy,
-                    border: `1px solid ${isExpanded ? C.navy : 'rgba(26,33,55,0.08)'}`,
-                  }}
+                  aria-expanded={isExpanded}
+                  className="w-full flex items-center justify-between gap-4 px-4 min-h-[52px] rounded-[8px] transition-colors hover:bg-[#1a2137]/[0.04]"
+                  style={{ background: C.cream }}
                 >
-                  <div className="flex items-center gap-2">
-                    <span
-                      className="w-1 h-5 rounded-full"
-                      style={{ background: isExpanded ? C.terracotta : accent, opacity: isExpanded ? 1 : 0.6 }}
-                    />
-                    <span
-                      style={{
-                        fontFamily: "'Jost', sans-serif",
-                        fontWeight: 700,
-                        fontSize: '0.85rem',
-
-                      }}
-                    >
-                      {section.name}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span
-                      style={{
-                        fontSize: '0.75rem',
-                        color: isExpanded ? 'rgba(255,250,240,0.5)' : C.sage,
-
-                      }}
-                    >
-                      {section.hands.length} HANDS
-                    </span>
-                    <svg
-                      width="12"
-                      height="12"
-                      viewBox="0 0 12 12"
-                      fill="none"
-                      style={{
-                        transform: isExpanded ? 'rotate(180deg)' : 'rotate(0deg)',
-                        transition: 'transform 0.2s ease',
-                      }}
-                    >
-                      <path
-                        d="M3 4.5L6 7.5L9 4.5"
-                        stroke={isExpanded ? C.cream : C.navy}
-                        strokeWidth="1.5"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
-                  </div>
+                  <span className="flex items-center gap-2.5 min-w-0" style={{ fontFamily: "'Besley', serif", fontSize: 16, color: C.navy }}>
+                    <span aria-hidden="true" className="w-2 h-2 rounded-full shrink-0" style={{ background: accent }} />
+                    <span className="truncate">{section.name}</span>
+                  </span>
+                  <span className="flex items-center gap-2 shrink-0" style={{ fontFamily: "'Besley', serif", fontSize: 14, color: C.warmGray, whiteSpace: 'nowrap' }}>
+                    {section.hands.length} hands
+                    <Chevron open={isExpanded} />
+                  </span>
                 </button>
 
                 {isExpanded && (
@@ -744,10 +646,7 @@ export function NMJLCard({ isOpen, onClose, planHands, onAddPlan, onRemovePlan, 
                           key={hi}
                           className="flex flex-col gap-1.5 p-3 rounded-md"
                           style={{
-                            background: isAlreadyPlanned ? '#f5eddf' : C.cream,
-                            border: isAlreadyPlanned
-                              ? `1.5px solid ${C.terracotta}40`
-                              : '1px solid rgba(26,33,55,0.06)',
+                            background: isAlreadyPlanned ? 'rgba(213,168,150,0.28)' : 'rgba(255,250,240,0.6)',
                           }}
                         >
                           <div className="flex items-start justify-between gap-2">
@@ -767,30 +666,8 @@ export function NMJLCard({ isOpen, onClose, planHands, onAddPlan, onRemovePlan, 
                                   C
                                 </span>
                               )}
-                              {!hand.concealed && (
-                                <span
-                                  className="px-1.5 py-0.5 rounded"
-                                  style={{
-                                    background: 'rgba(26,33,55,0.06)',
-                                    color: C.sage,
-                                    fontSize: '0.75rem',
-                                    fontWeight: 700,
-
-                                  }}
-                                >
-                                  X
-                                </span>
-                              )}
-                              <span
-                                className="px-2 py-0.5 rounded"
-                                style={{
-                                  background: `linear-gradient(135deg, ${C.green}, #163224)`,
-                                  color: C.cream,
-                                  fontSize: '0.75rem',
-                                  fontWeight: 700,
-                                }}
-                              >
-                                {hand.points}pt
+                              <span style={{ fontFamily: "'Jost', sans-serif", fontSize: 13, color: C.navy, whiteSpace: 'nowrap' }}>
+                                {hand.points} pts
                               </span>
                               {isAlreadyPlanned ? (
                                 // Tap the badge to take the hand back off the plan bar.
@@ -836,8 +713,9 @@ export function NMJLCard({ isOpen, onClose, planHands, onAddPlan, onRemovePlan, 
                             <p
                               style={{
                                 color: C.warmGray,
-                                fontSize: '0.75rem',
-                                lineHeight: 1.4,
+                                fontFamily: "'Besley', serif",
+                                fontSize: 13,
+                                lineHeight: 1.45,
                               }}
                             >
                               {hand.desc}
@@ -854,13 +732,9 @@ export function NMJLCard({ isOpen, onClose, planHands, onAddPlan, onRemovePlan, 
 
           {/* Footer note */}
           <div
-            className="mt-4 mb-2 p-3 rounded-md text-center"
-            style={{
-              background: C.lightCream,
-              border: '1px solid rgba(26,33,55,0.06)',
-            }}
+            className="mt-5 mb-2 px-2 text-center"
           >
-            <p style={{ color: C.sage, fontSize: '0.75rem', lineHeight: 1.6 }}>
+            <p style={{ color: C.sage, fontFamily: "'Besley', serif", fontSize: 13, lineHeight: 1.55 }}>
               These are practice reference hands inspired by NMJL patterns.
               <br />
               For official play, refer to the current year's official NMJL card.
@@ -876,19 +750,18 @@ export function NMJLCard({ isOpen, onClose, planHands, onAddPlan, onRemovePlan, 
 
 function LegendSwatch({ label, color }: { label: string; color: string }) {
   return (
-    <span
-      className="flex items-center gap-1.5 px-2 py-0.5 rounded"
-      style={{
-        background: 'rgba(255,250,240,0.08)',
-        fontSize: '0.75rem',
-        color: 'rgba(255,250,240,0.6)',
-      }}
-    >
-      <span
-        className="inline-block w-3 h-2 rounded-sm"
-        style={{ background: color }}
-      />
+    <span className="flex items-center gap-1.5">
+      <span className="inline-block w-3 h-3 rounded-sm" style={{ background: color }} />
       {label}
     </span>
+  );
+}
+
+function Chevron({ open }: { open: boolean }) {
+  return (
+    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"
+      style={{ transform: open ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s ease' }}>
+      <path d="M3 4.5L6 7.5L9 4.5" stroke="#694131" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   );
 }

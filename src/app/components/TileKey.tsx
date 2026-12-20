@@ -53,17 +53,17 @@ export function TileKey({ showBlanks = false, dark = false }: { showBlanks?: boo
       {rows.map(row => (
         <div key={row.name}>
           <div className="flex items-baseline gap-2 mb-1">
-            <span className=" shrink-0" style={{ color: heading, fontWeight: 700, fontSize: '0.75rem' }}>
+            <span className=" shrink-0" style={{ color: heading, fontWeight: 700, fontSize: 13 }}>
               {row.name}
             </span>
-            <span style={{ color: body, fontSize: '0.75rem', lineHeight: 1.35 }}>{row.note}</span>
+            <span style={{ color: body, fontSize: 13, lineHeight: 1.35 }}>{row.note}</span>
           </div>
           <div className="flex flex-wrap gap-px">
             {row.tiles.map((tile, i) => (
               <div key={tile.id} className="flex flex-col items-start" style={{ width: row.captions ? 72 : undefined }}>
                 <TileComponent tile={tile} size="sm" flowerStyle={row.flowerStyles?.[i]} />
                 {row.captions && (
-                  <span className="mt-0.5" style={{ color: body, fontSize: '0.75rem', lineHeight: 1.2 }}>
+                  <span className="mt-0.5" style={{ color: body, fontSize: 13, lineHeight: 1.2 }}>
                     {row.captions[i]}
                   </span>
                 )}

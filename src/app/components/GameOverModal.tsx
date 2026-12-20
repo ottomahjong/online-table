@@ -173,7 +173,6 @@ function WinningHandDisplay({ player, humanWon, planHand, isSiamese }: { player:
           background: humanWon
             ? 'linear-gradient(135deg, rgba(22,50,36,0.08) 0%, rgba(22,50,36,0.04) 100%)'
             : 'rgba(26,33,55,0.04)',
-          border: `1px solid ${humanWon ? 'rgba(22,50,36,0.15)' : 'rgba(26,33,55,0.1)'}`,
         }}
       >
         <div className="flex flex-nowrap justify-center items-end gap-2.5" style={{ minWidth: 'min-content' }}>
@@ -191,7 +190,7 @@ function WinningHandDisplay({ player, humanWon, planHand, isSiamese }: { player:
         </div>
       </div>
       <div className="text-center mt-1">
-        <span style={{ color: '#694131', fontSize: '0.75rem' }}>
+        <span style={{ color: '#694131', fontSize: 13 }}>
           {totalTiles} tiles &middot; {groups.length} group{groups.length !== 1 ? 's' : ''}
         </span>
       </div>
@@ -206,7 +205,6 @@ function WinningHandDisplay({ player, humanWon, planHand, isSiamese }: { player:
           className="flex flex-col items-center gap-1 mb-3 px-3 py-2 rounded-lg mx-auto"
           style={{
             background: humanWon ? 'rgba(22,50,36,0.06)' : 'rgba(26,33,55,0.04)',
-            border: `1px solid ${humanWon ? 'rgba(22,50,36,0.12)' : 'rgba(26,33,55,0.08)'}`,
             width: 'fit-content',
             maxWidth: '100%',
           }}
@@ -215,7 +213,7 @@ function WinningHandDisplay({ player, humanWon, planHand, isSiamese }: { player:
             className=""
             style={{
               color: '#694131',
-              fontSize: '0.75rem',
+              fontSize: 13,
               fontWeight: 600,
             }}
           >
@@ -250,24 +248,24 @@ function ScoreSummary({ winInfo, players }: { winInfo: WinInfo; players: Player[
     ? 'Self-drawn: everyone pays double'
     : `On ${players[winInfo.discarderIndex ?? 0]?.name ?? 'a'}'s discard: the discarder pays double`;
   return (
-    <div className="mt-3 rounded-lg px-3 py-2" style={{ background: 'rgba(26,33,55,0.04)', border: '1px solid rgba(26,33,55,0.08)' }}>
+    <div className="mt-3 rounded-lg px-3 py-2" style={{ background: 'rgba(26,33,55,0.04)' }}>
       <div className="flex items-baseline justify-between gap-2 flex-wrap">
-        <span style={{ color: '#1a2137', fontSize: '0.75rem', fontWeight: 700 }}>
+        <span style={{ color: '#1a2137', fontSize: 13, fontWeight: 700 }}>
           {winInfo.sectionName} · {winInfo.handLabel}
         </span>
-        <span style={{ color: '#163224', fontSize: '0.75rem', fontWeight: 700 }}>
+        <span style={{ color: '#163224', fontSize: 13, fontWeight: 700 }}>
           {winInfo.basePoints} pts{winInfo.value !== winInfo.basePoints ? ` × 2 jokerless = ${winInfo.value}` : ''}
         </span>
       </div>
-      <p style={{ color: '#694131', fontSize: '0.75rem', marginTop: 2 }}>{how}.</p>
+      <p style={{ color: '#694131', fontSize: 13, marginTop: 2 }}>{how}.</p>
       {winInfo.payments.length > 0 && (
         <div className="flex flex-wrap gap-x-3 gap-y-0.5 mt-1">
           {winInfo.payments.map(p => (
-            <span key={p.playerIndex} style={{ color: '#1a2137', fontSize: '0.75rem' }}>
+            <span key={p.playerIndex} style={{ color: '#1a2137', fontSize: 13 }}>
               {players[p.playerIndex]?.isHuman ? 'You pay' : `${players[p.playerIndex]?.name} pays`} {p.amount}
             </span>
           ))}
-          <span style={{ color: '#163224', fontSize: '0.75rem', fontWeight: 700 }}>
+          <span style={{ color: '#163224', fontSize: 13, fontWeight: 700 }}>
             Total {winInfo.total}
           </span>
         </div>
@@ -348,7 +346,7 @@ export function GameOverModal({ winner, players, isDraw, onPlayAgain, onSettings
 
       {/* Modal card */}
       <div
-        className="rounded-xl max-w-2xl w-full relative overflow-hidden"
+        className="rounded-[16px] max-w-2xl w-full relative overflow-hidden"
         style={{
           background: '#fffaf0',
           boxShadow: humanWon
@@ -360,16 +358,6 @@ export function GameOverModal({ winner, players, isDraw, onPlayAgain, onSettings
         }}
         onClick={e => e.stopPropagation()}
       >
-        {/* Decorative top strip */}
-        <div style={{
-          height: 4,
-          background: humanWon
-            ? 'linear-gradient(90deg, #163224, #af6b4f, #d4a074, #af6b4f, #163224)'
-            : isDraw
-              ? 'linear-gradient(90deg, #694131, #af6b4f, #694131)'
-              : 'linear-gradient(90deg, #1a2137, #af6b4f, #1a2137)',
-        }} />
-
         <div className="p-6 pb-5">
           {/* Header */}
           <div className="text-center mb-4">
@@ -384,10 +372,11 @@ export function GameOverModal({ winner, players, isDraw, onPlayAgain, onSettings
             <h2
               className=" mb-1"
               style={{
-                color: humanWon ? '#163224' : isDraw ? '#694131' : '#1a2137',
-                fontSize: humanWon ? '1.6rem' : '1.3rem',
-                fontWeight: 700,
-                textShadow: humanWon ? '0 1px 2px rgba(22,50,36,0.15)' : 'none',
+                color: '#1a2137',
+                fontFamily: "'Jost', sans-serif",
+                fontSize: humanWon ? 36 : 30,
+                fontWeight: 300,
+                lineHeight: 1.15,
               }}
             >
               {isDraw
@@ -397,7 +386,7 @@ export function GameOverModal({ winner, players, isDraw, onPlayAgain, onSettings
                   : `${winnerPlayer?.name} Wins`}
             </h2>
 
-            <p style={{ color: '#694131', fontSize: '0.85rem', fontStyle: 'italic' }}>
+            <p style={{ color: '#694131', fontFamily: "'Besley', serif", fontSize: 15, fontStyle: 'italic' }}>
               {quip}
             </p>
           </div>
@@ -422,12 +411,11 @@ export function GameOverModal({ winner, players, isDraw, onPlayAgain, onSettings
             <div className="text-center mb-4 py-4">
               <div className="inline-flex items-center gap-2 px-4 py-2 rounded-lg" style={{
                 background: 'rgba(26,33,55,0.04)',
-                border: '1px solid rgba(26,33,55,0.08)',
               }}>
                 <svg width="20" height="20" viewBox="0 0 28 28" fill="none" className="opacity-40">
                   <path d="M14 0L16.5 10.5L28 14L16.5 17.5L14 28L11.5 17.5L0 14L11.5 10.5Z" fill="#694131" />
                 </svg>
-                <span style={{ color: '#694131', fontSize: '0.8rem' }}>
+                <span style={{ color: '#694131', fontSize: 14 }}>
                   {isSiamese ? 'The pool has been exhausted' : 'The wall has been exhausted'}
                 </span>
                 <svg width="20" height="20" viewBox="0 0 28 28" fill="none" className="opacity-40">
@@ -441,14 +429,14 @@ export function GameOverModal({ winner, players, isDraw, onPlayAgain, onSettings
           <div className="flex gap-3 justify-center mt-2">
             <button
               onClick={onPlayAgain}
-              className="min-h-[52px] px-6 rounded-[8px] transition-[filter] hover:brightness-[0.97] active:scale-95"
+              className="otto-btn flex-1 min-h-[52px] px-4 rounded-[8px] transition-[filter] hover:brightness-[0.97] active:scale-95"
               style={{ ...PRIMARY, fontSize: '1rem' }}
             >
               Play Again
             </button>
             <button
               onClick={onSettings}
-              className="min-h-[52px] px-6 rounded-[8px] transition-[filter] hover:brightness-[0.97] active:scale-95"
+              className="otto-btn flex-1 min-h-[52px] px-4 rounded-[8px] transition-[filter] hover:brightness-[0.97] active:scale-95"
               style={{ ...QUIET, fontSize: '1rem' }}
             >
               Settings
