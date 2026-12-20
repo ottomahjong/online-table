@@ -1,13 +1,10 @@
 import React, { useState, useMemo } from 'react';
 import { GameConfig } from '../types';
-import { TileComponent, TileBack } from './Tile';
 import { TileKey } from './TileKey';
-import type { Tile as TileType } from '../types';
 import { loadSettings, loadLearnProgress } from '../storage';
 import { LESSONS } from '../learn/lessons';
 import { OTTO, PRIMARY, QUIET, PRESSED, LABEL } from '../otto';
-import OttoMahjongMark from '../../imports/OttoMahjongMark';
-import { ArrowRight } from 'lucide-react';
+import { OttoBar } from './OttoBar';
 
 interface SetupScreenProps {
   onStartGame: (config: GameConfig) => void;
@@ -17,15 +14,10 @@ interface SetupScreenProps {
   onLearn?: () => void;
 }
 
-const sampleTiles: TileType[] = [
-  { type: 'suited', suit: 'bam', value: 1, id: 'sample_bam1' },
-  { type: 'suited', suit: 'crak', value: 5, id: 'sample_crak5' },
-  { type: 'suited', suit: 'dot', value: 9, id: 'sample_dot9' },
-  { type: 'wind', direction: 'north', id: 'sample_north' },
-  { type: 'dragon', color: 'red', id: 'sample_red' },
-  { type: 'special', specialType: 'joker', number: 1, id: 'sample_joker' },
-  { type: 'special', specialType: 'flower', number: 1, id: 'sample_flower' },
-];
+// Gather's pieces: the text link and the row.
+const TEXT_LINK: React.CSSProperties = { fontFamily: OTTO.sans, fontSize: 15, color: OTTO.navy, textDecoration: 'underline', textDecorationColor: OTTO.bronze, textUnderlineOffset: 6 };
+const ROW: React.CSSProperties = { background: OTTO.paper, fontFamily: OTTO.serif, fontSize: 16, color: OTTO.navy };
+const ROW_RIGHT: React.CSSProperties = { fontFamily: OTTO.serif, fontSize: 14, color: OTTO.walnut };
 
 export function SetupScreen({ onStartGame, onResume, onLearn }: SetupScreenProps) {
   const [lessonsDone] = useState(() => loadLearnProgress().done.length);
@@ -66,82 +58,32 @@ export function SetupScreen({ onStartGame, onResume, onLearn }: SetupScreenProps
   }[playerCount];
 
   return (
-    <div className="otto-page flex flex-col" style={{
-      // In home-screen app mode, a navy band sits behind the status bar so its white text stays readable.
-      background: 'linear-gradient(#1a2137, #1a2137) top / 100% env(safe-area-inset-top, 0px) no-repeat, #f5eddf',
-      paddingTop: 'env(safe-area-inset-top)',
-      fontFamily: OTTO.serif, color: OTTO.navy,
-    }}>
-      {/* Header */}
-      <header className="pt-8 pb-4 flex flex-col items-center gap-3 text-center">
-        {/* The real OTTO mark, in navy. Never retyped in a font. */}
-        <h1 className="sr-only">Otto Online</h1>
-        <div role="img" aria-label="Otto" className="w-14 h-14" style={{ ['--fill-0' as string]: OTTO.navy }}>
-          <OttoMahjongMark />
-        </div>
-        <p style={LABEL}>Online American Mahjong practice</p>
-      </header>
+    <div className="otto-page flex flex-col" style={{ background: OTTO.ivory, fontFamily: OTTO.serif, color: OTTO.navy }}>
+      <OttoBar title="Online Table" />
 
-      {/* Main Content */}
-      <main className="flex-1 flex flex-col items-center px-4 py-8 max-w-3xl mx-auto w-full">
-        {/* Tile Preview */}
-        <div className="flex items-center gap-2 mb-8 flex-wrap justify-center">
-          {sampleTiles.map((tile) => (
-            <TileComponent key={tile.id} tile={tile} size="lg" />
-          ))}
-          <TileBack size="lg" />
-        </div>
+      <main className="flex-1 w-full max-w-[480px] mx-auto px-[22px] pt-7 pb-10 flex flex-col">
+        {/* Action first, as in Gather: what you'll get, then one gold button. */}
+        <h1 style={{ fontFamily: OTTO.sans, fontWeight: 300, fontSize: 40, lineHeight: 1.05, letterSpacing: '-0.01em', margin: '0 0 10px' }}>
+          Your table
+        </h1>
+        <p style={{ fontSize: 17, lineHeight: 1.5, color: OTTO.walnut, margin: '0 0 20px', textWrap: 'pretty' as never }}>{tableSummary}</p>
 
-        {/* Learn to Play: first thing a new player sees, above the settings */}
-        {onLearn && (
-          <button onClick={onLearn} className="w-full mb-6 rounded-[16px] p-4 min-h-[52px] flex items-center gap-4 text-left transition-[filter] hover:brightness-[0.97]" style={{ ...QUIET, fontFamily: OTTO.serif }}>
-            <span className="flex flex-col gap-1 flex-1 min-w-0">
-              <span style={LABEL}>
-                {lessonsDone === 0 ? 'New to American Mahjong?' : lessonsDone >= LESSONS.length ? 'Brush up' : 'Keep going'}
-              </span>
-              <span style={{ fontFamily: OTTO.sans, fontWeight: 300, fontSize: '1.5rem', lineHeight: 1.15, color: OTTO.navy }}>Learn to Play</span>
-              <span style={{ fontSize: '0.95rem', color: OTTO.navy }}>
-                {lessonsDone === 0 ? '7 short lessons, then a coached game.' : `${lessonsDone} of ${LESSONS.length} lessons done.`}
-              </span>
-            </span>
-            <ArrowRight size={22} className="shrink-0" style={{ color: OTTO.walnut }} aria-hidden="true" />
+        <div className="flex flex-col gap-3">
+          <button onClick={onResume ?? handleStart} className="otto-btn w-full h-[52px] rounded-[8px] transition-[filter] hover:brightness-[0.97]" style={PRIMARY}>
+            {onResume ? 'Resume Game' : 'Start Game'}
           </button>
-        )}
-
-        {/* Setup Card */}
-        <div className="w-full rounded-[16px] p-5 md:p-8" style={{ background: OTTO.paper }}>
-          {/* Action first: what you'll get, then Start. The choices fold away. */}
-          <h2 className="mb-2" style={{ fontFamily: OTTO.sans, color: OTTO.navy, fontSize: '1.6rem', fontWeight: 300 }}>
-            Your table
-          </h2>
-          <p className="mb-2" style={{ color: OTTO.walnut, fontSize: '1rem', lineHeight: 1.5 }}>{tableSummary}</p>
-          {/* Start Button */}
-          <div className="flex flex-wrap justify-center gap-3 mt-4">
-            {onResume && (
-              <button
-                onClick={onResume}
-                className="min-h-[52px] px-8 rounded-[8px] transition-[filter] hover:brightness-[0.97]"
-                style={{ ...QUIET, fontSize: '1rem' }}
-              >
-                Resume Game
-              </button>
-            )}
-            <button
-              onClick={handleStart}
-              disabled={!isValid}
-              className="min-h-[52px] px-10 rounded-[8px] transition-[filter] hover:brightness-[0.97]"
-              style={{ ...PRIMARY, fontSize: '1rem' }}
-            >
+          {onResume && (
+            <button onClick={handleStart} className="otto-btn w-full h-[52px] rounded-[8px] transition-[filter] hover:brightness-[0.97]" style={QUIET}>
               Start Game
             </button>
-          </div>
+          )}
+        </div>
 
-          <details className="table-settings mt-4" open={settingsOpen} onToggle={(e) => setSettingsOpen((e.currentTarget as HTMLDetailsElement).open)}>
-            <summary className="cursor-pointer select-none min-h-[44px] flex items-center justify-center" style={{ fontFamily: OTTO.sans, fontSize: '1rem', color: OTTO.navy, textDecoration: 'underline', textDecorationColor: OTTO.bronze, textUnderlineOffset: 6, listStyle: 'none' }}>
-              {settingsOpen ? 'Done' : 'Change table'}
-            </summary>
+        <details className="table-settings mt-2" open={settingsOpen} onToggle={(e) => setSettingsOpen((e.currentTarget as HTMLDetailsElement).open)}>
+          <summary className="cursor-pointer select-none min-h-[44px] inline-flex items-center" style={TEXT_LINK}>
+            {settingsOpen ? 'Done' : 'Change table'}
+          </summary>
           <div className="pt-4">
-
           {/* Player Count */}
           <SettingRow label="Players">
             <OptionGroup
@@ -251,69 +193,40 @@ export function SetupScreen({ onStartGame, onResume, onLearn }: SetupScreenProps
             </p>
           </SettingRow>
 
-          {/* Summary */}
-          <div className="mt-6 p-4 rounded-md" style={{ background: '#f5eddf' }}>
-            <div className="flex flex-wrap justify-between gap-2" style={{ fontSize: '0.85rem' }}>
-              <span style={{ color: '#694131' }}>
-                Suited and honor tiles: <strong style={{ color: '#1a2137' }}>136</strong>
-              </span>
-              <span style={{ color: '#694131' }}>
-                Jokers: <strong style={{ color: '#1a2137' }}>{jokerCount}</strong>
-              </span>
-              <span style={{ color: '#694131' }}>
-                Flowers: <strong style={{ color: '#1a2137' }}>{flowerCount}</strong>
-              </span>
-              <span style={{ color: '#694131' }}>
-                Blanks: <strong style={{ color: '#1a2137' }}>{blankCount}</strong>
-              </span>
-              <span style={{ color: '#694131' }}>
-                Total: <strong style={{ color: isValid ? '#163224' : '#694131' }}>
-                  {totalTiles}
-                </strong>
-              </span>
-            </div>
-            {!isValid && (
-              <p className="mt-2" style={{ color: '#694131', fontSize: '0.8rem' }}>
-                Too many special tiles for the selected set size. Please reduce jokers or flowers, or increase the tile set.
-              </p>
-            )}
           </div>
+        </details>
 
-          </div>
+        {/* Everything else is a row, the way Gather lists things. */}
+        <div className="mt-8 flex flex-col">
+          {onLearn && (
+            <button onClick={onLearn} className="w-full min-h-[52px] px-4 flex items-center justify-between gap-12 text-left rounded-t-[8px]" style={ROW}>
+              <span>Learn to Play</span>
+              <span className="whitespace-nowrap" style={ROW_RIGHT}>
+                {lessonsDone === 0 ? '7 short lessons' : lessonsDone >= LESSONS.length ? 'All done' : `${lessonsDone} of ${LESSONS.length} done`} ›
+              </span>
+            </button>
+          )}
+          <details className="setup-ref overflow-hidden" style={{ ...ROW, borderRadius: onLearn ? '0 0 8px 8px' : 8, borderTop: onLearn ? '1px solid rgba(26,33,55,0.08)' : undefined }} >
+            <summary className="w-full min-h-[52px] px-4 flex items-center justify-between gap-12 cursor-pointer" style={{ listStyle: 'none' }}>
+              <span>Tile key & how to play</span>
+              <span style={ROW_RIGHT}>›</span>
+            </summary>
+            <div className="px-4 pb-5 flex flex-col gap-5">
+              <p style={{ fontSize: 16, lineHeight: 1.5 }}>Mahjong began in China in the 1800s. American Mahjong grew from it in the 1920s.</p>
+              <TileKey showBlanks={blankCount > 0} />
+              <div className="flex flex-col gap-2" style={{ fontSize: 16, lineHeight: 1.5 }}>
+                <p><strong>Goal:</strong> be the first to hold 14 tiles that match one hand on the card.</p>
+                <p><strong>Your turn:</strong> draw a tile, then discard one.</p>
+                <p><strong>Calling:</strong> when someone discards a tile you need for a group, call it.</p>
+                <p><strong>Jokers:</strong> wild in any group of 3 or more.</p>
+              </div>
+            </div>
           </details>
         </div>
-
-        {/* Tile Key */}
-        <div className="w-full mt-8 p-4 sm:p-6 rounded-[16px]" style={{ background: OTTO.paper }}>
-          <h3 className="mb-3" style={{ fontFamily: OTTO.sans, color: OTTO.navy, fontSize: '1.35rem', fontWeight: 300 }}>
-            Tile key
-          </h3>
-          <TileKey showBlanks={blankCount > 0} />
-        </div>
-
-        {/* Instructions */}
-        <div className="w-full mt-8 px-1 sm:px-6">
-          <h3 className="mb-3" style={{ fontFamily: OTTO.sans, color: OTTO.navy, fontSize: '1.35rem', fontWeight: 300 }}>
-            How to play
-          </h3>
-          <div className="space-y-2" style={{ color: OTTO.navy, fontSize: '1.0625rem', lineHeight: 1.5 }}>
-            <p><strong style={{ color: '#1a2137' }}>Goal:</strong> Be the first to complete a winning hand of matched sets (Pungs, Kongs, Quints) and pairs.</p>
-            <p><strong style={{ color: '#1a2137' }}>Drawing:</strong> On your turn, draw a tile from the wall and discard one you don't need.</p>
-            <p><strong style={{ color: '#1a2137' }}>Calling:</strong> When an opponent discards, you can "Call" to claim the tile if you have matching tiles to make an exposure.</p>
-            <p><strong style={{ color: '#1a2137' }}>Jokers:</strong> Jokers are wild and can substitute for any tile in a group of 3 or more.</p>
-            <p><strong style={{ color: '#1a2137' }}>Practice:</strong> AI opponents will play alongside you. Perfect for learning!</p>
-          </div>
-        </div>
       </main>
-
-      {/* Footer */}
-      <footer className="py-6 text-center" style={{ ...LABEL }}>
-        <p>Online American Mahjong practice</p>
-      </footer>
     </div>
   );
 }
-
 
 interface SettingRowProps {
   label: string;

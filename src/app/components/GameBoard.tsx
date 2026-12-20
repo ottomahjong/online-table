@@ -12,6 +12,7 @@ import { CheatSheet } from './CheatSheet';
 import { assessCall, tileKeyToLabel } from '../analyzer';
 import { rankPlans } from '../handMatcher';
 import { saveGame, clearSavedGame, type SavedGame } from '../storage';
+import OttoMahjongMark from '../../imports/OttoMahjongMark';
 import { OTTO, PRIMARY, QUIET, QUIET_DARK, PRESSED, DISABLED_DARK } from '../otto';
 import { HelpCircle, RotateCcw, BookOpen, ArrowRight, ArrowUp, ArrowLeft, Lightbulb, ArrowUpDown, Pause, Play, Smartphone } from 'lucide-react';
 const DISCARD_CALL_WINDOW_SECONDS = 20;
@@ -960,16 +961,16 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
       transform: viewport && viewport.top ? `translateY(${viewport.top}px)` : undefined,
     }}>
       {/* Top Bar */}
-      <div className="relative flex items-center justify-between gap-1 px-2 wide:px-3 py-1 shrink-0" style={{ background: 'rgba(12,16,26,0.25)' }}>
+      <div className="relative flex items-center justify-between gap-1 px-2 wide:px-4 py-2 shrink-0" style={{ background: OTTO.navy }}>
         <div className="flex items-center gap-0.5 wide:gap-2">
+          {/* The OTTO mark is the way home, as in Gather's bar. */}
           <button
             onClick={onBackToSetup}
-            className="h-11 min-w-[44px] px-2 wide:px-3 rounded-[8px] flex items-center justify-center gap-1.5 text-[0.875rem] transition-[filter] hover:brightness-110"
-            style={QUIET_DARK}
+            className="h-11 min-w-[44px] px-1 rounded-[8px] flex items-center justify-center"
             aria-label="Menu"
+            title="Menu"
           >
-            <ArrowLeft size={16} aria-hidden="true" />
-            <span className="hidden wide:inline">Menu</span>
+            <span aria-hidden className="block w-[30px] h-[30px]" style={{ ['--fill-0' as string]: OTTO.tint }}><OttoMahjongMark /></span>
           </button>
           {/* Restart sits next to Menu, so a stray tap must not end the game: tap once to ask, again to confirm. */}
           <button
@@ -1019,24 +1020,6 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
               <span className="hidden wide:inline">{isPaused ? 'Resume' : 'Pause'}</span>
             </button>
           )}
-          {tipsEnabled && (
-            <span className="hidden wide:flex text-[0.75rem] px-2 py-0.5 rounded-full items-center gap-1" style={{
-              background: 'rgba(22,50,36,0.25)',
-              color: '#d5a896',
-              border: '1px solid rgba(22,50,36,0.35)',
-              fontWeight: 600,
-
-            }}>
-              <Lightbulb size={12} />
-              Tips
-            </span>
-          )}
-          <span className="text-[0.75rem] px-2 py-0.5 rounded hidden wide:inline-block" style={{
-            background: 'rgba(255,250,240,0.1)',
-            color: 'rgba(255,250,240,0.5)',
-          }}>
-            {siamese ? 'Siamese' : `${config.playerCount}P`} &middot; {config.totalTiles} tiles &middot; {config.jokerCount}J
-          </span>
           <button
             onClick={() => setShowHelp(!showHelp)}
             className="h-11 w-11 rounded-[8px] flex items-center justify-center transition-[filter] hover:brightness-125"
@@ -1231,7 +1214,7 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
                     <button
                       onClick={() => handleTileClick(game.selectedTileIndex!)}
                       data-testid="discard-named"
-                      className="w-full max-w-xs h-[52px] rounded-[8px] transition-[filter] hover:brightness-[0.97] active:scale-[0.98]"
+                      className="otto-btn w-full max-w-xs h-[52px] rounded-[8px] transition-[filter] hover:brightness-[0.97] active:scale-[0.98]"
                       style={{
                         ...PRIMARY, fontSize: '1rem',
                         animation: 'turn-btn-in 0.2s cubic-bezier(0.2, 0.8, 0.2, 1)',
@@ -1248,7 +1231,7 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
                       <button
                         onClick={handleSkipWait}
                         data-coach="next-turn"
-                        className="h-11 px-5 rounded-[8px] whitespace-nowrap flex items-center gap-1.5 transition-[filter] hover:brightness-[0.97] active:scale-95"
+                        className="otto-btn h-11 px-5 rounded-[8px] whitespace-nowrap flex items-center gap-1.5 transition-[filter] hover:brightness-[0.97] active:scale-95"
                         style={{
                           ...(pendingAction?.kind === 'call-window' && isCallingPhase ? QUIET_DARK : PRIMARY),
                           fontSize: '0.9rem',
@@ -2164,14 +2147,14 @@ function CharlestonUI({
             <button
               onClick={onStart}
               data-coach="charleston-start"
-              className="min-h-[44px] px-8 rounded-[8px] transition-[filter] hover:brightness-[0.97]"
+              className="otto-btn min-h-[44px] px-8 rounded-[8px] transition-[filter] hover:brightness-[0.97]"
               style={{ ...PRIMARY, fontSize: '0.95rem' }}
             >
               Start Charleston
             </button>
             <button
               onClick={onSkip}
-              className="min-h-[44px] px-4 rounded-[8px] transition-[filter] hover:brightness-110"
+              className="otto-btn min-h-[44px] px-4 rounded-[8px] transition-[filter] hover:brightness-110"
               style={{ ...QUIET_DARK, fontSize: '0.9rem' }}
             >
               Skip &amp; Start Playing
@@ -2269,7 +2252,7 @@ function CharlestonUI({
               onClick={onPass}
               data-coach="pass-tiles"
               disabled={!canPass}
-              className="min-h-[44px] px-5 rounded-[8px] transition-[filter] whitespace-nowrap hover:brightness-[0.97]"
+              className="otto-btn min-h-[44px] px-5 rounded-[8px] transition-[filter] whitespace-nowrap hover:brightness-[0.97]"
               style={{ ...(canPass ? PRIMARY : DISABLED_DARK), fontSize: '0.95rem' }}
             >
               {blindAllowed && blindCount > 0 ? `Blind Pass · ${blindCount}` : 'Pass Tiles'}
@@ -2335,14 +2318,14 @@ function CharlestonUI({
           <div className="flex gap-2 justify-center">
             <button
               onClick={onContinue}
-              className="min-h-[44px] px-6 rounded-[8px] transition-[filter] hover:brightness-[0.97]"
+              className="otto-btn min-h-[44px] px-6 rounded-[8px] transition-[filter] hover:brightness-[0.97]"
               style={{ ...PRIMARY, fontSize: '0.95rem' }}
             >
               Continue
             </button>
             <button
               onClick={onEnd}
-              className="min-h-[44px] px-6 rounded-[8px] transition-[filter] hover:brightness-110"
+              className="otto-btn min-h-[44px] px-6 rounded-[8px] transition-[filter] hover:brightness-110"
               style={{ ...QUIET_DARK, fontSize: '0.95rem' }}
             >
               End &amp; Play
@@ -2405,7 +2388,7 @@ function CharlestonUI({
             <button
               onClick={onCourtesyPass}
               disabled={charlestonSelected.length === 0}
-              className="min-h-[44px] px-5 rounded-[8px] transition-[filter] hover:brightness-[0.97]"
+              className="otto-btn min-h-[44px] px-5 rounded-[8px] transition-[filter] hover:brightness-[0.97]"
               style={{ ...(charlestonSelected.length > 0 ? PRIMARY : QUIET_DARK), fontSize: '0.95rem' }}
             >
               Exchange {charlestonSelected.length > 0 ? `(${charlestonSelected.length})` : ''}

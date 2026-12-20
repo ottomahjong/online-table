@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowLeft, Check, X } from 'lucide-react';
+import { Check, X } from 'lucide-react';
 import { LESSONS, tileFromCode, type Lesson, type Step, type QuizStep, type PickStep } from '../learn/lessons';
 import { loadLearnProgress, markLessonDone } from '../storage';
 import { OTTO, PRIMARY, QUIET, DISABLED, LABEL } from '../otto';
@@ -8,6 +8,7 @@ import { PatternDisplayCompact } from './NMJLCard';
 import { AppChip } from './AppChip';
 import { CheatSheet } from './CheatSheet';
 import { CardColorsDemo } from './CardColorsDemo';
+import { OttoBar } from './OttoBar';
 
 // Learn to Play: lessons with practice, a recall check from the last lesson at
 // the start of each one, three things to remember at the end, Quick review
@@ -23,12 +24,12 @@ interface LearnScreenProps {
 
 const shuffle = <T,>(xs: T[]) => [...xs].sort(() => Math.random() - 0.5);
 
-const H1: React.CSSProperties = { fontFamily: OTTO.sans, fontWeight: 300, fontSize: '1.9rem', lineHeight: 1.15, color: OTTO.navy, textWrap: 'balance' as never };
+const H1: React.CSSProperties = { fontFamily: OTTO.sans, fontWeight: 300, fontSize: 40, lineHeight: 1.05, letterSpacing: '-0.01em', color: OTTO.navy, textWrap: 'balance' as never };
 const H2: React.CSSProperties = { fontFamily: OTTO.sans, fontWeight: 300, fontSize: '1.45rem', lineHeight: 1.2, color: OTTO.navy, textWrap: 'balance' as never };
 const BODY: React.CSSProperties = { fontFamily: OTTO.serif, fontSize: '1.0625rem', lineHeight: 1.5, color: OTTO.navy, textWrap: 'pretty' as never };
 const SMALL: React.CSSProperties = { fontFamily: OTTO.serif, fontSize: '0.9375rem', lineHeight: 1.5, color: OTTO.walnut, textWrap: 'pretty' as never };
 const HAIR = '1px solid rgba(26,33,55,0.12)';
-const BTN = 'min-h-[52px] px-5 rounded-[8px] flex items-center justify-center gap-2 transition-[filter] hover:brightness-[0.97]';
+const BTN = 'otto-btn min-h-[52px] px-5 rounded-[8px] flex items-center justify-center gap-2 transition-[filter] hover:brightness-[0.97]';
 
 export function LearnScreen({ onBack, onPlayCoached }: LearnScreenProps) {
   const [view, setView] = useState<View>({ kind: 'list' });
@@ -37,19 +38,13 @@ export function LearnScreen({ onBack, onPlayCoached }: LearnScreenProps) {
   const finish = (lesson: Lesson) => setDone(markLessonDone(lesson.id).done);
 
   return (
-    <div className="otto-page flex flex-col" style={{
-      background: `linear-gradient(${OTTO.navy}, ${OTTO.navy}) top / 100% env(safe-area-inset-top, 0px) no-repeat, ${OTTO.ivory}`,
-      paddingTop: 'env(safe-area-inset-top)', ...BODY,
-    }}>
-      <div className="w-full max-w-xl mx-auto px-4 py-5 flex flex-col gap-6">
-        <header className="flex flex-col gap-2">
-          <button
-            onClick={() => (view.kind === 'list' ? onBack() : setView({ kind: 'list' }))}
-            className="self-start min-h-[44px] -ml-1 px-1 flex items-center gap-1.5 underline-offset-4 hover:underline"
-            style={{ ...LABEL, color: OTTO.walnut }}
-          >
-            <ArrowLeft size={16} /> {view.kind === 'list' ? 'Setup' : 'Lessons'}
-          </button>
+    <div className="otto-page flex flex-col" style={{ background: OTTO.ivory, ...BODY }}>
+      <OttoBar
+        onHome={onBack} homeLabel="Otto home"
+        back={view.kind === 'list' ? { label: 'Setup', onClick: onBack } : { label: 'Lessons', onClick: () => setView({ kind: 'list' }) }}
+      />
+      <div className="w-full max-w-[480px] mx-auto px-[22px] pt-7 pb-10 flex flex-col gap-6">
+        <header>
           <h1 style={H1}>Learn to Play</h1>
         </header>
 
