@@ -6,6 +6,7 @@ import { TileComponent } from './Tile';
 import { PatternDisplayCompact } from './NMJLCard';
 import { AppChip } from './AppChip';
 import { CheatSheet } from './CheatSheet';
+import { CardColorsDemo } from './CardColorsDemo';
 
 // Learn to Play: lessons with practice, a recall check from the last lesson at
 // the start of each one, three things to remember at the end, Quick Review
@@ -236,13 +237,31 @@ function Tiles({ codes, prefix }: { codes: string[]; prefix: string }) {
   );
 }
 
+// Every suited tile once, with ×4: like a deck of cards, four of each.
+function SuitGrid() {
+  return (
+    <div className="flex flex-col gap-2" role="img" aria-label="Bams, Craks and Dots, each numbered 1 to 9, four of every tile">
+      {(['b', 'c', 'd'] as const).map(s => (
+        <div key={s} className="flex items-center gap-2">
+          <div className="flex gap-0.5">
+            {Array.from({ length: 9 }, (_, i) => <TileComponent key={i} tile={tileFromCode(`${i + 1}${s}`, `grid_${s}${i}`)} size="sm" scale={0.82} />)}
+          </div>
+          <span style={{ color: C.navy, fontWeight: 700, fontSize: '0.95rem', whiteSpace: 'nowrap' }}>×4</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function ReadView({ step }: { step: Extract<Step, { kind: 'read' }> }) {
   return (
     <div className="flex flex-col gap-3">
       <h2 style={{ color: C.navy, fontWeight: 700, fontSize: '1.15rem', textWrap: 'balance' as never }}>{step.title}</h2>
       {step.body.map(p => <p key={p}>{p}</p>)}
       {step.tiles && <Tiles codes={step.tiles} prefix="read" />}
+      {step.suitGrid && <SuitGrid />}
       {step.pattern && <div className="p-2 rounded-md self-start" style={{ background: C.page }}><PatternDisplayCompact pattern="" colorPattern={step.pattern} /></div>}
+      {step.colorDemo && <CardColorsDemo />}
       {step.where && (
         <div className="rounded-md p-3 flex flex-col gap-2" style={{ background: C.page, borderLeft: `3px solid ${C.copper}` }}>
           <p className="uppercase" style={{ color: C.copper, fontWeight: 700, fontSize: '0.6rem', letterSpacing: '0.14em' }}>Where in the app</p>

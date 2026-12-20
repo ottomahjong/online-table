@@ -24,6 +24,10 @@ export interface ReadStep {
   pattern?: string;
   /** "Where in the app": a sentence and the buttons it names. */
   where?: { text: string; chips: ChipName[] };
+  /** Every suit 1 to 9, one row each, marked ×4. */
+  suitGrid?: boolean;
+  /** The animated card-colours explainer. */
+  colorDemo?: boolean;
 }
 
 export interface PickStep {
@@ -70,7 +74,7 @@ export const LESSONS: Lesson[] = [
           'American Mahjong uses 152 tiles. Most of them are three suits, each numbered 1 to 9, with four of every tile.',
           'Bams are green sticks. Craks are copper stars. Dots are navy circles.',
         ],
-        tiles: ['1b', '5b', '9b', '1c', '5c', '9c', '1d', '5d', '9d'],
+        suitGrid: true,
       },
       {
         kind: 'read', title: 'Winds and dragons',
@@ -129,6 +133,7 @@ export const LESSONS: Lesson[] = [
           'This line uses one suit for 222 and 666, and a second suit for 4444 and 8888:',
         ],
         pattern: '222:g 4444:r 666:g 8888:r',
+        colorDemo: true,
       },
       {
         kind: 'read', title: 'Groups',
