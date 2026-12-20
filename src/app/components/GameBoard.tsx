@@ -13,7 +13,7 @@ import { assessCall, tileKeyToLabel } from '../analyzer';
 import { rankPlans } from '../handMatcher';
 import { saveGame, clearSavedGame, type SavedGame } from '../storage';
 import { OTTO, PRIMARY, QUIET, QUIET_DARK, PRESSED, DISABLED_DARK } from '../otto';
-import { HelpCircle, RotateCcw, BookOpen, ArrowRight, ArrowUp, ArrowLeft, Lightbulb, ArrowUpDown, Pause, Play } from 'lucide-react';
+import { HelpCircle, RotateCcw, BookOpen, ArrowRight, ArrowUp, ArrowLeft, Lightbulb, ArrowUpDown, Pause, Play, Smartphone } from 'lucide-react';
 const DISCARD_CALL_WINDOW_SECONDS = 20;
 const OPPONENT_DECISION_SECONDS = 10;
 const HUMAN_DRAW_DELAY_MS = 500;
@@ -61,7 +61,7 @@ function isBlindPassStep(step: number, playerCount: number): boolean {
 }
 
 // Player controls: every button shares one height and stays on one line.
-const CTRL_BTN = 'h-11 min-w-[44px] px-2 sm:px-3 shrink-0 rounded-[8px] text-[0.875rem] whitespace-nowrap flex items-center justify-center gap-1 transition-[filter]';
+const CTRL_BTN = 'h-11 min-w-[44px] px-2 wide:px-3 shrink-0 rounded-[8px] text-[0.875rem] whitespace-nowrap flex items-center justify-center gap-1 transition-[filter]';
 // Width of each side-opponent column on phones: rack strip + seat label, and with an exposure column.
 const MOBILE_SIDE_COL = 30;
 const MOBILE_SIDE_COL_EXPOSED = 56;
@@ -94,6 +94,25 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
   const pendingActionRef = useRef<PendingAction | null>(null);
   const [pendingAction, setPendingAction] = useState<PendingAction | null>(null);
   const [isPaused, setIsPaused] = useState(false);
+  // A phone turned sideways covers the table with a note (see .turn-upright),
+  // so pause the table then and resume once it is upright, unless the player
+  // had paused it themselves.
+  const pausedForTurnRef = useRef(false);
+  useEffect(() => {
+    const mq = window.matchMedia?.('(orientation: landscape) and (max-height: 500px) and (pointer: coarse)');
+    if (!mq) return;
+    const apply = () => {
+      if (mq.matches) {
+        setIsPaused(p => { if (!p) pausedForTurnRef.current = true; return true; });
+      } else if (pausedForTurnRef.current) {
+        pausedForTurnRef.current = false;
+        setIsPaused(false);
+      }
+    };
+    apply();
+    mq.addEventListener('change', apply);
+    return () => mq.removeEventListener('change', apply);
+  }, []);
   const [confirmNewGame, setConfirmNewGame] = useState(false);
   // Coached game: which notes the player has dismissed, and whether one is on screen (it holds the table's timers).
   const [coachSeen, setCoachSeen] = useState<string[]>([]);
@@ -206,7 +225,14 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
   const rackInnerWidth = playerBarWidth > 0 ? playerBarWidth - 16 : 0;
   const rackSingleRow = rackInnerWidth === 0 || rackInnerWidth >= 14 * 56 + 13 * RACK_GAP;
   const rackScale7 = rackInnerWidth > 0 ? Math.min(1, (rackInnerWidth - 6 * RACK_GAP) / (7 * 56)) : 1;
-  const rackTileScale = rackSingleRow ? 1 : rackScale7;
+  // Big screens: tiles grow until the rack spans most of the width or takes
+  // about a seventh of the height, so the table fills the window instead of
+  // leaving an empty band around a small rack.
+  const viewH = viewport?.height ?? (typeof window !== 'undefined' ? window.innerHeight : 800);
+  const rackScaleWide = rackSingleRow && rackInnerWidth > 0
+    ? Math.max(1, Math.min(1.9, (rackInnerWidth * 0.9 - 13 * RACK_GAP) / (14 * 56), (viewH * 0.15) / 75))
+    : 1;
+  const rackTileScale = rackSingleRow ? rackScaleWide : rackScale7;
   // Selected tiles rise over the space above them; the rack's top padding leaves room for the first row.
   const rackLift = tileLift(rackTileScale);
   const tilesRemaining = game.wall.length;
@@ -934,16 +960,16 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
       transform: viewport && viewport.top ? `translateY(${viewport.top}px)` : undefined,
     }}>
       {/* Top Bar */}
-      <div className="relative flex items-center justify-between gap-1 px-2 sm:px-3 py-1 shrink-0" style={{ background: 'rgba(12,16,26,0.25)' }}>
-        <div className="flex items-center gap-0.5 sm:gap-2">
+      <div className="relative flex items-center justify-between gap-1 px-2 wide:px-3 py-1 shrink-0" style={{ background: 'rgba(12,16,26,0.25)' }}>
+        <div className="flex items-center gap-0.5 wide:gap-2">
           <button
             onClick={onBackToSetup}
-            className="h-11 min-w-[44px] px-2 sm:px-3 rounded-[8px] flex items-center justify-center gap-1.5 text-[0.875rem] transition-[filter] hover:brightness-110"
+            className="h-11 min-w-[44px] px-2 wide:px-3 rounded-[8px] flex items-center justify-center gap-1.5 text-[0.875rem] transition-[filter] hover:brightness-110"
             style={QUIET_DARK}
             aria-label="Menu"
           >
             <ArrowLeft size={16} aria-hidden="true" />
-            <span className="hidden sm:inline">Menu</span>
+            <span className="hidden wide:inline">Menu</span>
           </button>
           {/* Restart sits next to Menu, so a stray tap must not end the game: tap once to ask, again to confirm. */}
           <button
@@ -957,26 +983,26 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
             aria-label={confirmNewGame ? 'Confirm new game' : 'New Game'}
           >
             <RotateCcw size={14} />
-            {confirmNewGame && <><span className="sm:hidden">Sure?</span><span className="hidden sm:inline">New game?</span></>}
+            {confirmNewGame && <><span className="wide:hidden">Sure?</span><span className="hidden wide:inline">New game?</span></>}
           </button>
         </div>
 
         {/* NMJL Card — centred on the screen, the most-used reference during play */}
         <button
           onClick={() => setShowNMJL(true)}
-          className="sm:absolute sm:left-1/2 sm:top-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 shrink-0 h-11 px-3 rounded-[8px] text-[0.875rem] whitespace-nowrap flex items-center gap-1.5 transition-[filter] hover:brightness-110"
+          className="wide:absolute wide:left-1/2 wide:top-1/2 wide:-translate-x-1/2 wide:-translate-y-1/2 shrink-0 h-11 px-3 rounded-[8px] text-[0.875rem] whitespace-nowrap flex items-center gap-1.5 transition-[filter] hover:brightness-110"
           style={QUIET_DARK}
           title="Open the NMJL card"
           data-coach="card"
           aria-label="NMJL Card"
         >
           <BookOpen size={13} />
-          <span><span className="hidden sm:inline">NMJL </span>Card</span>
+          <span><span className="hidden wide:inline">NMJL </span>Card</span>
         </button>
 
-        <div className="flex items-center gap-0.5 sm:gap-2">
+        <div className="flex items-center gap-0.5 wide:gap-2">
           {/* Your seat: lives here on phones so the controls row fits (hidden on the narrowest phones; it is also beside the rack) */}
-          <span className={`${confirmNewGame ? 'hidden' : 'sm:hidden'} [@media(max-width:359px)]:hidden px-2 py-1 rounded-[8px] text-[0.875rem] capitalize`} style={{
+          <span className={`${confirmNewGame ? 'hidden' : 'wide:hidden'} [@media(max-width:359px)]:hidden px-2 py-1 rounded-[8px] text-[0.875rem] capitalize`} style={{
             color: OTTO.tint, fontFamily: OTTO.sans,
           }} title="Your seat">
             {humanPlayer.seatWind}
@@ -984,17 +1010,17 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
           {canPauseGame && (
             <button
               onClick={handlePauseToggle}
-              className="h-11 min-w-[44px] px-2 sm:px-3 justify-center rounded-[8px] text-[0.875rem] transition-[filter] hover:brightness-110 flex items-center gap-1.5"
+              className="h-11 min-w-[44px] px-2 wide:px-3 justify-center rounded-[8px] text-[0.875rem] transition-[filter] hover:brightness-110 flex items-center gap-1.5"
               aria-label={isPaused ? 'Resume game' : 'Pause game'}
               style={isPaused ? { ...QUIET_DARK, background: 'rgba(245,237,223,0.22)' } : QUIET_DARK}
               title={isPaused ? 'Resume game' : 'Pause game'}
             >
               {isPaused ? <Play size={16} /> : <Pause size={16} />}
-              <span className="hidden sm:inline">{isPaused ? 'Resume' : 'Pause'}</span>
+              <span className="hidden wide:inline">{isPaused ? 'Resume' : 'Pause'}</span>
             </button>
           )}
           {tipsEnabled && (
-            <span className="hidden sm:flex text-[0.75rem] px-2 py-0.5 rounded-full items-center gap-1" style={{
+            <span className="hidden wide:flex text-[0.75rem] px-2 py-0.5 rounded-full items-center gap-1" style={{
               background: 'rgba(22,50,36,0.25)',
               color: '#d5a896',
               border: '1px solid rgba(22,50,36,0.35)',
@@ -1005,7 +1031,7 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
               Tips
             </span>
           )}
-          <span className="text-[0.75rem] px-2 py-0.5 rounded hidden sm:inline-block" style={{
+          <span className="text-[0.75rem] px-2 py-0.5 rounded hidden wide:inline-block" style={{
             background: 'rgba(255,250,240,0.1)',
             color: 'rgba(255,250,240,0.5)',
           }}>
@@ -1084,7 +1110,7 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
             {/* Center: Charleston / Discard Pool + Actions
                 On mobile reduce padding/gap to keep the discard pool as large
                 as possible without the player area being pushed off screen. */}
-            <div className="flex-1 flex flex-col items-center justify-center p-3 sm:p-4 mx-2 my-1 sm:m-2 min-h-0 gap-2 rounded-2xl" style={{
+            <div className="flex-1 flex flex-col items-center justify-center p-3 wide:p-4 mx-2 my-1 wide:m-2 min-h-0 gap-2 rounded-2xl" style={{
               // The felt: same forest table as Gather's seat sheets.
               background: '#163224',
               boxShadow: 'inset 0 0 0 6px #0c1f16',
@@ -1165,7 +1191,7 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
                   {/* Discard Area
                       Mobile maxHeight is capped so the bottom rack and controls
                       stay in view while the center discard field remains readable. */}
-                  <div ref={discardPoolRef} className="discard-pool rounded-lg p-2 sm:p-3 w-full max-w-lg overflow-auto" style={{
+                  <div ref={discardPoolRef} className="discard-pool rounded-lg p-2 wide:p-3 w-full max-w-lg overflow-auto" style={{
                     background: blankTradeMode ? 'rgba(175,107,79,0.2)' : 'rgba(255,250,240,0.1)',
                     border: blankTradeMode ? '2px solid rgba(175,107,79,0.6)' : '1px solid rgba(255,250,240,0.12)',
                     ['--pool-max' as string]: config.playerCount >= 3 ? 'min(34dvh, 18rem)' : 'min(42dvh, 20rem)',
@@ -1351,7 +1377,7 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
 
           {/* Human Player Exposures (in game area, above player bar) */}
           {(humanPlayer.exposures.length > 0 || (siamese && humanPlayer.exposures2.length > 0)) && (
-            <div className="flex flex-col items-center gap-1 px-2 sm:px-4 py-1 sm:py-1.5 shrink-0">
+            <div className="flex flex-col items-center gap-1 px-2 wide:px-4 py-1 wide:py-1.5 shrink-0">
               {/* Rack 1 exposures */}
               {humanPlayer.exposures.length > 0 && (
                 <div className="flex items-center gap-2">
@@ -1397,10 +1423,10 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
         {/* Player's Area */}
         <div ref={playerBarRef} className="sticky bottom-0 z-20 shrink-0" style={{ background: '#fffaf0', borderTop: '3px solid #af6b4f', paddingBottom: 'env(safe-area-inset-bottom)' }}>
           {/* Controls — py reduced on mobile to keep full player area on-screen */}
-          <div className="flex items-center justify-between gap-1 px-2 sm:px-3 py-1" style={{
+          <div className="flex items-center justify-between gap-1 px-2 wide:px-3 py-1" style={{
             borderBottom: '1px solid rgba(26,33,55,0.06)',
           }}>
-            <div className="flex items-center gap-1 sm:gap-1.5">
+            <div className="flex items-center gap-1 wide:gap-1.5">
 
               <button
                 onClick={() => handleSort('rank')}
@@ -1408,7 +1434,7 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
                 style={QUIET}
                 aria-label="Sort by rank"
               >
-                <span className="hidden sm:inline">Sort </span>Rank
+                <span className="hidden wide:inline">Sort </span>Rank
               </button>
               <button
                 onClick={() => handleSort('suit')}
@@ -1416,7 +1442,7 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
                 style={QUIET}
                 aria-label="Sort by suit"
               >
-                <span className="hidden sm:inline">Sort </span>Suit
+                <span className="hidden wide:inline">Sort </span>Suit
               </button>
               <button
                 onClick={() => setShowAnalyze((v) => !v)}
@@ -1427,11 +1453,11 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
                 aria-pressed={showAnalyze}
               >
                 <Lightbulb size={16} />
-                <span className="hidden sm:inline">Analyze</span>
+                <span className="hidden wide:inline">Analyze</span>
               </button>
             </div>
 
-            <div className="flex items-center gap-1 sm:gap-1.5">
+            <div className="flex items-center gap-1 wide:gap-1.5">
               <div className="relative">
                 <button
                   className={`${CTRL_BTN} hover:brightness-[0.97]`}
@@ -1482,7 +1508,7 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
               </button>
             </div>
 
-            <div className="hidden sm:flex items-center gap-1.5">
+            <div className="hidden wide:flex items-center gap-1.5">
               <div className="px-2 py-0.5 rounded" style={{
                 background: '#f5eddf',
                 fontSize: '0.75rem',
@@ -1861,6 +1887,17 @@ Blank selected: tap a discard above to take it, or choose Discard Blank
         </div>
       </div>
 
+      {/* A phone on its side is too short for the table: ask for upright. */}
+      <div className="turn-upright" role="alert" aria-live="polite">
+        <Smartphone size={40} strokeWidth={1.25} color="#D4A074" aria-hidden />
+        <h2 style={{ fontFamily: "'Jost', sans-serif", fontWeight: 300, fontSize: '1.6rem', color: '#F5EDDF', margin: 0 }}>
+          Turn your phone upright
+        </h2>
+        <p style={{ fontFamily: "'Besley', serif", fontSize: '1rem', color: '#D5A896', margin: 0 }}>
+          The table fits best that way. Your game is paused where you left it.
+        </p>
+      </div>
+
       {/* Help Modal */}
       {coachStep && !INLINE_COACH.has(coachStep.key) && <CoachMark step={coachStep} onDismiss={dismissCoach} />}
 
@@ -1868,7 +1905,7 @@ Blank selected: tap a discard above to take it, or choose Discard Blank
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4"
           style={{ background: 'rgba(26,33,55,0.75)' }}
           onClick={() => setShowHelp(false)}>
-          <div className="rounded-lg p-4 sm:p-6 max-w-md w-full"
+          <div className="rounded-lg p-4 wide:p-6 max-w-md w-full"
             style={{ background: '#fffaf0', maxHeight: '80vh', overflow: 'auto' }}
             onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-4">
@@ -2591,7 +2628,7 @@ function OpponentRow({
         </div>
       </div>
 
-      <div className="hidden sm:flex flex-col items-center py-1.5">
+      <div className="hidden wide:flex flex-col items-center py-1.5">
         <div className="flex items-center gap-2 mb-1">
           <div className={`w-2 h-2 rounded-full shrink-0 ${isActive ? 'animate-pulse' : ''}`} style={{
             background: isActive ? '#d4a074' : 'rgba(255,250,240,0.2)',
@@ -2648,9 +2685,33 @@ function OpponentColumn({
 
   const exposuresColumn = renderExposureColumns(player.exposures, tileRotation, clickableJokerIds, onJokerClick);
 
+  // Shrink the side wall to the height the table has, so all of it shows
+  // on shorter windows instead of running off the bottom.
+  const outerRef = useRef<HTMLDivElement | null>(null);
+  const innerRef = useRef<HTMLDivElement | null>(null);
+  const [fit, setFit] = useState(1);
+  useEffect(() => {
+    const outer = outerRef.current, inner = innerRef.current;
+    if (!outer || !inner) return;
+    const measure = () => {
+      // Read the wall's full height with no zoom, then put the zoom back.
+      const prev = inner.style.zoom;
+      inner.style.zoom = '';
+      const natural = inner.offsetHeight;
+      inner.style.zoom = prev;
+      if (!natural || !outer.clientHeight) return;
+      const next = Math.min(1, Math.floor((outer.clientHeight / natural) * 100) / 100);
+      setFit(f => (Math.abs(f - next) > 0.01 ? next : f));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(outer);
+    return () => ro.disconnect();
+  }, [player.hand.length, player.exposures.length]);
+
   return (
-    <div className="shrink-0 overflow-y-auto">
-      <div className="hidden sm:flex items-start justify-center py-2 px-1">
+    <div ref={outerRef} className="shrink-0 overflow-hidden">
+      <div ref={innerRef} className="hidden wide:flex items-start justify-center py-2 px-1" style={{ zoom: fit < 1 ? fit : undefined }}>
         <div className="flex flex-col items-center w-8 shrink-0 pt-0.5">
           <div className={`w-2 h-2 rounded-full mb-1 shrink-0 ${isActive ? 'animate-pulse' : ''}`} style={{
             background: isActive ? '#d4a074' : 'rgba(255,250,240,0.2)',
@@ -2717,7 +2778,7 @@ function OpponentChips({
   onJokerClick?: (id: string) => void;
 }) {
   return (
-    <div className="sm:hidden grid gap-2 px-2 pt-2 pb-1 shrink-0" style={{ gridTemplateColumns: `repeat(${players.length}, minmax(0, 1fr))` }}>
+    <div className="wide:hidden grid gap-2 px-2 pt-2 pb-1 shrink-0" style={{ gridTemplateColumns: `repeat(${players.length}, minmax(0, 1fr))` }}>
       {players.map((p) => {
         const active = p.id === activeId;
         return (
@@ -2788,7 +2849,7 @@ function SiameseOpponentRow({
 
   return (
     <div className="flex flex-col items-center shrink-0 px-2">
-      <div className="sm:hidden w-full flex flex-col items-center gap-1 pt-1">
+      <div className="wide:hidden w-full flex flex-col items-center gap-1 pt-1">
         <div className="flex items-center gap-1.5 py-0.5 flex-wrap justify-center">
           <div className={`w-1.5 h-1.5 rounded-full shrink-0 ${isActive ? 'animate-pulse' : ''}`} style={{
             background: isActive ? '#d4a074' : 'rgba(255,250,240,0.2)',
@@ -2831,7 +2892,7 @@ function SiameseOpponentRow({
         </div>
         {exposureRows && <div className="mt-1">{exposureRows}</div>}
       </div>
-      <div className="hidden sm:flex flex-col items-center py-1.5">
+      <div className="hidden wide:flex flex-col items-center py-1.5">
         <div className="flex items-center gap-2 mb-1">
           <div className={`w-2 h-2 rounded-full shrink-0 ${isActive ? 'animate-pulse' : ''}`} style={{
             background: isActive ? '#d4a074' : 'rgba(255,250,240,0.2)',
@@ -2879,7 +2940,7 @@ function GhostWall({ mobileWidth = 6 }: { mobileWidth?: number }) {
       {/* Mobile: just a hairline placeholder so the flex row still has a left column */}
       <div className="hidden" style={{ width: mobileWidth }} />
       {/* Desktop: labelled ghost column */}
-      <div className="hidden sm:flex items-center justify-center py-2 px-2 h-full" style={{ width: 48 }}>
+      <div className="hidden wide:flex items-center justify-center py-2 px-2 h-full" style={{ width: 48 }}>
         <div className="flex flex-col items-center gap-1.5">
           <div className="w-2 h-2 rounded-full" style={{ background: 'rgba(255,250,240,0.06)' }} />
           <span className="text-[0.75rem] text-center" style={{

@@ -50,3 +50,14 @@ p{text-wrap:pretty}
 
 /* OTTO: pages fill the iPhone screen (svh first, then dvh where supported). */
 .otto-page{min-height:100svh;min-height:100dvh}
+
+/* Game table: a phone held sideways (touch, short and wide) gets a full-screen
+   note to turn upright instead of a cramped table. */
+.turn-upright { display: none; }
+@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+  .turn-upright {
+    display: flex; position: fixed; inset: 0; z-index: 1000;
+    flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+    padding: 24px; text-align: center; background: #1A2137;
+  }
+}
