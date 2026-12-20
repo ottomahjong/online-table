@@ -2073,7 +2073,7 @@ function CharlestonUI({
   return (
     <div className="flex flex-col items-center gap-3 w-full max-w-md">
       {coachTip && (
-        <div role="note" aria-label={`Coach: ${coachTip.title}`} className="w-full flex flex-col gap-1 pl-3 py-1" style={{ borderLeft: `3px solid ${OTTO.dealerLight}` }}>
+        <div role="note" aria-label={`Coach: ${coachTip.title}`} className="w-full flex flex-col gap-1 px-4 pt-3 pb-1 rounded-[8px]" style={{ background: 'rgba(255,250,240,0.07)' }}>
           {coachTip.lesson && <p style={{ fontFamily: OTTO.sans, fontSize: '0.875rem', color: OTTO.tint }}>Coach · {coachTip.lesson}</p>}
           <p style={{ fontFamily: OTTO.sans, fontSize: '1rem', color: OTTO.ivory }}>{coachTip.title}</p>
           <p style={{ fontFamily: OTTO.serif, fontSize: '0.95rem', lineHeight: 1.45, color: OTTO.ivory }}>{coachTip.text}</p>
@@ -2088,11 +2088,9 @@ function CharlestonUI({
       {subPhase === 'pre' && (
         <div className="rounded-lg p-5 text-center" style={{
           background: 'rgba(12,16,26,0.35)',
-          border: '1px solid rgba(175,107,79,0.3)',
           boxShadow: '0 4px 20px rgba(12,16,26,0.3)',
         }}>
-          <StarburstIcon />
-          <h3 className="mt-2 mb-1" style={{
+          <h3 className="mb-1" style={{
             fontFamily: "'Jost', sans-serif",
             color: '#fffaf0',
             fontSize: '1.35rem',
@@ -2101,11 +2099,12 @@ function CharlestonUI({
             The Charleston
           </h3>
           <p className="mb-3" style={{
-            color: 'rgba(255,250,240,0.6)',
-            fontSize: '0.75rem',
+            color: 'rgba(255,250,240,0.75)',
+            fontFamily: "'Besley', serif",
+            fontSize: 14,
             lineHeight: 1.5,
-            maxWidth: 280,
-            margin: '0 auto',
+            maxWidth: 300,
+            margin: '0 auto 16px',
           }}>
             Before play begins, exchange tiles with other players. Pass 3 tiles right, across, then left. You may also do an optional second round.
           </p>
@@ -2113,14 +2112,14 @@ function CharlestonUI({
             <button
               onClick={onStart}
               data-coach="charleston-start"
-              className="otto-btn min-h-[44px] px-8 rounded-[8px] transition-[filter] hover:brightness-[0.97]"
+              className="otto-btn w-full max-w-[300px] min-h-[52px] px-6 rounded-[8px] transition-[filter] hover:brightness-[0.97]"
               style={{ ...PRIMARY, fontSize: '0.95rem' }}
             >
               Start Charleston
             </button>
             <button
               onClick={onSkip}
-              className="otto-btn min-h-[44px] px-4 rounded-[8px] transition-[filter] hover:brightness-110"
+              className="otto-btn w-full max-w-[300px] min-h-[52px] px-4 rounded-[8px] transition-[filter] hover:brightness-110"
               style={{ ...QUIET_DARK, fontSize: '0.9rem' }}
             >
               Skip &amp; Start Playing
@@ -2375,14 +2374,6 @@ function CharlestonUI({
         </div>
       )}
     </div>
-  );
-}
-
-function StarburstIcon() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 28 28" fill="none">
-      <path d="M14 0L16.5 10.5L28 14L16.5 17.5L14 28L11.5 17.5L0 14L11.5 10.5Z" fill="#af6b4f" />
-    </svg>
   );
 }
 
