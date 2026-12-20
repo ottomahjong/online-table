@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { GameState, GameConfig, Tile as TileType } from '../types';
+import { GameState, GameConfig, Tile as TileType, getTileName } from '../types';
 import { createGame, drawTile, discardTile, sortHand, sortHandRack, aiTurn, getCallOptions, CallGroupSize, CallOption, CharlestonDirection, blankTrade, canTakeWithBlank, findValidJokerExchanges, executeJokerExchange, JokerExchangeOption, getPassTarget, isSiameseMode, isRackLocked, swapTileBetweenRacks, siamesePickDrawRack, declareMahjong, canClaimMahjongOnDiscard, resolveDiscardClaims, executeCharlestonRound, executeCourtesyPass } from '../gameLogic';
 import { TileComponent, TileBack, tileLift } from './Tile';
 import { NMJLCard, PlanHand, PatternDisplayCompact } from './NMJLCard';
@@ -1030,6 +1030,16 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
         }}>
           {/* Game content overlay */}
           <div className="flex-1 flex flex-col min-h-0 relative z-10">
+          {/* Phones: the other players as three chips, in turn order, with a ring on whoever is playing. */}
+          {!siamese && config.playerCount >= 2 && (
+            <OpponentChips
+              players={[1, 2, 3].filter(i => i < config.playerCount).map(i => game.players[i])}
+              activeId={game.players[game.currentPlayerIndex]?.id}
+              clickableJokerIds={clickableJokerIds}
+              onJokerClick={handleJokerExchangeSelect}
+            />
+          )}
+
           {/* Top Opponent */}
           {config.playerCount >= 3 && (
             <OpponentRow
@@ -1074,7 +1084,11 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
             {/* Center: Charleston / Discard Pool + Actions
                 On mobile reduce padding/gap to keep the discard pool as large
                 as possible without the player area being pushed off screen. */}
-            <div className="flex-1 flex flex-col items-center justify-center p-1 sm:p-2 min-h-0 gap-1 sm:gap-2">
+            <div className="flex-1 flex flex-col items-center justify-center p-3 sm:p-4 mx-2 my-1 sm:m-2 min-h-0 gap-2 rounded-2xl" style={{
+              // The felt: same forest table as Gather's seat sheets.
+              background: '#163224',
+              boxShadow: 'inset 0 0 0 6px #0c1f16',
+            }}>
               {game.phase === 'charleston' ? (
                 <CharlestonUI
                   subPhase={charlestonSubPhase}
@@ -1097,6 +1111,24 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
                 />
               ) : (
                 <>
+
+                  {/* Status */}
+                  <div className="text-center">
+                    <p style={{ color: '#F5EDDF', fontFamily: "'Jost', sans-serif", fontWeight: 300, fontSize: '1.15rem', lineHeight: 1.25, maxWidth: 340, margin: '0 auto', textWrap: 'balance' as never }}>
+                      {game.message}
+                    </p>
+                    <span className="inline-block mt-1.5" style={{
+                      color: '#D5A896', fontSize: '0.75rem',
+                    }}>
+                      {tilesRemaining} {siamese ? 'in pool' : 'tiles left'}
+                    </span>
+                  </div>
+                  {/* The latest discard, large, so the felt carries the game (phones and desktop). */}
+                  {!isCallingPhase && game.discardPool.length > 0 && (
+                    <div className="flex flex-col items-center" data-testid="latest-discard">
+                      <TileComponent tile={game.discardPool[game.discardPool.length - 1]} size="lg" />
+                    </div>
+                  )}
 
                   {/* Blank Trade / Joker Exchange mode banner */}
                   {(blankTradeMode || jokerExchangeMode) && (
@@ -1164,6 +1196,21 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
                     </div>
                   </div>
 
+                  {/* Named discard: says which tile goes. Tapping the raised tile again still works. */}
+                  {!siamese && isHumanDiscarding && game.selectedTileIndex !== null && !blankTradeMode && !jokerExchangeMode && humanPlayer.hand[game.selectedTileIndex] && (
+                    <button
+                      onClick={() => handleTileClick(game.selectedTileIndex!)}
+                      data-testid="discard-named"
+                      className="w-full max-w-xs h-[52px] rounded-[8px] transition-[filter] hover:brightness-[0.97] active:scale-[0.98]"
+                      style={{
+                        ...PRIMARY, fontSize: '1rem',
+                        animation: 'turn-btn-in 0.2s cubic-bezier(0.2, 0.8, 0.2, 1)',
+                      }}
+                    >
+                      Discard {getTileName(humanPlayer.hand[game.selectedTileIndex])}
+                    </button>
+                  )}
+
                   {/* Finish Turn / Next Turn — under the discards, right-aligned, within
                       thumb reach for one-handed play */}
                   {hasSkippableWait && (
@@ -1186,10 +1233,8 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
 
                   {/* Calling UI with Countdown */}
                   {isCallingPhase && game.lastDiscarded && (
-                    <div data-coach="call" className="flex items-center gap-3 p-3 rounded-lg" style={{
-                      background: 'rgba(12,16,26,0.35)',
-                      border: '1px solid rgba(175,107,79,0.3)',
-                      boxShadow: '0 4px 16px rgba(12,16,26,0.3)',
+                    <div data-coach="call" className="flex items-center gap-4 p-4 rounded-2xl" style={{
+                      background: 'rgba(12,16,26,0.45)',
                     }}>
                       <div className="flex flex-col items-center gap-1">
                         <TileComponent tile={game.lastDiscarded} size="lg" />
@@ -1286,17 +1331,6 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
                     </div>
                   )}
 
-                  {/* Status */}
-                  <div className="text-center">
-                    <p style={{ color: 'rgba(255,250,240,0.65)', fontSize: '0.75rem', maxWidth: 320 }}>
-                      {game.message}
-                    </p>
-                    <span className="inline-block mt-1 px-2 py-0.5 rounded" style={{
-                      background: 'rgba(12,16,26,0.15)', color: 'rgba(255,250,240,0.45)', fontSize: '0.75rem',
-                    }}>
-                      {tilesRemaining} {siamese ? 'in pool' : 'tiles left'}
-                    </span>
-                  </div>
                 </>
               )}
             </div>
@@ -2530,7 +2564,7 @@ function OpponentRow({
 
   return (
     <div className="flex flex-col items-center shrink-0 px-2">
-      <div className="sm:hidden w-full flex flex-col items-center gap-1 pt-1">
+      <div className="hidden w-full flex-col items-center gap-1 pt-1">
         <MobileTopConcealedRack tileCount={player.hand.length} showDrawGap={showDrawGap} />
         {exposureGroups && <div className="mt-0.5">{exposureGroups}</div>}
         <div className="flex items-center gap-1.5 flex-wrap justify-center">
@@ -2641,7 +2675,7 @@ function OpponentColumn({
         )}
       </div>
 
-      <div className={`sm:hidden flex items-stretch gap-1 py-1 h-full ${side === 'right' ? 'justify-end' : 'justify-start'}`} style={{ minWidth: mobileMinWidth }}>
+      <div className={`hidden items-stretch gap-1 py-1 h-full ${side === 'right' ? 'justify-end' : 'justify-start'}`} style={{ minWidth: mobileMinWidth }}>
         {side === 'left' && <MobileSideConcealedRack tileCount={player.hand.length} side={side} showDrawGap={showDrawGap} />}
         <div className="flex flex-col items-center justify-center gap-2 min-h-0">
           <div className="flex flex-col items-center gap-1">
@@ -2665,6 +2699,63 @@ function OpponentColumn({
         </div>
         {side === 'right' && <MobileSideConcealedRack tileCount={player.hand.length} side={side} showDrawGap={showDrawGap} />}
       </div>
+    </div>
+  );
+}
+
+// ─── Phone opponent chips ───────────────────────────────────────────
+
+function OpponentChips({
+  players,
+  activeId,
+  clickableJokerIds,
+  onJokerClick,
+}: {
+  players: any[];
+  activeId?: number | string;
+  clickableJokerIds?: Set<string>;
+  onJokerClick?: (id: string) => void;
+}) {
+  return (
+    <div className="sm:hidden grid gap-2 px-2 pt-2 pb-1 shrink-0" style={{ gridTemplateColumns: `repeat(${players.length}, minmax(0, 1fr))` }}>
+      {players.map((p) => {
+        const active = p.id === activeId;
+        return (
+          <div key={p.id} data-testid="opponent-chip" className="rounded-lg px-2.5 py-2 min-w-0" style={{
+            background: 'rgba(245,237,223,0.07)',
+            boxShadow: active ? '0 0 0 2px #D4A074' : 'none',
+            transition: 'box-shadow 0.2s ease',
+          }}>
+            <div className="flex items-baseline justify-between gap-1">
+              <span className="truncate" style={{ fontFamily: "'Jost', sans-serif", fontSize: 12, color: '#D5A896' }}>
+                {p.seatWind.charAt(0).toUpperCase() + p.seatWind.slice(1)}
+              </span>
+              <span style={{ fontFamily: "'Jost', sans-serif", fontSize: 13, color: '#F5EDDF' }}>{p.hand.length}</span>
+            </div>
+            {p.exposures.length > 0 && (
+              <div className="flex flex-wrap gap-1 mt-1">
+                {p.exposures.map((group: TileType[], gi: number) => (
+                  <div key={gi} className="flex" style={{ gap: 1 }}>
+                    {group.map((tile) => {
+                      const clickable = clickableJokerIds?.has(tile.id);
+                      return (
+                        <div key={tile.id}
+                          onClick={clickable ? () => onJokerClick?.(tile.id) : undefined}
+                          className={clickable ? 'cursor-pointer rounded-[3px] ring-2 ring-[#D4A074] animate-pulse' : ''}
+                          style={{ width: 14, height: 19, overflow: 'visible' }}>
+                          <div style={{ transform: 'scale(0.44)', transformOrigin: 'top left' }}>
+                            <TileComponent tile={tile} size="sm" />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 }
@@ -2786,7 +2877,7 @@ function GhostWall({ mobileWidth = 6 }: { mobileWidth?: number }) {
   return (
     <div className="shrink-0">
       {/* Mobile: just a hairline placeholder so the flex row still has a left column */}
-      <div className="sm:hidden h-full" style={{ width: mobileWidth, background: 'rgba(255,250,240,0.02)' }} />
+      <div className="hidden" style={{ width: mobileWidth }} />
       {/* Desktop: labelled ghost column */}
       <div className="hidden sm:flex items-center justify-center py-2 px-2 h-full" style={{ width: 48 }}>
         <div className="flex flex-col items-center gap-1.5">
