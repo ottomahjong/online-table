@@ -1,4 +1,5 @@
 import { QUIET } from '../otto';
+import { TablePanel } from './TablePanel';
 import React, { useState, useMemo } from 'react';
 import { X, ChevronDown, ChevronRight, AlertTriangle, BookOpen } from 'lucide-react';
 import { GameState } from '../types';
@@ -34,11 +35,12 @@ interface AnalyzePanelProps {
   onTileHover?: (tileId: string | null) => void;
   /** Height of the player's bar, so the phone sheet stops above the rack. */
   playerBarHeight?: number;
+  panelTop?: number;
   planHands?: (PlanHand | null)[];
   onAddPlan?: (hand: Omit<PlanHand, 'planLabel'>) => void;
 }
 
-export function AnalyzePanel({ open, game, playerIndex, rack = 1, onClose, onTileHover, playerBarHeight = 0, planHands = [], onAddPlan }: AnalyzePanelProps) {
+export function AnalyzePanel({ open, game, playerIndex, rack = 1, onClose, onTileHover, playerBarHeight = 0, panelTop = 0, planHands = [], onAddPlan }: AnalyzePanelProps) {
   const [beginnerMode, setBeginnerMode] = useState(true);
   const [openCandidates, setOpenCandidates] = useState(true);
   const [openAdvice, setOpenAdvice] = useState(true);
@@ -58,53 +60,34 @@ export function AnalyzePanel({ open, game, playerIndex, rack = 1, onClose, onTil
   if (!open) return null;
 
   return (
-    <div
-      // Phones: a sheet between the top bar and the player's bar, so the rack and
-      // controls stay visible. Wider screens: a side panel.
-      className="fixed z-50 flex flex-col inset-x-0 top-12 bottom-[var(--analyze-bottom)] sm:inset-x-auto sm:right-0 sm:top-0 sm:bottom-0 sm:w-[420px]"
-      style={{
-        ['--analyze-bottom' as string]: `${playerBarHeight}px`,
-        background: C.cream,
-        boxShadow: '0 0 32px rgba(12,16,26,0.25)',
-        fontFamily: "'Jost', sans-serif",
-      } as React.CSSProperties}
+    <TablePanel
+      title="Analyze"
+      subtitle={result?.phase}
+      onClose={onClose}
+      top={panelTop}
+      bottom={playerBarHeight}
       onMouseLeave={() => onTileHover?.(null)}
+      right={
+          <button
+          onClick={() => setBeginnerMode(!beginnerMode)}
+          role="switch"
+          aria-checked={beginnerMode}
+          className="flex items-center gap-2 px-2 min-h-[44px] rounded-[8px] transition-colors hover:bg-[#fffaf0]/10"
+          style={{ color: C.cream, fontSize: 14 }}
+          title="Toggle beginner explanations"
+        >
+          <span aria-hidden="true" className="relative inline-block w-8 h-[18px] rounded-full transition-colors" style={{ background: beginnerMode ? '#d5a896' : 'rgba(255,250,240,0.25)' }}>
+            <span className="absolute top-[2px] w-[14px] h-[14px] rounded-full transition-all" style={{ left: beginnerMode ? 16 : 2, background: C.cream }} />
+          </span>
+          Beginner
+        </button>
+      }
+      overlay={glossaryKey && GLOSSARY[glossaryKey] ? (
+        <GlossaryModal item={GLOSSARY[glossaryKey]} onClose={() => setGlossaryKey(null)} />
+      ) : null}
     >
-      {/* Header: Gather's navy bar */}
-      <div className="flex items-center justify-between gap-3 pl-4 pr-2 py-2 shrink-0" style={{ background: C.navy }}>
-        <div className="flex items-baseline gap-3 min-w-0">
-          <span style={{ color: C.cream, fontWeight: 300, fontSize: 22 }}>Analyze</span>
-          {result && (
-            <span className="truncate" style={{ color: '#d5a896', fontSize: 14 }}>{result.phase}</span>
-          )}
-        </div>
-        <div className="flex items-center gap-1 shrink-0">
-          <button
-            onClick={() => setBeginnerMode(!beginnerMode)}
-            role="switch"
-            aria-checked={beginnerMode}
-            className="flex items-center gap-2 px-2 min-h-[44px] rounded-[8px] transition-colors hover:bg-[#fffaf0]/10"
-            style={{ color: C.cream, fontSize: 14 }}
-            title="Toggle beginner explanations"
-          >
-            <span aria-hidden="true" className="relative inline-block w-8 h-[18px] rounded-full transition-colors" style={{ background: beginnerMode ? '#d5a896' : 'rgba(255,250,240,0.25)' }}>
-              <span className="absolute top-[2px] w-[14px] h-[14px] rounded-full transition-all" style={{ left: beginnerMode ? 16 : 2, background: C.cream }} />
-            </span>
-            Beginner
-          </button>
-          <button
-            onClick={onClose}
-            className="w-11 h-11 flex items-center justify-center rounded-full transition-colors hover:bg-[#fffaf0]/10"
-            style={{ color: C.cream }}
-            aria-label="Close"
-          >
-            <X size={20} strokeWidth={1.5} />
-          </button>
-        </div>
-      </div>
-
       {/* Body */}
-      <div className="flex-1 overflow-y-auto">
+      <div>
         {!result ? (
           <div className="p-4 text-center" style={{ color: C.warmGray, fontSize: 13 }}>
             No analysis available.
@@ -205,15 +188,7 @@ export function AnalyzePanel({ open, game, playerIndex, rack = 1, onClose, onTil
           </>
         )}
       </div>
-
-      {/* Glossary modal */}
-      {glossaryKey && GLOSSARY[glossaryKey] && (
-        <GlossaryModal
-          item={GLOSSARY[glossaryKey]}
-          onClose={() => setGlossaryKey(null)}
-        />
-      )}
-    </div>
+    </TablePanel>
   );
 }
 

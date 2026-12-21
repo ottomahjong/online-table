@@ -89,6 +89,8 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
   const [planHands, setPlanHands] = useState<(PlanHand | null)[]>(() => (resume?.planHands as (PlanHand | null)[]) ?? [null, null, null]);
   const [playerBarHeight, setPlayerBarHeight] = useState(0);
   const playerBarRef = useRef<HTMLDivElement | null>(null);
+  const topBarRef = useRef<HTMLDivElement | null>(null);
+  const [topBarBottom, setTopBarBottom] = useState(0);
   const actionTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const countdownIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const actionDeadlineRef = useRef<number | null>(null);
@@ -247,6 +249,18 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
   // Joker Exchange tip: detect if valid exchanges exist during human's discarding turn
   const isHumanDiscarding = game.phase === 'playing' && game.currentPlayerIndex === 0 && game.turnPhase === 'discarding';
   const jokerExchangeTipActive = tipsEnabled && isHumanDiscarding && !jokerExchangeMode && findValidJokerExchanges(game).length > 0;
+
+  // Panels (card, Analyze) open between the top bar and the rack.
+  useEffect(() => {
+    const el = topBarRef.current;
+    if (!el) return;
+    const measure = () => setTopBarBottom(el.getBoundingClientRect().bottom);
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    window.addEventListener('resize', measure);
+    return () => { ro.disconnect(); window.removeEventListener('resize', measure); };
+  }, [viewport]);
 
   // Measure player bar height for NMJL modal positioning
   useEffect(() => {
@@ -961,7 +975,7 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
       transform: viewport && viewport.top ? `translateY(${viewport.top}px)` : undefined,
     }}>
       {/* Top Bar */}
-      <div className="relative flex items-center justify-between gap-1 px-2 wide:px-4 py-2 shrink-0" style={{ background: OTTO.navy }}>
+      <div ref={topBarRef} className="relative flex items-center justify-between gap-1 px-2 wide:px-4 py-2 shrink-0" style={{ background: OTTO.navy }}>
         <div className="flex items-center gap-0.5 wide:gap-2">
           {/* The OTTO mark is the way home, as in Gather's bar. */}
           <button
@@ -990,7 +1004,8 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
 
         {/* NMJL Card — centred on the screen, the most-used reference during play */}
         <button
-          onClick={() => setShowNMJL(true)}
+          onClick={() => { setShowAnalyze(false); setShowNMJL(v => !v); }}
+          aria-expanded={showNMJL}
           className="wide:absolute wide:left-1/2 wide:top-1/2 wide:-translate-x-1/2 wide:-translate-y-1/2 shrink-0 h-11 px-3 rounded-[8px] text-[0.875rem] whitespace-nowrap flex items-center gap-1.5 transition-[filter] hover:brightness-110"
           style={QUIET_DARK}
           title="Open the NMJL card"
@@ -1426,7 +1441,7 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
                 <span className="hidden wide:inline">Sort </span>Suit
               </button>
               <button
-                onClick={() => setShowAnalyze((v) => !v)}
+                onClick={() => { setShowNMJL(false); setShowAnalyze((v) => !v); }}
                 className={`${CTRL_BTN} hover:brightness-[0.97]`}
                 style={showAnalyze ? PRESSED : QUIET}
                 title="Strategy analysis for this hand"
@@ -1772,7 +1787,7 @@ Blank: tap a discard to take it, or Discard Blank
                     return (
                       <button
                         key={`empty-${index}`}
-                        onClick={() => setShowNMJL(true)}
+                        onClick={() => { setShowAnalyze(false); setShowNMJL(true); }}
                         className="flex items-center gap-1.5 px-2 py-1 rounded transition-colors hover:bg-[#f5eddf] shrink-0"
                         style={{
                           background: 'rgba(26,33,55,0.05)',
@@ -1846,7 +1861,7 @@ Blank: tap a discard to take it, or Discard Blank
               ) : (
                 /* Empty state */
                 <button
-                  onClick={() => setShowNMJL(true)}
+                  onClick={() => { setShowAnalyze(false); setShowNMJL(true); }}
                   className="flex items-center px-2 min-h-[32px] transition-colors"
                 >
                   <span style={{ color: '#1a2137', fontFamily: "'Jost', sans-serif", fontSize: 14, textDecoration: 'underline', textDecorationColor: '#af6b4f', textUnderlineOffset: 6 }}>
@@ -1979,7 +1994,7 @@ Blank: tap a discard to take it, or Discard Blank
       )}
 
       {/* NMJL Card Modal */}
-      <NMJLCard isOpen={showNMJL} onClose={() => setShowNMJL(false)} planHands={planHands} onAddPlan={handleAddPlan} onRemovePlan={handleRemovePlan} playerBarHeight={playerBarHeight} />
+      <NMJLCard isOpen={showNMJL} onClose={() => setShowNMJL(false)} planHands={planHands} onAddPlan={handleAddPlan} onRemovePlan={handleRemovePlan} playerBarHeight={playerBarHeight} panelTop={topBarBottom} />
 
       {isPaused && (
         <div className="fixed inset-0 z-40 flex items-center justify-center p-4 pointer-events-none" style={{ background: 'rgba(12,16,26,0.4)' }}>
@@ -2005,6 +2020,7 @@ Blank: tap a discard to take it, or Discard Blank
         playerIndex={0}
         rack={activeRack}
         playerBarHeight={playerBarHeight}
+        panelTop={topBarBottom}
         planHands={planHands}
         onAddPlan={handleAddPlan}
         onClose={() => { setShowAnalyze(false); setAnalyzeHoverId(null); }}

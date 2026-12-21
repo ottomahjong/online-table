@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { PRESSED, QUIET, DISABLED } from '../otto';
 import { TileKey } from './TileKey';
+import { TablePanel } from './TablePanel';
 
 // ─── Theme Colors ──────────────────────────────────────────
 const C = {
@@ -528,56 +529,19 @@ interface NMJLCardProps {
   /** Takes a hand back off the plan bar, by its slot (0 = A). */
   onRemovePlan?: (slot: number) => void;
   playerBarHeight?: number;
+  panelTop?: number;
 }
 
-export function NMJLCard({ isOpen, onClose, planHands, onAddPlan, onRemovePlan, playerBarHeight = 0 }: NMJLCardProps) {
+export function NMJLCard({ isOpen, onClose, planHands, onAddPlan, onRemovePlan, playerBarHeight = 0, panelTop = 0 }: NMJLCardProps) {
   const [expandedCategory, setExpandedCategory] = useState<string | null>(null);
   const [showTileKey, setShowTileKey] = useState(false);
 
   if (!isOpen) return null;
 
   return (
-    <div
-      className="fixed inset-x-0 top-0 z-50 flex items-start justify-center p-4 pt-8"
-      style={{
-        background: 'rgba(26,33,55,0.8)',
-        bottom: `${playerBarHeight}px`,
-      }}
-      onClick={onClose}
-    >
-      <div
-        className="rounded-lg w-full max-w-2xl flex flex-col"
-        style={{
-          background: C.cream,
-          maxHeight: '100%',
-          boxShadow: '0 8px 40px rgba(26,33,55,0.25)',
-        }}
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Header: Gather's navy bar, quiet legend */}
-        <div className="shrink-0 px-5 pt-3 pb-4 rounded-t-lg" style={{ background: C.navy }}>
-          <div className="flex items-center justify-between gap-3">
-            <div className="min-w-0">
-              <h2 style={{ fontFamily: "'Jost', sans-serif", fontWeight: 300, fontSize: 26, lineHeight: 1.2, color: C.cream }}>
-                NMJL Card
-              </h2>
-              <p style={{ fontFamily: "'Jost', sans-serif", fontSize: 14, color: '#d5a896', marginTop: 2 }}>
-                Practice hands
-              </p>
-            </div>
-            <button
-              onClick={onClose}
-              aria-label="Close card"
-              className="w-11 h-11 -mr-2 flex items-center justify-center rounded-full transition-colors hover:bg-[#fffaf0]/10 shrink-0"
-              style={{ color: C.cream, fontSize: 26, fontWeight: 300, lineHeight: 1 }}
-            >
-              &times;
-            </button>
-          </div>
-        </div>
-
+    <TablePanel title="NMJL Card" subtitle="Practice hands" closeLabel="Close card" onClose={onClose} top={panelTop} bottom={playerBarHeight}>
         {/* Categories */}
-        <div className="flex-1 overflow-y-auto px-4 py-4">
+        <div className="px-4 py-4">
           <div className="flex flex-wrap gap-x-4 gap-y-1 px-1 pb-3" style={{ fontFamily: "'Jost', sans-serif", fontSize: 13, color: C.warmGray }}>
             <LegendSwatch label="Suit 1" color={SUIT_COLORS.g} />
             <LegendSwatch label="Suit 2" color={SUIT_COLORS.r} />
@@ -741,8 +705,7 @@ export function NMJLCard({ isOpen, onClose, planHands, onAddPlan, onRemovePlan, 
             </p>
           </div>
         </div>
-      </div>
-    </div>
+    </TablePanel>
   );
 }
 

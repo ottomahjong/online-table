@@ -122,7 +122,7 @@ for (const persona of PERSONAS) {
       await page.getByRole('button', { name: 'NMJL Card', exact: true }).click();
       await expect(page.getByText('Singles & Pairs').first()).toBeVisible();
       await shot(page, persona.id, '07-card');
-      await page.mouse.click(5, 5);
+      await page.getByRole('button', { name: 'Close card' }).click();
       return { ok: true };
     });
 
