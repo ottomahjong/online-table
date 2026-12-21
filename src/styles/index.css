@@ -41,3 +41,34 @@ body {
   from { opacity: 0; transform: translateY(6px) scale(0.96); }
   to { opacity: 1; transform: none; }
 }
+
+/* OTTO system preview */
+body{font-family:Besley,Georgia,serif}
+h1,h2,h3,button,label,.font-sans{font-family:Jost,Futura,Arial,sans-serif}
+h1,h2{font-weight:300!important;text-wrap:balance}
+p{text-wrap:pretty}
+
+/* OTTO: pages fill the iPhone screen (svh first, then dvh where supported). */
+.otto-page{min-height:100svh;min-height:100dvh}
+
+/* Game table: a phone held sideways (touch, short and wide) gets a full-screen
+   note to turn upright instead of a cramped table. */
+.turn-upright { display: none; }
+@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+  .turn-upright {
+    display: flex; position: fixed; inset: 0; z-index: 1000;
+    flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+    padding: 24px; text-align: center; background: #1A2137;
+  }
+}
+
+/* Folds: no browser triangle; the row's › says it opens. */
+summary { list-style: none; }
+summary::-webkit-details-marker { display: none; }
+details[open] > summary .fold-caret { transform: rotate(90deg); }
+.help-fold[open] > summary .fold-caret { transform: rotate(180deg); }
+.fold-caret { transition: transform .2s ease; }
+
+/* Gather's button lettering for full-size buttons (52px gold and quiet):
+   Jost 700, 14px, spaced capitals. Small table controls stay Title Case. */
+.otto-btn { font-family: Jost, Futura, Arial, sans-serif !important; font-weight: 700 !important; font-size: 14px !important; letter-spacing: .16em !important; text-transform: uppercase !important; }

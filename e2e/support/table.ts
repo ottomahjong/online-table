@@ -52,6 +52,7 @@ export class Table {
   async start(opts: SetupOptions = {}) {
     await this.open(opts.timeScale ?? 0.02);
     const pick = async (row: string, label: string) => {
+      await this.openTableSettings();
       const group = this.page.locator('div.mb-5').filter({ has: this.page.locator('label', { hasText: new RegExp(`^${row}$`, 'i') }) });
       await group.getByRole('button', { name: label, exact: true }).click();
     };
@@ -60,6 +61,12 @@ export class Table {
     if (opts.skill) await pick('Bot Skill Level', opts.skill);
     await this.page.getByRole('button', { name: 'Start Game' }).click();
     await this.waitForState();
+  }
+
+  /** The setup choices fold under "Change table"; open them if closed. */
+  async openTableSettings() {
+    const fold = this.page.locator('details.table-settings');
+    if (await fold.getAttribute('open') === null) await fold.locator('summary').click();
   }
 
   async waitForState() {

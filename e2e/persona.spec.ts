@@ -62,6 +62,7 @@ for (const persona of PERSONAS) {
 
     if (persona.id === 'first-timer') {
       // Tips on, as a new player would choose.
+      await page.locator('details.table-settings').evaluate(d => { (d as HTMLDetailsElement).open = true; });
       await page.getByRole('switch', { name: 'New Player Tips' }).click();
     }
 
@@ -121,7 +122,7 @@ for (const persona of PERSONAS) {
       await page.getByRole('button', { name: 'NMJL Card', exact: true }).click();
       await expect(page.getByText('Singles & Pairs').first()).toBeVisible();
       await shot(page, persona.id, '07-card');
-      await page.mouse.click(5, 5);
+      await page.getByRole('button', { name: 'Close card' }).click();
       return { ok: true };
     });
 
@@ -147,6 +148,7 @@ for (const persona of PERSONAS) {
     await task(page, results, { task: 'My settings are remembered next visit', priority: 'P2', idealTaps: 1 }, async () => {
       await page.getByRole('button', { name: 'Menu', exact: true }).click();
       // Each persona changed at least one setting (tips, or the Dana run's defaults). Tips is the tell.
+      await page.locator('details.table-settings').evaluate(d => { (d as HTMLDetailsElement).open = true; });
       const kept = persona.id !== 'first-timer' || (await page.getByRole('switch', { name: 'New Player Tips' }).getAttribute('aria-checked')) === 'true';
       return { ok: kept, note: kept ? undefined : 'setup resets to defaults every visit' };
     });

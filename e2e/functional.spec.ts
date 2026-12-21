@@ -85,7 +85,7 @@ test.describe('functional', () => {
     // Add a hand to Plan A, then remove it from the plan bar.
     await openCard();
     await page.getByTitle('Add to your plan bar').first().click();
-    await page.mouse.click(5, 5);
+    await page.getByRole('button', { name: 'Close card' }).click();
     const removeFromBar = page.getByRole('button', { name: 'Remove Plan A' });
     await expect(removeFromBar).toBeVisible();
     const box = (await removeFromBar.boundingBox())!;
@@ -97,7 +97,7 @@ test.describe('functional', () => {
     await page.getByTitle('Add to your plan bar').first().click();
     await page.getByRole('button', { name: 'Remove from Plan A' }).click();
     await expect(page.getByRole('button', { name: 'Remove from Plan A' })).toHaveCount(0);
-    await page.mouse.click(5, 5);
+    await page.getByRole('button', { name: 'Close card' }).click();
     await expect(page.getByRole('button', { name: 'Remove Plan A' })).toHaveCount(0);
   });
 

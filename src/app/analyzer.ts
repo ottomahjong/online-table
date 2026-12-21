@@ -242,16 +242,16 @@ function buildCandidate(plan: RankedPlan, avail: Availability, racingKeys: Set<s
 
 function composeReasoning(c: CandidateHand): string {
   const parts: string[] = [];
-  if (c.missing === 0) parts.push('This hand is complete — declare Mahjong!');
+  if (c.missing === 0) parts.push('This hand is complete: declare Mahjong!');
   else parts.push(`${c.missing} tile${c.missing === 1 ? '' : 's'} away (${c.sectionName}, ${c.points} points).`);
   if (c.jokersUsable > 0) parts.push(`${c.jokersUsable} of your Jokers already have a home in it.`);
   if (c.pairsNeeded === 0 && c.pairsHeld > 0) {
-    parts.push(`Your pair${c.pairsHeld === 1 ? ' is' : 's are'} already in place — pairs can't use Jokers, so that's the hard part done.`);
+    parts.push(`Your pair${c.pairsHeld === 1 ? ' is' : 's are'} already in place: pairs can't use Jokers, so that's the hard part done.`);
   } else if (c.pairsNeeded > 0) {
     parts.push(`It still needs ${c.pairsNeeded} pair${c.pairsNeeded === 1 ? '' : 's'}, and a Joker can't fill a pair.`);
   }
   parts.push(c.concealed
-    ? 'Concealed (C): you must draw every tile yourself — you can only call a discard for Mahjong.'
+    ? 'Concealed (C): you must draw every tile yourself. You can only call a discard for Mahjong.'
     : 'Exposed (X): you can call discards to complete its pungs and kongs.');
   if (c.fading) parts.push('Fading: a tile it needs is nearly gone, or an opponent is collecting the same tiles.');
   return parts.join(' ');
@@ -387,7 +387,7 @@ function adviseTile(
     return {
       tileId: tile.id, tile, action: 'KEEP',
       reason: phase === 'charleston'
-        ? 'Jokers may never be passed in the Charleston — and you would not want to: they fill any pung, kong or quint.'
+        ? 'Jokers may never be passed in the Charleston. And you would not want to: they fill any pung, kong or quint.'
         : 'Keep your Jokers. They stand in for any tile in a pung, kong or quint, which makes them the most flexible tiles in your rack.',
       rationaleKey: 'joker-never-discard',
       contributesTo: top.map((_, i) => i),
@@ -404,7 +404,7 @@ function adviseTile(
     return blankTake
       ? {
         tileId: tile.id, tile, action: 'KEEP',
-        reason: `Trade this blank for the ${blankTake} in the discards — it brings your best hand closer.`,
+        reason: `Trade this blank for the ${blankTake} in the discards: it brings your best hand closer.`,
         rationaleKey: 'blank-trade', contributesTo: [],
       }
       : {
@@ -422,7 +422,7 @@ function adviseTile(
   if (inHeldPair) {
     return {
       tileId: tile.id, tile, action: 'KEEP',
-      reason: 'Hold this pair — pairs are the hardest piece to build, and a Joker can\'t complete one.',
+      reason: 'Hold this pair: pairs are the hardest piece to build, and a Joker can\'t complete one.',
       rationaleKey: 'pair-preservation', contributesTo,
     };
   }
@@ -444,7 +444,7 @@ function adviseTile(
     if (threat) {
       return {
         tileId: tile.id, tile, action: 'WATCH', danger: true,
-        reason: `${threat.name}'s exposures fit ${threat.likelyHands[0] ?? 'a hand'} — which can use this tile. Discard something safer if you can.`,
+        reason: `${threat.name}'s exposures fit ${threat.likelyHands[0] ?? 'a hand'}: which can use this tile. Discard something safer if you can.`,
         rationaleKey: 'defensive-discard', contributesTo,
       };
     }
@@ -452,7 +452,7 @@ function adviseTile(
       tileId: tile.id, tile, action: 'DISCARD',
       reason: phase === 'early'
         ? 'It doesn\'t fit any of your top hands. Safe to let go early.'
-        : 'It doesn\'t fit your top hands — letting it go makes room for tiles that do.',
+        : 'It doesn\'t fit your top hands. Letting it go makes room for tiles that do.',
       rationaleKey: 'discard-no-fit', contributesTo,
     };
   }
@@ -461,7 +461,7 @@ function adviseTile(
   if (drop >= 0.9) {
     return {
       tileId: tile.id, tile, action: 'KEEP',
-      reason: `Your plan needs it — it fits ${contributesTo.length === 1 ? 'your top hand' : `${contributesTo.length} of your top hands`}.`,
+      reason: `Your plan needs it: it fits ${contributesTo.length === 1 ? 'your top hand' : `${contributesTo.length} of your top hands`}.`,
       rationaleKey: 'tile-fits', contributesTo,
     };
   }
@@ -555,17 +555,17 @@ function composeTeachingNote(
   advice: TileAdvice[], handDead: boolean,
 ): string {
   if (handDead) {
-    return 'No line on the card fits your exposures with the tiles still out — your hand is dead. Switch to defense: discard tiles your opponents are unlikely to need.';
+    return 'No line on the card fits your exposures with the tiles still out. Your hand is dead. Switch to defense: discard tiles your opponents are unlikely to need.';
   }
-  if (top.length === 0) return 'No clear hand yet — keep your options open and let go of tiles that fit nothing.';
+  if (top.length === 0) return 'No clear hand yet: keep your options open and let go of tiles that fit nothing.';
   if (top[0].missing === 0) return `Your hand is complete: ${top[0].cardLine} (${top[0].points} points). Declare Mahjong!`;
 
   const noFit = advice.filter(a => a.action === 'PASS').length;
   if (phase === 'charleston' && noFit >= 3) {
-    return `${noFit} of your tiles fit none of your top hands. Pass those, and don't commit to one hand yet — the Charleston will show you what's coming.`;
+    return `${noFit} of your tiles fit none of your top hands. Pass those, and don't commit to one hand yet. The Charleston will show you what's coming.`;
   }
   if (quintPivot) {
-    return `You hold ${jokers} Jokers — enough to make a Quints hand realistic. Keep "${quintPivot.cardLine}" (${quintPivot.points} points) in mind as a switch.`;
+    return `You hold ${jokers} Jokers: enough to make a Quints hand realistic. Keep "${quintPivot.cardLine}" (${quintPivot.points} points) in mind as a switch.`;
   }
   if (top.length >= 2 && Math.abs(top[0].feasibility - top[1].feasibility) < 10) {
     const [a, b] = top;
@@ -573,7 +573,7 @@ function composeTeachingNote(
   }
   const lead = top[0];
   if (lead.pairsHeld > 0 && lead.pairsNeeded === 0) {
-    return `Your pairs for "${lead.cardLine}" are in place. Pairs can't use Jokers, so protect them — the rest can be filled with Jokers or called discards.`;
+    return `Your pairs for "${lead.cardLine}" are in place. Pairs can't use Jokers, so protect them. The rest can be filled with Jokers or called discards.`;
   }
   return `Your strongest line is "${lead.cardLine}" (${lead.sectionName}, ${lead.points} points), ${lead.missing} tiles away. Discard tiles it doesn't use.`;
 }
@@ -588,7 +588,7 @@ function composeWarnings(
     for (const [k, short] of lead.plan.progress.nonJokerShort) {
       const left = avail.unseen.get(k) ?? 0;
       if (left <= short + 1) {
-        warnings.push(`You need ${short} more ${tileKeyToLabel(k)} for ${lead.cardLine}, and only ${left} ${left === 1 ? 'is' : 'are'} still out — a Joker can't stand in.`);
+        warnings.push(`You need ${short} more ${tileKeyToLabel(k)} for ${lead.cardLine}, and only ${left} ${left === 1 ? 'is' : 'are'} still out: a Joker can't stand in.`);
       }
     }
   }
@@ -599,7 +599,7 @@ function composeWarnings(
     }
   }
   if (phase === 'end' && warnings.length === 0) {
-    warnings.push('Late in the game — check each discard against what your opponents have exposed.');
+    warnings.push('Late in the game: check each discard against what your opponents have exposed.');
   }
   return warnings;
 }
@@ -625,7 +625,7 @@ export function assessCall(game: GameState, playerIndex: number, size: CallGroup
   const after = rankPlans(sim.hand, [...player.exposures, sim.exposure], avail);
   const label = option.label;
   if (after.length === 0) {
-    return { size, fits: false, improves: false, message: `No hand on the card uses this ${label} with your tiles — calling it would leave your hand dead.` };
+    return { size, fits: false, improves: false, message: `No hand on the card uses this ${label} with your tiles: calling it would leave your hand dead.` };
   }
   const best = after[0];
   const improves = before.length === 0 || best.cost < before[0].cost - 0.5;
@@ -633,7 +633,7 @@ export function assessCall(game: GameState, playerIndex: number, size: CallGroup
   const missing = best.progress.missing;
   return {
     size, fits: true, improves,
-    message: `Fits "${best.pattern.label}" (${best.pattern.points} pts) — ${missing === 0 ? 'Mahjong!' : `${missing} tile${missing === 1 ? '' : 's'} away after the call`}.${improves ? '' : ' It doesn\'t bring you closer than you are now.'}${gaveUp}`,
+    message: `Fits "${best.pattern.label}" (${best.pattern.points} pts): ${missing === 0 ? 'Mahjong!' : `${missing} tile${missing === 1 ? '' : 's'} away after the call`}.${improves ? '' : ' It doesn\'t bring you closer than you are now.'}${gaveUp}`,
   };
 }
 
@@ -644,11 +644,11 @@ export function assessCall(game: GameState, playerIndex: number, size: CallGroup
 export const GLOSSARY: Record<string, { title: string; body: string }> = {
   'pair-preservation': {
     title: 'Pair Preservation',
-    body: 'A pair is two identical tiles. Jokers can never be used in a pair (or a single, or a run like NEWS or 2025), and you can\'t call a discard to make one — except for Mahjong. So the second tile of a pair is often the hardest tile to get. Protect the pairs your hand needs.',
+    body: 'A pair is two identical tiles. Jokers can never be used in a pair (or a single, or a run like NEWS or 2025), and you can\'t call a discard to make one. Except for Mahjong. So the second tile of a pair is often the hardest tile to get. Protect the pairs your hand needs.',
   },
   'joker-never-discard': {
     title: 'Jokers',
-    body: 'A Joker can stand in for any tile, but only in a pung, kong or quint (3, 4 or 5 identical tiles) — flowers and winds included. Never in a pair or single. Jokers may not be passed in the Charleston. On your turn you can trade a matching real tile for a Joker sitting in anyone\'s exposure.',
+    body: 'A Joker can stand in for any tile, but only in a pung, kong or quint (3, 4 or 5 identical tiles). Flowers and winds included. Never in a pair or single. Jokers may not be passed in the Charleston. On your turn you can trade a matching real tile for a Joker sitting in anyone\'s exposure.',
   },
   'flowers': {
     title: 'Flowers',
@@ -656,15 +656,15 @@ export const GLOSSARY: Record<string, { title: string; body: string }> = {
   },
   'white-dragon': {
     title: 'White Dragon (Soap)',
-    body: 'A 0 on the card is a White Dragon — for example the 0 in 2025. Used as a 0 it has no suit. As a dragon, White goes with Dots, Green with Bams and Red with Craks.',
+    body: 'A 0 on the card is a White Dragon. For example the 0 in 2025. Used as a 0 it has no suit. As a dragon, White goes with Dots, Green with Bams and Red with Craks.',
   },
   'charleston-aggressive': {
     title: 'The Charleston',
-    body: 'Everyone passes three tiles at once — right, across, left, then (if all agree) left, across, right — and finally an optional courtesy pass of 0–3 tiles with the player across. On the last pass of each Charleston you may "blind pass": pass along tiles coming to you without looking. Use the Charleston to clear tiles that fit nothing. Jokers may never be passed.',
+    body: 'Everyone passes three tiles at once. Right, across, left, then (if all agree) left, across, right. And finally an optional courtesy pass of 0–3 tiles with the player across. On the last pass of each Charleston you may "blind pass": pass along tiles coming to you without looking. Use the Charleston to clear tiles that fit nothing. Jokers may never be passed.',
   },
   'defensive-discard': {
     title: 'Reading Exposures',
-    body: 'An exposure tells you which lines on the card a player can still be making — exposures must match whole groups on one line. Late in the game, avoid discarding tiles those lines still need, even if it costs your own hand a little.',
+    body: 'An exposure tells you which lines on the card a player can still be making. Exposures must match whole groups on one line. Late in the game, avoid discarding tiles those lines still need, even if it costs your own hand a little.',
   },
   'discard-no-fit': {
     title: 'Discard What Doesn\'t Fit',
@@ -692,7 +692,7 @@ export const GLOSSARY: Record<string, { title: string; body: string }> = {
   },
   'dead-hand': {
     title: 'Dead Hand',
-    body: 'A hand is dead when no line on the card can be completed — usually because an exposure doesn\'t fit any remaining line, or the tiles you need are all gone. A dead hand can\'t win, so play to stop others instead.',
+    body: 'A hand is dead when no line on the card can be completed. Usually because an exposure doesn\'t fit any remaining line, or the tiles you need are all gone. A dead hand can\'t win, so play to stop others instead.',
   },
 };
 

@@ -1,24 +1,26 @@
 import React, { useState } from 'react';
+import { PRESSED, QUIET, DISABLED } from '../otto';
 import { TileKey } from './TileKey';
+import { TablePanel } from './TablePanel';
 
 // ─── Theme Colors ──────────────────────────────────────────
 const C = {
-  navy: '#1B2A4A',
-  terracotta: '#B5704F',
-  green: '#2D6A4F',
-  cream: '#FFFDF7',
-  warmGray: '#6B5E4F',
-  lightCream: '#F5F0E6',
-  sage: '#8B9D83',
+  navy: '#1a2137',
+  terracotta: '#af6b4f',
+  green: '#163224',
+  cream: '#fffaf0',
+  warmGray: '#694131',
+  lightCream: '#f5eddf',
+  sage: '#694131',
 };
 
 // Suit display colors (matching NMJL card convention)
 export const SUIT_COLORS = {
-  g: '#2D6A4F',   // green suit
-  r: '#C0392B',   // red suit
-  b: '#2E5090',   // blue suit
-  n: '#1B2A4A',   // neutral (flowers, winds, dragons, default)
-  o: '#8B9D83',   // operator (+, =)
+  g: '#163224',   // green suit
+  r: '#694131',   // red suit
+  b: '#1a2137',   // blue suit
+  n: '#1a2137',   // neutral (flowers, winds, dragons, default)
+  o: '#694131',   // operator (+, =)
 };
 
 // ─── Data Types ────────────────────────────────────────────
@@ -26,10 +28,10 @@ type TC = 'g' | 'r' | 'b' | 'n' | 'o';
 
 // Suit background tints for token chips
 const SUIT_BG: Record<TC, { bg: string; border: string }> = {
-  g: { bg: '#E8F0EC', border: 'rgba(45,106,79,0.2)' },
-  r: { bg: '#F5E8E6', border: 'rgba(192,57,43,0.2)' },
-  b: { bg: '#E8EDF5', border: 'rgba(46,80,144,0.2)' },
-  n: { bg: '#F5F0E6', border: 'rgba(27,42,74,0.12)' },
+  g: { bg: 'rgba(22,50,36,0.10)', border: 'rgba(22,50,36,0.2)' },
+  r: { bg: 'rgba(213,168,150,0.35)', border: 'rgba(105,65,49,0.2)' },
+  b: { bg: 'rgba(26,33,55,0.08)', border: 'rgba(26,33,55,0.2)' },
+  n: { bg: '#f5eddf', border: 'rgba(26,33,55,0.12)' },
   o: { bg: 'transparent', border: 'transparent' },
 };
 
@@ -342,7 +344,7 @@ function TokenSpan({ tok, size = 'normal' }: { tok: Tok; size?: 'normal' | 'comp
       <span
         style={{
           color: SUIT_COLORS.o,
-          fontSize: size === 'compact' ? '0.45rem' : '0.6rem',
+          fontSize: '0.75rem',
           fontWeight: 600,
           fontFamily: "'Jost', sans-serif",
           padding: '0 1px',
@@ -359,18 +361,18 @@ function TokenSpan({ tok, size = 'normal' }: { tok: Tok; size?: 'normal' | 'comp
 
   // Flowers get a special warm tint
   if (/^F+$/.test(tok.t)) {
-    bg = '#EDE3D4';
-    borderColor = 'rgba(181,112,79,0.2)';
+    bg = '#e9dac2';
+    borderColor = 'rgba(175,107,79,0.2)';
   }
   // Winds get a cool blue-gray tint
   else if (/^[NEWS]+$/.test(tok.t)) {
-    bg = '#E3EBF5';
-    borderColor = 'rgba(27,42,74,0.12)';
+    bg = '#e9d8c4';
+    borderColor = 'rgba(26,33,55,0.12)';
   }
   // Dragons: use suit color if colored, otherwise default green tint
   else if (/^D+$/.test(tok.t) && tok.c === 'n') {
-    bg = '#E0EDE6';
-    borderColor = 'rgba(45,106,79,0.2)';
+    bg = '#e9dac2';
+    borderColor = 'rgba(22,50,36,0.2)';
   }
 
   const isCompact = size === 'compact';
@@ -386,8 +388,8 @@ function TokenSpan({ tok, size = 'normal' }: { tok: Tok; size?: 'normal' | 'comp
         border: `1px solid ${borderColor}`,
         fontFamily: "'Jost', sans-serif",
         fontWeight: 700,
-        fontSize: isCompact ? '0.5rem' : '0.68rem',
-        letterSpacing: '0.04em',
+        fontSize: '0.75rem',
+
         lineHeight: isCompact ? 1.3 : 1.5,
       }}
     >
@@ -416,7 +418,7 @@ function PatternDisplay({ patterns }: { patterns: HandPattern[] }) {
             <span
               style={{
                 color: C.sage,
-                fontSize: '0.55rem',
+                fontSize: '0.75rem',
                 fontWeight: 600,
                 fontStyle: 'italic',
                 marginRight: 2,
@@ -460,7 +462,7 @@ export function PatternDisplayCompact({ pattern, colorPattern }: { pattern: stri
                 <span
                   style={{
                     color: C.sage,
-                    fontSize: '0.4rem',
+                    fontSize: '0.75rem',
                     fontWeight: 600,
                     fontStyle: 'italic',
                     marginRight: 2,
@@ -492,8 +494,8 @@ export function PatternDisplayCompact({ pattern, colorPattern }: { pattern: stri
             color: C.navy,
             fontFamily: "'Jost', sans-serif",
             fontWeight: 700,
-            fontSize: '0.5rem',
-            letterSpacing: '0.03em',
+            fontSize: '0.75rem',
+
             border: `1px solid ${C.navy}15`,
           }}
         >
@@ -506,15 +508,15 @@ export function PatternDisplayCompact({ pattern, colorPattern }: { pattern: stri
 
 // ─── Section accent colors ─────────────────────────────────
 const SECTION_ACCENTS: Record<string, string> = {
-  '2025': '#B5704F',
-  '2468': '#2E5090',
-  'Any Like Numbers': '#7B5EA7',
-  'Quints': '#C0392B',
-  'Consecutive Run': '#2D6A4F',
-  '13579': '#B5704F',
-  'Winds & Dragons': '#1B2A4A',
-  '369': '#2E5090',
-  'Singles & Pairs': '#7B5EA7',
+  '2025': '#af6b4f',
+  '2468': '#1a2137',
+  'Any Like Numbers': '#c08a5c',
+  'Quints': '#694131',
+  'Consecutive Run': '#163224',
+  '13579': '#af6b4f',
+  'Winds & Dragons': '#1a2137',
+  '369': '#1a2137',
+  'Singles & Pairs': '#c08a5c',
 };
 
 // ─── Main Card Component ───────────────────────────────────
@@ -527,131 +529,38 @@ interface NMJLCardProps {
   /** Takes a hand back off the plan bar, by its slot (0 = A). */
   onRemovePlan?: (slot: number) => void;
   playerBarHeight?: number;
+  panelTop?: number;
 }
 
-export function NMJLCard({ isOpen, onClose, planHands, onAddPlan, onRemovePlan, playerBarHeight = 0 }: NMJLCardProps) {
+export function NMJLCard({ isOpen, onClose, planHands, onAddPlan, onRemovePlan, playerBarHeight = 0, panelTop = 0 }: NMJLCardProps) {
   const [expandedCategory, setExpandedCategory] = useState<string | null>(null);
   const [showTileKey, setShowTileKey] = useState(false);
 
   if (!isOpen) return null;
 
   return (
-    <div
-      className="fixed inset-x-0 top-0 z-50 flex items-start justify-center p-4 pt-8"
-      style={{
-        background: 'rgba(27,42,74,0.8)',
-        bottom: `${playerBarHeight}px`,
-      }}
-      onClick={onClose}
-    >
-      <div
-        className="rounded-lg w-full max-w-2xl flex flex-col"
-        style={{
-          background: C.cream,
-          maxHeight: '100%',
-          boxShadow: '0 8px 40px rgba(27,42,74,0.25)',
-        }}
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Header */}
-        <div
-          className="shrink-0 px-6 py-4 rounded-t-lg"
-          style={{
-            background: `linear-gradient(135deg, ${C.navy} 0%, #243556 100%)`,
-            borderBottom: `3px solid ${C.terracotta}`,
-          }}
-        >
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <svg width="24" height="24" viewBox="0 0 28 28" fill="none" className="hidden sm:block shrink-0">
-                <path d="M14 0L16.5 10.5L28 14L16.5 17.5L14 28L11.5 17.5L0 14L11.5 10.5Z" fill={C.terracotta} />
-              </svg>
-              <div>
-                <h2
-                  className="tracking-[0.08em] sm:tracking-[0.12em] uppercase text-[0.95rem] sm:text-[1.15rem] whitespace-nowrap"
-                  style={{
-                    fontFamily: "'Jost', sans-serif",
-                    color: C.cream,
-                    fontWeight: 700,
-                  }}
-                >
-                  NMJL Card Reference
-                </h2>
-                <p
-                  style={{
-                    color: 'rgba(255,253,247,0.5)',
-                    fontSize: '0.65rem',
-                    letterSpacing: '0.15em',
-                    marginTop: 2,
-                  }}
-                >
-                  PRACTICE HANDS
-                </p>
-              </div>
-            </div>
-            <button
-              onClick={onClose}
-              className="w-8 h-8 flex items-center justify-center rounded-full transition-colors hover:bg-white/10"
-              style={{ color: C.cream, fontSize: '1.25rem' }}
-            >
-              &times;
-            </button>
-          </div>
-
-          {/* Legend */}
-          <div className="flex flex-wrap gap-2 mt-3 pt-3" style={{ borderTop: '1px solid rgba(255,253,247,0.1)' }}>
+    <TablePanel title="NMJL Card" subtitle="Practice hands" closeLabel="Close card" onClose={onClose} top={panelTop} bottom={playerBarHeight}>
+        {/* Categories */}
+        <div className="px-4 py-4">
+          <div className="flex flex-wrap gap-x-4 gap-y-1 px-1 pb-3" style={{ fontFamily: "'Jost', sans-serif", fontSize: 13, color: C.warmGray }}>
             <LegendSwatch label="Suit 1" color={SUIT_COLORS.g} />
             <LegendSwatch label="Suit 2" color={SUIT_COLORS.r} />
             <LegendSwatch label="Suit 3" color={SUIT_COLORS.b} />
-            <span
-              className="flex items-center gap-1 px-2 py-0.5 rounded"
-              style={{
-                background: 'rgba(255,253,247,0.08)',
-                fontSize: '0.6rem',
-                color: 'rgba(255,253,247,0.6)',
-              }}
-            >
-              <span
-                className="inline-block w-2 h-2 rounded-full"
-                style={{ background: C.terracotta }}
-              />
-              C = Concealed Only
-            </span>
-            <span
-              className="flex items-center gap-1 px-2 py-0.5 rounded"
-              style={{
-                background: 'rgba(255,253,247,0.08)',
-                fontSize: '0.6rem',
-                color: 'rgba(255,253,247,0.6)',
-              }}
-            >
-              Same color = same suit
-            </span>
+            <span>C = concealed only</span>
+            <span>Same color = same suit</span>
           </div>
-        </div>
-
-        {/* Categories */}
-        <div className="flex-1 overflow-y-auto px-4 py-3">
           {/* Tile Key */}
           <div className="mb-2">
             <button
               onClick={() => setShowTileKey(v => !v)}
               aria-expanded={showTileKey}
-              className="w-full flex items-center justify-between px-4 py-2.5 rounded-md transition-colors"
-              style={{
-                background: showTileKey ? `linear-gradient(90deg, ${C.navy}, #2a3d5e)` : C.lightCream,
-                color: showTileKey ? C.cream : C.navy,
-                border: `1px solid ${showTileKey ? C.navy : 'rgba(27,42,74,0.08)'}`,
-              }}
+              className="w-full flex items-center justify-between gap-4 px-4 min-h-[52px] rounded-[8px] transition-colors hover:bg-[#1a2137]/[0.04]"
+              style={{ background: C.cream }}
             >
-              <div className="flex items-center gap-2">
-                <span className="w-1 h-5 rounded-full" style={{ background: C.terracotta }} />
-                <span style={{ fontFamily: "'Jost', sans-serif", fontWeight: 700, fontSize: '0.85rem', letterSpacing: '0.08em' }}>
-                  Tile Key
-                </span>
-              </div>
-              <span style={{ fontSize: '0.6rem', color: showTileKey ? 'rgba(255,253,247,0.5)' : C.sage, letterSpacing: '0.1em' }}>
-                {showTileKey ? 'HIDE' : 'WHICH TILE IS WHICH'}
+              <span style={{ fontFamily: "'Besley', serif", fontSize: 16, color: C.navy }}>Tile key</span>
+              <span className="flex items-center gap-2" style={{ fontFamily: "'Besley', serif", fontSize: 14, color: C.warmGray, whiteSpace: 'nowrap' }}>
+                {showTileKey ? 'Hide' : 'Which tile is which'}
+                <Chevron open={showTileKey} />
               </span>
             </button>
             {showTileKey && (
@@ -666,63 +575,21 @@ export function NMJLCard({ isOpen, onClose, planHands, onAddPlan, onRemovePlan, 
             const accent = SECTION_ACCENTS[section.name] || C.navy;
 
             return (
-              <div key={section.name} className="mb-2">
+              <div key={section.name} className="mb-1">
                 <button
                   onClick={() => setExpandedCategory(isExpanded ? null : section.name)}
-                  className="w-full flex items-center justify-between px-4 py-2.5 rounded-md transition-colors"
-                  style={{
-                    background: isExpanded
-                      ? `linear-gradient(90deg, ${C.navy}, #2a3d5e)`
-                      : C.lightCream,
-                    color: isExpanded ? C.cream : C.navy,
-                    border: `1px solid ${isExpanded ? C.navy : 'rgba(27,42,74,0.08)'}`,
-                  }}
+                  aria-expanded={isExpanded}
+                  className="w-full flex items-center justify-between gap-4 px-4 min-h-[52px] rounded-[8px] transition-colors hover:bg-[#1a2137]/[0.04]"
+                  style={{ background: C.cream }}
                 >
-                  <div className="flex items-center gap-2">
-                    <span
-                      className="w-1 h-5 rounded-full"
-                      style={{ background: isExpanded ? C.terracotta : accent, opacity: isExpanded ? 1 : 0.6 }}
-                    />
-                    <span
-                      style={{
-                        fontFamily: "'Jost', sans-serif",
-                        fontWeight: 700,
-                        fontSize: '0.85rem',
-                        letterSpacing: '0.08em',
-                      }}
-                    >
-                      {section.name}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span
-                      style={{
-                        fontSize: '0.6rem',
-                        color: isExpanded ? 'rgba(255,253,247,0.5)' : C.sage,
-                        letterSpacing: '0.1em',
-                      }}
-                    >
-                      {section.hands.length} HANDS
-                    </span>
-                    <svg
-                      width="12"
-                      height="12"
-                      viewBox="0 0 12 12"
-                      fill="none"
-                      style={{
-                        transform: isExpanded ? 'rotate(180deg)' : 'rotate(0deg)',
-                        transition: 'transform 0.2s ease',
-                      }}
-                    >
-                      <path
-                        d="M3 4.5L6 7.5L9 4.5"
-                        stroke={isExpanded ? C.cream : C.navy}
-                        strokeWidth="1.5"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
-                  </div>
+                  <span className="flex items-center gap-2.5 min-w-0" style={{ fontFamily: "'Besley', serif", fontSize: 16, color: C.navy }}>
+                    <span aria-hidden="true" className="w-2 h-2 rounded-full shrink-0" style={{ background: accent }} />
+                    <span className="truncate">{section.name}</span>
+                  </span>
+                  <span className="flex items-center gap-2 shrink-0" style={{ fontFamily: "'Besley', serif", fontSize: 14, color: C.warmGray, whiteSpace: 'nowrap' }}>
+                    {section.hands.length} hands
+                    <Chevron open={isExpanded} />
+                  </span>
                 </button>
 
                 {isExpanded && (
@@ -743,10 +610,7 @@ export function NMJLCard({ isOpen, onClose, planHands, onAddPlan, onRemovePlan, 
                           key={hi}
                           className="flex flex-col gap-1.5 p-3 rounded-md"
                           style={{
-                            background: isAlreadyPlanned ? '#F0EDE4' : C.cream,
-                            border: isAlreadyPlanned
-                              ? `1.5px solid ${C.terracotta}40`
-                              : '1px solid rgba(27,42,74,0.06)',
+                            background: isAlreadyPlanned ? 'rgba(213,168,150,0.28)' : 'rgba(255,250,240,0.6)',
                           }}
                         >
                           <div className="flex items-start justify-between gap-2">
@@ -756,40 +620,18 @@ export function NMJLCard({ isOpen, onClose, planHands, onAddPlan, onRemovePlan, 
                                 <span
                                   className="px-1.5 py-0.5 rounded"
                                   style={{
-                                    background: 'rgba(181,112,79,0.12)',
-                                    color: C.terracotta,
-                                    fontSize: '0.55rem',
+                                    background: 'rgba(175,107,79,0.12)',
+                                    color: '#694131',
+                                    fontSize: '0.75rem',
                                     fontWeight: 700,
-                                    letterSpacing: '0.1em',
+
                                   }}
                                 >
                                   C
                                 </span>
                               )}
-                              {!hand.concealed && (
-                                <span
-                                  className="px-1.5 py-0.5 rounded"
-                                  style={{
-                                    background: 'rgba(27,42,74,0.06)',
-                                    color: C.sage,
-                                    fontSize: '0.55rem',
-                                    fontWeight: 700,
-                                    letterSpacing: '0.1em',
-                                  }}
-                                >
-                                  X
-                                </span>
-                              )}
-                              <span
-                                className="px-2 py-0.5 rounded"
-                                style={{
-                                  background: `linear-gradient(135deg, ${C.green}, #3A7D5F)`,
-                                  color: C.cream,
-                                  fontSize: '0.65rem',
-                                  fontWeight: 700,
-                                }}
-                              >
-                                {hand.points}pt
+                              <span style={{ fontFamily: "'Jost', sans-serif", fontSize: 13, color: C.navy, whiteSpace: 'nowrap' }}>
+                                {hand.points} pts
                               </span>
                               {isAlreadyPlanned ? (
                                 // Tap the badge to take the hand back off the plan bar.
@@ -799,14 +641,8 @@ export function NMJLCard({ isOpen, onClose, planHands, onAddPlan, onRemovePlan, 
                                     if (slot >= 0) onRemovePlan?.(slot);
                                   }}
                                   disabled={!onRemovePlan}
-                                  className="px-1.5 py-0.5 min-h-[24px] rounded flex items-center gap-1"
-                                  style={{
-                                    background: C.terracotta,
-                                    color: C.cream,
-                                    fontSize: '0.55rem',
-                                    fontWeight: 700,
-                                    letterSpacing: '0.05em',
-                                  }}
+                                  className="px-3 min-h-[44px] rounded-[8px] flex items-center gap-1.5"
+                                  style={{ ...PRESSED, fontSize: '0.875rem' }}
                                   title={`Remove from Plan ${planSlotLabel}`}
                                   aria-label={`Remove from Plan ${planSlotLabel}`}
                                 >
@@ -828,16 +664,8 @@ export function NMJLCard({ isOpen, onClose, planHands, onAddPlan, onRemovePlan, 
                                     }
                                   }}
                                   disabled={!slotsAvailable}
-                                  className="px-2 py-0.5 min-h-[24px] rounded transition-all"
-                                  style={{
-                                    background: slotsAvailable ? C.navy : 'rgba(27,42,74,0.1)',
-                                    color: slotsAvailable ? C.cream : C.sage,
-                                    fontSize: '0.55rem',
-                                    fontWeight: 600,
-                                    letterSpacing: '0.05em',
-                                    cursor: slotsAvailable ? 'pointer' : 'default',
-                                    opacity: slotsAvailable ? 1 : 0.5,
-                                  }}
+                                  className="px-3 min-h-[44px] rounded-[8px] transition-[filter] hover:brightness-[0.97]"
+                                  style={{ ...(slotsAvailable ? QUIET : DISABLED), fontSize: '0.875rem' }}
                                   title={slotsAvailable ? 'Add to your plan bar' : 'All 3 plan slots are full'}
                                 >
                                   + Plan
@@ -849,8 +677,9 @@ export function NMJLCard({ isOpen, onClose, planHands, onAddPlan, onRemovePlan, 
                             <p
                               style={{
                                 color: C.warmGray,
-                                fontSize: '0.7rem',
-                                lineHeight: 1.4,
+                                fontFamily: "'Besley', serif",
+                                fontSize: 13,
+                                lineHeight: 1.45,
                               }}
                             >
                               {hand.desc}
@@ -867,21 +696,16 @@ export function NMJLCard({ isOpen, onClose, planHands, onAddPlan, onRemovePlan, 
 
           {/* Footer note */}
           <div
-            className="mt-4 mb-2 p-3 rounded-md text-center"
-            style={{
-              background: C.lightCream,
-              border: '1px solid rgba(27,42,74,0.06)',
-            }}
+            className="mt-5 mb-2 px-2 text-center"
           >
-            <p style={{ color: C.sage, fontSize: '0.65rem', lineHeight: 1.6 }}>
+            <p style={{ color: C.sage, fontFamily: "'Besley', serif", fontSize: 13, lineHeight: 1.55 }}>
               These are practice reference hands inspired by NMJL patterns.
               <br />
               For official play, refer to the current year's official NMJL card.
             </p>
           </div>
         </div>
-      </div>
-    </div>
+    </TablePanel>
   );
 }
 
@@ -889,19 +713,18 @@ export function NMJLCard({ isOpen, onClose, planHands, onAddPlan, onRemovePlan, 
 
 function LegendSwatch({ label, color }: { label: string; color: string }) {
   return (
-    <span
-      className="flex items-center gap-1.5 px-2 py-0.5 rounded"
-      style={{
-        background: 'rgba(255,253,247,0.08)',
-        fontSize: '0.6rem',
-        color: 'rgba(255,253,247,0.6)',
-      }}
-    >
-      <span
-        className="inline-block w-3 h-2 rounded-sm"
-        style={{ background: color }}
-      />
+    <span className="flex items-center gap-1.5">
+      <span className="inline-block w-3 h-3 rounded-sm" style={{ background: color }} />
       {label}
     </span>
+  );
+}
+
+function Chevron({ open }: { open: boolean }) {
+  return (
+    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"
+      style={{ transform: open ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s ease' }}>
+      <path d="M3 4.5L6 7.5L9 4.5" stroke="#694131" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   );
 }

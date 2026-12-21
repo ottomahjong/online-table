@@ -54,6 +54,8 @@ export interface GameConfig {
   blankCount?: 0 | 2 | 4 | 6 | 8;
   botSkillLevel: 1 | 2 | 3 | 4 | 5;
   tipsEnabled: boolean;
+  /** Coached game: notes point at the control to use the first time each moment comes up. */
+  coach?: boolean;
 }
 
 export type GamePhase = 'setup' | 'dealing' | 'playing' | 'charleston' | 'gameOver';

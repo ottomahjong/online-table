@@ -1,26 +1,29 @@
+import { QUIET } from '../otto';
+import { TablePanel } from './TablePanel';
 import React, { useState, useMemo } from 'react';
-import { X, ChevronDown, ChevronRight, Lightbulb, AlertTriangle, BookOpen } from 'lucide-react';
+import { X, ChevronDown, ChevronRight, AlertTriangle, BookOpen } from 'lucide-react';
 import { GameState } from '../types';
 import { PatternDisplayCompact, SUIT_COLORS, type PlanHand } from './NMJLCard';
 import { analyze, GLOSSARY, type AnalysisResult, type TileAction, type CandidateHand, type TileAdvice } from '../analyzer';
 
 const C = {
-  navy: '#1B2A4A',
-  cream: '#FFFDF7',
-  lightCream: '#F5F0E6',
-  terracotta: '#B5704F',
-  green: '#2D6A4F',
-  red: '#C4453E',
-  gold: '#D4A574',
-  warmGray: '#6B5E4F',
-  sage: '#8B9D83',
+  navy: '#1a2137',
+  cream: '#fffaf0',
+  lightCream: '#f5eddf',
+  terracotta: '#af6b4f',
+  green: '#163224',
+  red: '#694131',
+  gold: '#d4a074',
+  warmGray: '#694131',
+  sage: '#694131',
 };
 
 const ACTION_STYLES: Record<TileAction, { bg: string; fg: string; label: string }> = {
-  KEEP:    { bg: '#2D6A4F', fg: '#FFFDF7', label: 'KEEP' },
-  DISCARD: { bg: '#C4453E', fg: '#FFFDF7', label: 'DISCARD' },
-  PASS:    { bg: '#B5704F', fg: '#FFFDF7', label: 'PASS' },
-  WATCH:   { bg: '#D4A574', fg: '#1B2A4A', label: 'WATCH' },
+  KEEP:    { bg: '#163224', fg: '#fffaf0', label: 'Keep' },
+  DISCARD: { bg: '#694131', fg: '#fffaf0', label: 'Discard' },
+  // Paper on bronze fails contrast (4.0:1), so Pass uses the tint with navy text.
+  PASS:    { bg: '#d5a896', fg: '#1a2137', label: 'Pass' },
+  WATCH:   { bg: '#d4a074', fg: '#1a2137', label: 'Watch' },
 };
 
 interface AnalyzePanelProps {
@@ -32,11 +35,12 @@ interface AnalyzePanelProps {
   onTileHover?: (tileId: string | null) => void;
   /** Height of the player's bar, so the phone sheet stops above the rack. */
   playerBarHeight?: number;
+  panelTop?: number;
   planHands?: (PlanHand | null)[];
   onAddPlan?: (hand: Omit<PlanHand, 'planLabel'>) => void;
 }
 
-export function AnalyzePanel({ open, game, playerIndex, rack = 1, onClose, onTileHover, playerBarHeight = 0, planHands = [], onAddPlan }: AnalyzePanelProps) {
+export function AnalyzePanel({ open, game, playerIndex, rack = 1, onClose, onTileHover, playerBarHeight = 0, panelTop = 0, planHands = [], onAddPlan }: AnalyzePanelProps) {
   const [beginnerMode, setBeginnerMode] = useState(true);
   const [openCandidates, setOpenCandidates] = useState(true);
   const [openAdvice, setOpenAdvice] = useState(true);
@@ -56,83 +60,46 @@ export function AnalyzePanel({ open, game, playerIndex, rack = 1, onClose, onTil
   if (!open) return null;
 
   return (
-    <div
-      // Phones: a sheet between the top bar and the player's bar, so the rack and
-      // controls stay visible. Wider screens: a side panel.
-      className="fixed z-50 flex flex-col inset-x-0 top-12 bottom-[var(--analyze-bottom)] border-t-[3px] sm:inset-x-auto sm:right-0 sm:top-0 sm:bottom-0 sm:w-[420px] sm:border-t-0 sm:border-l-[3px]"
-      style={{
-        ['--analyze-bottom' as string]: `${playerBarHeight}px`,
-        background: C.cream,
-        borderColor: C.terracotta,
-        boxShadow: '0 0 32px rgba(0,0,0,0.25)',
-        fontFamily: "'Jost', sans-serif",
-      } as React.CSSProperties}
+    <TablePanel
+      title="Analyze"
+      subtitle={result?.phase}
+      onClose={onClose}
+      top={panelTop}
+      bottom={playerBarHeight}
       onMouseLeave={() => onTileHover?.(null)}
-    >
-      {/* Header */}
-      <div
-        className="flex items-center justify-between px-4 py-2 shrink-0"
-        style={{ borderBottom: `1px solid rgba(27,42,74,0.1)`, background: C.lightCream }}
-      >
-        <div className="flex items-center gap-2">
-          <Lightbulb size={16} style={{ color: C.terracotta }} />
-          <span style={{ color: C.navy, fontWeight: 700, letterSpacing: '0.08em', fontSize: '0.85rem' }}>
-            ANALYZE
+      right={
+          <button
+          onClick={() => setBeginnerMode(!beginnerMode)}
+          role="switch"
+          aria-checked={beginnerMode}
+          className="flex items-center gap-2 px-2 min-h-[44px] rounded-[8px] transition-colors hover:bg-[#fffaf0]/10"
+          style={{ color: C.cream, fontSize: 14 }}
+          title="Toggle beginner explanations"
+        >
+          <span aria-hidden="true" className="relative inline-block w-8 h-[18px] rounded-full transition-colors" style={{ background: beginnerMode ? '#d5a896' : 'rgba(255,250,240,0.25)' }}>
+            <span className="absolute top-[2px] w-[14px] h-[14px] rounded-full transition-all" style={{ left: beginnerMode ? 16 : 2, background: C.cream }} />
           </span>
-          {result && (
-            <span
-              className="ml-2 px-2 py-0.5 rounded uppercase tracking-wider"
-              style={{
-                background: 'rgba(45,106,79,0.12)',
-                color: C.green,
-                fontSize: '0.55rem',
-                fontWeight: 700,
-              }}
-            >
-              {result.phase}
-            </span>
-          )}
-        </div>
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => setBeginnerMode(!beginnerMode)}
-            className="px-2 py-0.5 rounded uppercase tracking-wider transition-colors"
-            style={{
-              background: beginnerMode ? C.green : 'transparent',
-              color: beginnerMode ? C.cream : C.warmGray,
-              fontSize: '0.55rem',
-              fontWeight: 600,
-              border: `1px solid ${beginnerMode ? C.green : 'rgba(27,42,74,0.18)'}`,
-            }}
-            title="Toggle beginner explanations"
-          >
-            Beginner
-          </button>
-          <button
-            onClick={onClose}
-            className="p-1 rounded transition-colors hover:bg-black/5"
-            style={{ color: C.warmGray }}
-            aria-label="Close"
-          >
-            <X size={16} />
-          </button>
-        </div>
-      </div>
-
+          Beginner
+        </button>
+      }
+      overlay={glossaryKey && GLOSSARY[glossaryKey] ? (
+        <GlossaryModal item={GLOSSARY[glossaryKey]} onClose={() => setGlossaryKey(null)} />
+      ) : null}
+    >
       {/* Body */}
-      <div className="flex-1 overflow-y-auto">
+      <div>
         {!result ? (
-          <div className="p-4 text-center" style={{ color: C.warmGray, fontSize: '0.75rem' }}>
+          <div className="p-4 text-center" style={{ color: C.warmGray, fontSize: 13 }}>
             No analysis available.
           </div>
         ) : (
           <>
             {result.handDead && (
-              <div className="mx-4 mt-3 px-3 py-2 rounded flex items-start gap-2" style={{ background: 'rgba(196,69,62,0.1)', border: `1px solid ${C.red}55` }}>
+              <div className="mx-4 mt-3 px-3 py-2 rounded flex items-start gap-2" style={{ background: 'rgba(105,65,49,0.1)', }}>
                 <AlertTriangle size={13} style={{ color: C.red, marginTop: 1 }} />
-                <span style={{ fontSize: '0.72rem', color: C.navy, lineHeight: 1.4 }}>
-                  Dead hand — no line on the card can still be completed.{' '}
-                  <button onClick={() => setGlossaryKey('dead-hand')} className="underline" style={{ color: C.terracotta }}>Why?</button>
+                <span style={{ fontSize: 13, color: C.navy, lineHeight: 1.4 }}>
+                  Dead hand: no line on the card can still be completed.{' '}
+                  <button onClick={() => setGlossaryKey('dead-hand')} className="underline" style={{ color: '#694131' }}>Why?</button>
                 </span>
               </div>
             )}
@@ -143,7 +110,7 @@ export function AnalyzePanel({ open, game, playerIndex, rack = 1, onClose, onTil
               accent={C.terracotta}
               defaultOpen={true}
             >
-              <p style={{ fontSize: '0.78rem', lineHeight: 1.45, color: C.navy }}>
+              <p style={{ fontSize: 13, lineHeight: 1.45, color: C.navy }}>
                 {result.teachingNote}
               </p>
             </Section>
@@ -156,7 +123,7 @@ export function AnalyzePanel({ open, game, playerIndex, rack = 1, onClose, onTil
               onToggle={() => setOpenCandidates(!openCandidates)}
             >
               {result.topCandidates.length === 0 ? (
-                <p style={{ fontSize: '0.75rem', color: C.warmGray }}>
+                <p style={{ fontSize: 13, color: C.warmGray }}>
                   No clear candidates yet. Focus on releasing tiles that fit no section.
                 </p>
               ) : (
@@ -209,10 +176,10 @@ export function AnalyzePanel({ open, game, playerIndex, rack = 1, onClose, onTil
                     <li
                       key={i}
                       className="flex items-start gap-2 px-2 py-1 rounded"
-                      style={{ background: 'rgba(196,69,62,0.08)' }}
+                      style={{ background: 'rgba(105,65,49,0.08)' }}
                     >
                       <AlertTriangle size={12} style={{ color: C.red, marginTop: 2 }} />
-                      <span style={{ fontSize: '0.72rem', color: C.navy, lineHeight: 1.4 }}>{w}</span>
+                      <span style={{ fontSize: 13, color: C.navy, lineHeight: 1.4 }}>{w}</span>
                     </li>
                   ))}
                 </ul>
@@ -221,15 +188,7 @@ export function AnalyzePanel({ open, game, playerIndex, rack = 1, onClose, onTil
           </>
         )}
       </div>
-
-      {/* Glossary modal */}
-      {glossaryKey && GLOSSARY[glossaryKey] && (
-        <GlossaryModal
-          item={GLOSSARY[glossaryKey]}
-          onClose={() => setGlossaryKey(null)}
-        />
-      )}
-    </div>
+    </TablePanel>
   );
 }
 
@@ -252,17 +211,15 @@ function Section({
   const open = isOpen ?? internalOpen;
   const toggle = onToggle ?? (() => setInternalOpen(!internalOpen));
   return (
-    <div className="border-b" style={{ borderColor: 'rgba(27,42,74,0.06)' }}>
+    <div className="border-b" style={{ borderColor: 'rgba(26,33,55,0.08)' }}>
       <button
         onClick={toggle}
-        className="w-full flex items-center justify-between px-4 py-2 hover:bg-black/3 transition-colors"
+        className="w-full flex items-center justify-between px-4 min-h-[44px] hover:bg-[#1a2137]/[0.03] transition-colors"
         style={{ background: 'transparent' }}
       >
         <div className="flex items-center gap-2">
-          <div style={{ width: 3, height: 14, background: accent, borderRadius: 2 }} />
           <span
-            className="uppercase tracking-wider"
-            style={{ color: C.navy, fontWeight: 700, fontSize: '0.65rem', letterSpacing: '0.1em' }}
+            style={{ color: C.warmGray, fontSize: 14 }}
           >
             {title}
           </span>
@@ -308,15 +265,14 @@ function CandidateCard({
     <div
       className="rounded p-2"
       style={{
-        background: C.lightCream,
-        border: `1px solid ${c.fading ? 'rgba(196,69,62,0.4)' : 'rgba(27,42,74,0.1)'}`,
+        background: c.fading ? 'rgba(213,168,150,0.22)' : C.lightCream,
       }}
     >
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-1.5 min-w-0">
           <span
-            className="px-1.5 py-0.5 rounded uppercase tracking-wider shrink-0"
-            style={{ background: C.navy, color: C.cream, fontSize: '0.5rem', fontWeight: 700 }}
+            className="px-1.5 py-0.5 rounded shrink-0"
+            style={{ background: C.navy, color: C.cream, fontSize: 13, fontWeight: 700 }}
           >
             #{rank}
           </span>
@@ -325,7 +281,7 @@ function CandidateCard({
         </div>
         <FeasibilityBar value={c.feasibility} />
       </div>
-      <div className="mb-1 mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5" style={{ color: C.warmGray, fontSize: '0.55rem', minHeight: '0.8rem' }} title={`Card line ${c.handId}`}>
+      <div className="mb-1 mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5" style={{ color: C.warmGray, fontSize: 13, minHeight: '0.8rem' }} title={`Card line ${c.handId}`}>
         {c.suitColors.map(sc => (
           <span key={sc.color} className="inline-flex items-center gap-1">
             <span className="inline-block rounded-full" style={{ width: 7, height: 7, background: SUIT_COLORS[sc.color] }} />
@@ -344,13 +300,13 @@ function CandidateCard({
         {c.fading && <Tag label="Fading" color={C.red} />}
       </div>
       {beginnerMode && (
-        <p style={{ fontSize: '0.7rem', color: C.warmGray, lineHeight: 1.4, marginTop: 4 }}>
+        <p style={{ fontSize: 13, color: C.warmGray, lineHeight: 1.4, marginTop: 4 }}>
           {c.reasoning}
         </p>
       )}
       {c.tilesYouNeed.length > 0 && (
         <div className="mt-1.5">
-          <span style={{ fontSize: '0.55rem', textTransform: 'uppercase', letterSpacing: '0.1em', color: C.warmGray }}>
+          <span style={{ fontSize: 13, color: C.warmGray }}>
             Still need:
           </span>
           <div className="flex flex-wrap gap-1 mt-0.5">
@@ -358,7 +314,7 @@ function CandidateCard({
               <span
                 key={i}
                 className="px-1.5 py-0.5 rounded"
-                style={{ background: 'rgba(181,112,79,0.12)', color: C.navy, fontSize: '0.6rem' }}
+                style={{ background: 'rgba(175,107,79,0.12)', color: C.navy, fontSize: 13 }}
               >
                 {label}
               </span>
@@ -371,21 +327,21 @@ function CandidateCard({
           <button
             onClick={addPlan}
             disabled={!!existing || slotsFull}
-            className="h-7 px-2.5 rounded uppercase tracking-wider whitespace-nowrap transition-all hover:brightness-110 disabled:cursor-default"
+            className="h-7 px-2.5 rounded whitespace-nowrap transition-all hover:brightness-110 disabled:cursor-default"
             style={{
-              background: existing ? 'rgba(45,106,79,0.12)' : slotsFull ? 'rgba(27,42,74,0.06)' : C.navy,
+              background: existing ? 'rgba(22,50,36,0.12)' : slotsFull ? 'rgba(26,33,55,0.06)' : C.navy,
               color: existing ? C.green : slotsFull ? C.warmGray : C.cream,
-              fontSize: '0.55rem', fontWeight: 700,
+              fontSize: 13, fontWeight: 700,
             }}
-            title={slotsFull && !existing ? 'All three plan slots are full — remove one to add this hand' : undefined}
+            title={slotsFull && !existing ? 'All three plan slots are full. Remove one to add this hand' : undefined}
           >
             {existing ? `Plan ${existing.planLabel} ✓` : slotsFull ? 'Plans full' : '+ Plan'}
           </button>
         ) : <span />}
         <button
           onClick={() => onWhy(c.concealed ? 'concealed-vs-exposed' : 'tile-fits')}
-          className="text-[0.55rem] uppercase tracking-wider hover:underline"
-          style={{ color: C.terracotta }}
+          className="text-[0.75rem] hover:underline"
+          style={{ color: '#694131' }}
         >
           Why?
         </button>
@@ -398,7 +354,7 @@ function FeasibilityBar({ value }: { value: number }) {
   const color = value >= 70 ? C.green : value >= 40 ? C.gold : C.red;
   return (
     <div className="flex items-center gap-1.5">
-      <div style={{ width: 60, height: 6, background: 'rgba(27,42,74,0.08)', borderRadius: 3 }}>
+      <div style={{ width: 60, height: 6, background: 'rgba(26,33,55,0.08)', borderRadius: 3 }}>
         <div
           style={{
             width: `${value}%`,
@@ -409,7 +365,7 @@ function FeasibilityBar({ value }: { value: number }) {
           }}
         />
       </div>
-      <span style={{ fontSize: '0.65rem', fontWeight: 700, color, minWidth: 24, textAlign: 'right' }}>
+      <span style={{ fontSize: 13, fontWeight: 700, color, minWidth: 24, textAlign: 'right' }}>
         {value}
       </span>
     </div>
@@ -419,14 +375,12 @@ function FeasibilityBar({ value }: { value: number }) {
 function Tag({ label, color }: { label: string; color: string }) {
   return (
     <span
-      className="px-1.5 py-0.5 rounded uppercase tracking-wider"
+      className="px-1.5 py-0.5 rounded"
       style={{
         background: `${color}1A`,
         color,
-        fontSize: '0.5rem',
-        fontWeight: 700,
-        letterSpacing: '0.08em',
-        border: `1px solid ${color}33`,
+        fontSize: 13,
+        fontWeight: 600,
       }}
     >
       {label}
@@ -453,17 +407,17 @@ function TileAdviceRow({
 
   return (
     <div
-      className="flex items-start gap-2 px-2 py-1 rounded transition-colors hover:bg-black/3"
+      className="flex items-start gap-2 px-2 py-1 rounded transition-colors hover:bg-[#1a2137]/[0.03]"
       onMouseEnter={() => onHover(a.tileId)}
       onMouseLeave={() => onHover(null)}
       onClick={() => onHover(a.tileId)}
-      style={a.danger ? { background: 'rgba(196,69,62,0.06)' } : {}}
+      style={a.danger ? { background: 'rgba(105,65,49,0.06)' } : {}}
     >
       <span
-        className="px-1.5 py-0.5 rounded uppercase tracking-wider shrink-0"
+        className="px-1.5 py-0.5 rounded shrink-0"
         style={{
           background: styles.bg, color: styles.fg,
-          fontSize: '0.5rem', fontWeight: 700, letterSpacing: '0.08em',
+          fontSize: 13, fontWeight: 700,
           minWidth: 56, textAlign: 'center', marginTop: 1,
         }}
       >
@@ -471,21 +425,21 @@ function TileAdviceRow({
       </span>
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-1.5">
-          <span style={{ fontSize: '0.72rem', color: C.navy, fontWeight: 600 }}>
+          <span style={{ fontSize: 13, color: C.navy, fontWeight: 600 }}>
             {tileLabel}
           </span>
           {a.danger && <AlertTriangle size={10} style={{ color: C.red }} />}
         </div>
         {beginnerMode && (
-          <p style={{ fontSize: '0.65rem', color: C.warmGray, lineHeight: 1.35, marginTop: 1 }}>
+          <p style={{ fontSize: 13, color: C.warmGray, lineHeight: 1.35, marginTop: 1 }}>
             {a.reason}
           </p>
         )}
       </div>
       <button
         onClick={() => onWhy(a.rationaleKey)}
-        className="text-[0.5rem] uppercase tracking-wider hover:underline shrink-0"
-        style={{ color: C.terracotta, marginTop: 2 }}
+        className="text-[0.75rem] hover:underline shrink-0"
+        style={{ color: '#694131', marginTop: 2 }}
         aria-label="Why?"
       >
         Why?
@@ -525,30 +479,29 @@ function GlossaryModal({
   return (
     <div
       className="absolute inset-0 z-10 flex items-center justify-center p-4"
-      style={{ background: 'rgba(27,42,74,0.5)' }}
+      style={{ background: 'rgba(26,33,55,0.5)' }}
       onClick={onClose}
     >
       <div
         className="rounded p-4 max-w-sm"
         style={{
           background: C.cream,
-          border: `2px solid ${C.terracotta}`,
-          boxShadow: '0 8px 24px rgba(0,0,0,0.3)',
+          boxShadow: '0 8px 24px rgba(12,16,26,0.3)',
         }}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center gap-2 mb-2">
-          <BookOpen size={14} style={{ color: C.terracotta }} />
-          <span style={{ color: C.navy, fontWeight: 700, fontSize: '0.85rem' }}>{item.title}</span>
+          <BookOpen size={14} style={{ color: '#694131' }} />
+          <span style={{ color: C.navy, fontWeight: 700, fontSize: 15 }}>{item.title}</span>
         </div>
-        <p style={{ fontSize: '0.75rem', color: C.navy, lineHeight: 1.5 }}>{item.body}</p>
+        <p style={{ fontSize: 13, color: C.navy, lineHeight: 1.5 }}>{item.body}</p>
         <div className="flex justify-end mt-3">
           <button
             onClick={onClose}
-            className="px-3 py-1 rounded uppercase tracking-wider"
-            style={{ background: C.navy, color: C.cream, fontSize: '0.6rem', fontWeight: 600 }}
+            className="px-4 min-h-[44px] rounded-[8px]"
+            style={{ ...QUIET, fontSize: 14 }}
           >
-            Close
+            Got it
           </button>
         </div>
       </div>
