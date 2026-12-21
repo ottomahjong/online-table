@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { GameState, GameConfig, Tile as TileType, getTileName } from '../types';
 import { createGame, drawTile, discardTile, sortHand, sortHandRack, aiTurn, getCallOptions, CallGroupSize, CallOption, CharlestonDirection, blankTrade, canTakeWithBlank, findValidJokerExchanges, executeJokerExchange, JokerExchangeOption, getPassTarget, isSiameseMode, isRackLocked, swapTileBetweenRacks, siamesePickDrawRack, declareMahjong, canClaimMahjongOnDiscard, resolveDiscardClaims, executeCharlestonRound, executeCourtesyPass } from '../gameLogic';
 import { TileComponent, TileBack, tileLift } from './Tile';
+import { DiscardsPanel } from './DiscardsPanel';
 import { NMJLCard, PlanHand, PatternDisplayCompact } from './NMJLCard';
 import { DraggableHandTile } from './DraggableHandTile';
 import { GameOverModal } from './GameOverModal';
@@ -82,6 +83,7 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
   const [showHelp, setShowHelp] = useState(false);
   const [showNMJL, setShowNMJL] = useState(false);
   const [showAnalyze, setShowAnalyze] = useState(false);
+  const [showShown, setShowShown] = useState(false);
   const [analyzeHoverId, setAnalyzeHoverId] = useState<string | null>(null);
   const rackScrollRef = useRef<HTMLDivElement | null>(null);
   const discardPoolRef = useRef<HTMLDivElement | null>(null);
@@ -249,6 +251,12 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
   // Joker Exchange tip: detect if valid exchanges exist during human's discarding turn
   const isHumanDiscarding = game.phase === 'playing' && game.currentPlayerIndex === 0 && game.turnPhase === 'discarding';
   const jokerExchangeTipActive = tipsEnabled && isHumanDiscarding && !jokerExchangeMode && findValidJokerExchanges(game).length > 0;
+
+  // Tap a player or the discards to see every shown tile at full size.
+  const openShown = () => {
+    if (jokerExchangeMode || blankTradeMode) return; // those taps pick tiles instead
+    setShowNMJL(false); setShowAnalyze(false); setShowShown(true);
+  };
 
   // Panels (card, Analyze) open between the top bar and the rack.
   useEffect(() => {
@@ -1004,7 +1012,7 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
 
         {/* NMJL Card — centred on the screen, the most-used reference during play */}
         <button
-          onClick={() => { setShowAnalyze(false); setShowNMJL(v => !v); }}
+          onClick={() => { setShowAnalyze(false); setShowShown(false); setShowNMJL(v => !v); }}
           aria-expanded={showNMJL}
           className="wide:absolute wide:left-1/2 wide:top-1/2 wide:-translate-x-1/2 wide:-translate-y-1/2 shrink-0 h-11 px-3 rounded-[8px] text-[0.875rem] whitespace-nowrap flex items-center gap-1.5 transition-[filter] hover:brightness-110"
           style={QUIET_DARK}
@@ -1056,28 +1064,33 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
           <div className="flex-1 flex flex-col min-h-0 relative z-10">
           {/* Phones: the other players as three chips, in turn order, with a ring on whoever is playing. */}
           {!siamese && config.playerCount >= 2 && (
-            <OpponentChips
+            <div className="contents cursor-pointer" onClick={openShown} title="Tap to see tiles larger">
+              <OpponentChips
               players={[1, 2, 3].filter(i => i < config.playerCount).map(i => game.players[i])}
               activeId={game.players[game.currentPlayerIndex]?.id}
               clickableJokerIds={clickableJokerIds}
               onJokerClick={handleJokerExchangeSelect}
             />
+            </div>
           )}
 
           {/* Top Opponent */}
           {config.playerCount >= 3 && (
-            <OpponentRow
+            <div className="contents cursor-pointer" onClick={openShown} title="Tap to see tiles larger">
+              <OpponentRow
               player={game.players[2]}
               isActive={game.currentPlayerIndex === 2}
               showDrawGap={game.phase === 'playing' && game.currentPlayerIndex === 2 && game.turnPhase === 'discarding'}
               clickableJokerIds={clickableJokerIds}
               onJokerClick={handleJokerExchangeSelect}
             />
+            </div>
           )}
 
           {/* Siamese: Top opponent (shows two rows of face-down tiles) */}
           {siamese && (
-            <SiameseOpponentRow
+            <div className="contents cursor-pointer" onClick={openShown} title="Tap to see tiles larger">
+              <SiameseOpponentRow
               player={game.players[1]}
               isActive={game.currentPlayerIndex === 1}
               activeRack={activeRack}
@@ -1085,13 +1098,15 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
               clickableJokerIds={clickableJokerIds}
               onJokerClick={handleJokerExchangeSelect}
             />
+            </div>
           )}
 
           {/* Middle Section */}
           <div className="flex-1 flex min-h-0">
             {/* Left Opponent or Ghost Wall */}
             {config.playerCount >= 4 && (
-              <OpponentColumn
+              <div className="contents cursor-pointer" onClick={openShown} title="Tap to see tiles larger">
+                <OpponentColumn
                 player={game.players[3]}
                 isActive={game.currentPlayerIndex === 3}
                 side="left"
@@ -1100,6 +1115,7 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
                 clickableJokerIds={clickableJokerIds}
                 onJokerClick={handleJokerExchangeSelect}
               />
+              </div>
             )}
             {config.playerCount === 3 && (
               <GhostWall mobileWidth={mobileSideWidth} />
@@ -1193,7 +1209,7 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
                   {/* Discard Area
                       Mobile maxHeight is capped so the bottom rack and controls
                       stay in view while the center discard field remains readable. */}
-                  <div ref={discardPoolRef} className="discard-pool rounded-lg p-2 wide:p-3 w-full max-w-lg overflow-auto" style={{
+                  <div ref={discardPoolRef} onClick={blankTradeMode ? undefined : openShown} title={blankTradeMode ? undefined : 'Tap to see tiles larger'} className={`discard-pool rounded-lg p-2 wide:p-3 w-full max-w-lg overflow-auto ${blankTradeMode ? '' : 'cursor-zoom-in'}`} style={{
                     background: blankTradeMode ? 'rgba(175,107,79,0.2)' : 'rgba(255,250,240,0.1)',
                     boxShadow: blankTradeMode ? 'inset 0 0 0 2px rgba(213,168,150,0.7)' : 'none',
                     ['--pool-max' as string]: config.playerCount >= 3 ? 'min(34dvh, 18rem)' : 'min(42dvh, 20rem)',
@@ -1359,7 +1375,8 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
 
             {/* Right Opponent (not shown for 2-player Siamese — opponent is at top) */}
             {config.playerCount >= 2 && !siamese && (
-              <OpponentColumn
+              <div className="contents cursor-pointer" onClick={openShown} title="Tap to see tiles larger">
+                <OpponentColumn
                 player={game.players[1]}
                 isActive={game.currentPlayerIndex === 1}
                 side="right"
@@ -1368,6 +1385,7 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
                 clickableJokerIds={clickableJokerIds}
                 onJokerClick={handleJokerExchangeSelect}
               />
+              </div>
             )}
           </div>
 
@@ -1441,7 +1459,7 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
                 <span className="hidden wide:inline">Sort </span>Suit
               </button>
               <button
-                onClick={() => { setShowNMJL(false); setShowAnalyze((v) => !v); }}
+                onClick={() => { setShowNMJL(false); setShowShown(false); setShowAnalyze((v) => !v); }}
                 className={`${CTRL_BTN} hover:brightness-[0.97]`}
                 style={showAnalyze ? PRESSED : QUIET}
                 title="Strategy analysis for this hand"
@@ -2025,6 +2043,24 @@ Blank: tap a discard to take it, or Discard Blank
         onAddPlan={handleAddPlan}
         onClose={() => { setShowAnalyze(false); setAnalyzeHoverId(null); }}
         onTileHover={setAnalyzeHoverId}
+      />
+
+      <DiscardsPanel
+        open={showShown}
+        tiles={game.discardPool}
+        latest={game.lastDiscarded}
+        players={[1, 2, 3].filter(i => i < config.playerCount).map(i => {
+          const p = game.players[i];
+          return {
+            id: p.id,
+            label: siamese ? p.name : `${p.seatWind.charAt(0).toUpperCase()}${p.seatWind.slice(1)}`,
+            handCount: p.hand.length + (siamese ? p.hand2.length : 0),
+            exposures: siamese ? [...p.exposures, ...p.exposures2] : p.exposures,
+          };
+        })}
+        onClose={() => setShowShown(false)}
+        top={topBarBottom}
+        bottom={playerBarHeight}
       />
 
       {/* Game Over Modal */}
