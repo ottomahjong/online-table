@@ -94,6 +94,25 @@ test.describe('guardrail', () => {
     t.checkTileConservation(s);
   });
 
+  test('a game left for a while waits on setup as Resume Game', async ({ page }) => {
+    // A fresh visit opens on the front door; only a quick background reload jumps back in.
+    const t = new Table(page);
+    await t.start();
+    await toMyFirstDiscard(t);
+    await page.evaluate(() => {
+      const s = JSON.parse(localStorage.getItem('otto.savedGame.v1')!);
+      s.savedAt = Date.now() - 60 * 60 * 1000;
+      localStorage.setItem('otto.savedGame.v1', JSON.stringify(s));
+      // Stop the running game from saving again before the reload.
+      window.addEventListener('beforeunload', () => localStorage.setItem('otto.savedGame.v1', JSON.stringify(s)));
+    });
+    await page.reload();
+    await expect(page.getByRole('button', { name: 'Resume Game' })).toBeVisible();
+    await page.getByRole('button', { name: 'Resume Game' }).click();
+    await t.waitForState();
+    expect((await t.state()).game.phase).toBe('playing');
+  });
+
   test('a broken saved game is dropped, and the app opens on setup', async ({ page }) => {
     // Simulates a save from an older version that no longer fits the game.
     await page.addInitScript(() => {
@@ -102,7 +121,7 @@ test.describe('guardrail', () => {
       localStorage.setItem('otto.savedGame.v1', JSON.stringify({
         config: { playerCount: 4, jokerCount: 8, flowerCount: 8, blankCount: 0, totalTiles: 152, botSkillLevel: 3, tipsEnabled: false },
         game: { phase: 'playing', players: [{ hand: [], exposures: [] }], wall: [], discardPool: [], currentPlayerIndex: 7 },
-        charlestonSubPhase: 'done', charlestonStep: 0, planHands: [],
+        charlestonSubPhase: 'done', charlestonStep: 0, planHands: [], savedAt: Date.now(),
       }));
     });
     await page.goto('./');
