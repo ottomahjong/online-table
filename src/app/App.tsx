@@ -3,9 +3,10 @@ import { GameConfig } from './types';
 import { SetupScreen } from './components/SetupScreen';
 import { GameBoard } from './components/GameBoard';
 import { LearnScreen } from './components/LearnScreen';
-import { loadSavedGame, saveSettings, clearSavedGame, type SavedGame } from './storage';
+import { FindLineScreen } from './components/FindLineScreen';
+import { loadSavedGame, saveSettings, clearSavedGame, isFreshSave, type SavedGame } from './storage';
 
-type Screen = 'setup' | 'game' | 'learn';
+type Screen = 'setup' | 'game' | 'learn' | 'daily' | 'practice';
 
 /**
  * Safety net for a saved game that can't be played (e.g. saved by an older
@@ -23,8 +24,10 @@ class GameErrorBoundary extends React.Component<{ onReset: () => void; children:
 }
 
 export default function App() {
-  // A game left unfinished (e.g. the phone reloaded the tab) picks up where it was.
-  const [resume, setResume] = useState<SavedGame | null>(() => loadSavedGame());
+  // A tab the phone reloaded a few minutes ago goes straight back into its game.
+  // Any older unfinished game waits on setup as Resume Game, so a fresh visit
+  // always opens on the front door.
+  const [resume, setResume] = useState<SavedGame | null>(() => { const s = loadSavedGame(); return isFreshSave(s) ? s : null; });
   const [screen, setScreen] = useState<Screen>(() => (resume ? 'game' : 'setup'));
   const [gameConfig, setGameConfig] = useState<GameConfig | null>(() => resume?.config ?? null);
 
@@ -68,8 +71,13 @@ export default function App() {
   }
 
   if (screen === 'learn') {
-    return <LearnScreen onBack={handleBackToSetup} onPlayCoached={handlePlayCoached} />;
+    return <LearnScreen onBack={handleBackToSetup} onPlayCoached={handlePlayCoached} onFindLine={() => setScreen('practice')} />;
   }
 
-  return <SetupScreen onStartGame={handleStartGame} onResume={loadSavedGame() ? handleResume : undefined} onLearn={() => setScreen('learn')} />;
+  if (screen === 'daily' || screen === 'practice') {
+    const back = screen === 'daily' ? handleBackToSetup : () => setScreen('learn');
+    return <FindLineScreen key={screen} mode={screen} onBack={back} backLabel={screen === 'daily' ? 'Setup' : 'Lessons'} />;
+  }
+
+  return <SetupScreen onStartGame={handleStartGame} onResume={loadSavedGame() ? handleResume : undefined} onLearn={() => setScreen('learn')} onDaily={() => setScreen('daily')} />;
 }

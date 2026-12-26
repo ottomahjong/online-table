@@ -1,8 +1,9 @@
 import React, { useState, useMemo } from 'react';
 import { GameConfig } from '../types';
 import { TileKey } from './TileKey';
-import { loadSettings, loadLearnProgress } from '../storage';
+import { loadSettings, loadLearnProgress, loadFindLine } from '../storage';
 import { LESSONS } from '../learn/lessons';
+import { todayKey } from '../learn/findLine';
 import { OTTO, PRIMARY, QUIET, PRESSED, LABEL } from '../otto';
 import { OttoBar } from './OttoBar';
 
@@ -12,6 +13,8 @@ interface SetupScreenProps {
   onResume?: () => void;
   /** Opens Learn to Play. */
   onLearn?: () => void;
+  /** Opens today's Find your line hand. */
+  onDaily?: () => void;
 }
 
 // Gather's pieces: the text link and the row.
@@ -19,8 +22,9 @@ const TEXT_LINK: React.CSSProperties = { fontFamily: OTTO.sans, fontSize: 15, co
 const ROW: React.CSSProperties = { background: OTTO.paper, fontFamily: OTTO.serif, fontSize: 16, color: OTTO.navy };
 const ROW_RIGHT: React.CSSProperties = { fontFamily: OTTO.serif, fontSize: 14, color: OTTO.walnut };
 
-export function SetupScreen({ onStartGame, onResume, onLearn }: SetupScreenProps) {
+export function SetupScreen({ onStartGame, onResume, onLearn, onDaily }: SetupScreenProps) {
   const [lessonsDone] = useState(() => loadLearnProgress().done.length);
+  const [dailyDone] = useState(() => !!loadFindLine().daily[todayKey()]);
   // Start from the choices made last time.
   const [saved] = useState(() => loadSettings() ?? {});
   const [playerCount, setPlayerCount] = useState<1 | 2 | 3 | 4>(saved.playerCount ?? 4);
@@ -198,8 +202,14 @@ export function SetupScreen({ onStartGame, onResume, onLearn }: SetupScreenProps
 
         {/* Everything else is a row, the way Gather lists things. */}
         <div className="mt-8 flex flex-col">
+          {onDaily && (
+            <button onClick={onDaily} className="w-full min-h-[52px] px-4 flex items-center justify-between gap-12 text-left rounded-t-[8px]" style={{ ...ROW, borderBottom: '1px solid rgba(26,33,55,0.08)' }}>
+              <span>Daily hand</span>
+              <span className="whitespace-nowrap" style={ROW_RIGHT}>{dailyDone ? 'Done today ✓' : 'Find your line ›'}</span>
+            </button>
+          )}
           {onLearn && (
-            <button onClick={onLearn} className="w-full min-h-[52px] px-4 flex items-center justify-between gap-12 text-left rounded-t-[8px]" style={ROW}>
+            <button onClick={onLearn} className={`w-full min-h-[52px] px-4 flex items-center justify-between gap-12 text-left ${onDaily ? '' : 'rounded-t-[8px]'}`} style={ROW}>
               <span>Learn to Play</span>
               <span className="whitespace-nowrap" style={ROW_RIGHT}>
                 {lessonsDone === 0 ? '7 short lessons' : lessonsDone >= LESSONS.length ? 'All done' : `${lessonsDone} of ${LESSONS.length} done`} ›

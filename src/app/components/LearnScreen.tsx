@@ -20,6 +20,7 @@ type View = { kind: 'list' } | { kind: 'lesson'; index: number } | { kind: 'revi
 interface LearnScreenProps {
   onBack: () => void;
   onPlayCoached: () => void;
+  onFindLine?: () => void;
 }
 
 const shuffle = <T,>(xs: T[]) => [...xs].sort(() => Math.random() - 0.5);
@@ -31,7 +32,7 @@ const SMALL: React.CSSProperties = { fontFamily: OTTO.serif, fontSize: '0.9375re
 const HAIR = '1px solid rgba(26,33,55,0.12)';
 const BTN = 'otto-btn min-h-[52px] px-5 rounded-[8px] flex items-center justify-center gap-2 transition-[filter] hover:brightness-[0.97]';
 
-export function LearnScreen({ onBack, onPlayCoached }: LearnScreenProps) {
+export function LearnScreen({ onBack, onPlayCoached, onFindLine }: LearnScreenProps) {
   const [view, setView] = useState<View>({ kind: 'list' });
   const [done, setDone] = useState<string[]>(() => loadLearnProgress().done);
 
@@ -50,7 +51,7 @@ export function LearnScreen({ onBack, onPlayCoached }: LearnScreenProps) {
 
         {view.kind === 'list' && (
           <LessonList done={done} onOpen={i => setView({ kind: 'lesson', index: i })}
-            onReview={() => setView({ kind: 'review' })} onCheat={() => setView({ kind: 'cheat' })} onPlayCoached={onPlayCoached} />
+            onReview={() => setView({ kind: 'review' })} onCheat={() => setView({ kind: 'cheat' })} onPlayCoached={onPlayCoached} onFindLine={onFindLine} />
         )}
         {view.kind === 'lesson' && (
           <LessonPlayer
@@ -76,8 +77,8 @@ export function LearnScreen({ onBack, onPlayCoached }: LearnScreenProps) {
 
 // ─── Lesson list ─────────────────────────────────────────────────────────
 
-function LessonList({ done, onOpen, onReview, onCheat, onPlayCoached }: {
-  done: string[]; onOpen: (i: number) => void; onReview: () => void; onCheat: () => void; onPlayCoached: () => void;
+function LessonList({ done, onOpen, onReview, onCheat, onPlayCoached, onFindLine }: {
+  done: string[]; onOpen: (i: number) => void; onReview: () => void; onCheat: () => void; onPlayCoached: () => void; onFindLine?: () => void;
 }) {
   const next = LESSONS.findIndex(l => !done.includes(l.id));
   const count = LESSONS.filter(l => done.includes(l.id)).length;
@@ -118,6 +119,16 @@ function LessonList({ done, onOpen, onReview, onCheat, onPlayCoached }: {
           );
         })}
       </ol>
+
+      {onFindLine && (
+        <button onClick={onFindLine} className="w-full min-h-[64px] px-4 py-3 rounded-[8px] flex items-center justify-between gap-6 text-left" style={{ background: OTTO.paper }}>
+          <span className="flex flex-col">
+            <span style={{ fontFamily: OTTO.sans, fontSize: '1.0625rem', color: OTTO.navy }}>Find your line</span>
+            <span style={SMALL}>Practice turning a deal into a hand. As many as you like.</span>
+          </span>
+          <span style={{ fontFamily: OTTO.serif, fontSize: 14, color: OTTO.walnut }}>›</span>
+        </button>
+      )}
 
       <div className="flex flex-col sm:flex-row gap-2">
         <button onClick={onReview} disabled={count === 0} className={`${BTN} sm:flex-1 w-full`}

@@ -16,6 +16,8 @@ export interface SavedGame {
   charlestonSubPhase: CharlestonSubPhase;
   charlestonStep: number;
   planHands: unknown[];
+  /** When it was last saved (ms). Older saves predate this field. */
+  savedAt?: number;
 }
 
 function read<T>(key: string): T | null {
@@ -53,7 +55,14 @@ export function loadSavedGame(): SavedGame | null {
   return s;
 }
 
-export const saveGame = (saved: SavedGame) => write(GAME_KEY, saved);
+export const saveGame = (saved: SavedGame) => write(GAME_KEY, { ...saved, savedAt: Date.now() });
+
+/** A phone that reloads a background tab comes back within minutes: go straight
+ *  back into that game. Anything older opens on setup, with Resume Game there. */
+export const RESUME_WINDOW_MS = 15 * 60 * 1000;
+export function isFreshSave(s: SavedGame | null): boolean {
+  return !!s && typeof s.savedAt === 'number' && Date.now() - s.savedAt < RESUME_WINDOW_MS;
+}
 export const clearSavedGame = () => write(GAME_KEY, null);
 
 // ─── Learn to Play progress ─────────────────────────────────────────────
@@ -73,5 +82,35 @@ export function markLessonDone(id: string): LearnProgress {
   const p = loadLearnProgress();
   if (!p.done.includes(id)) p.done.push(id);
   write(LEARN_KEY, p);
+  return p;
+}
+
+// Find your line: practice count and the daily hand's result per day.
+const FIND_KEY = 'otto.findLine.v1';
+
+export interface FindLineProgress {
+  /** Deals played in total (practice and daily). */
+  played: number;
+  /** Deals where the pick was the closest line. */
+  best: number;
+  /** Daily hand results by date (YYYY-MM-DD): the letter picked and whether it was best. */
+  daily: Record<string, { picked: string; verdict: string }>;
+}
+
+export function loadFindLine(): FindLineProgress {
+  const p = read<FindLineProgress>(FIND_KEY);
+  return {
+    played: typeof p?.played === 'number' ? p.played : 0,
+    best: typeof p?.best === 'number' ? p.best : 0,
+    daily: p?.daily && typeof p.daily === 'object' ? p.daily : {},
+  };
+}
+
+export function recordFindLine(verdict: string, picked: string, dailyKey?: string): FindLineProgress {
+  const p = loadFindLine();
+  p.played += 1;
+  if (verdict === 'best') p.best += 1;
+  if (dailyKey) p.daily[dailyKey] = { picked, verdict };
+  write(FIND_KEY, p);
   return p;
 }

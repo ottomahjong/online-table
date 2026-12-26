@@ -14,7 +14,7 @@ import {
 
 // ─── Tile Generation ────────────────────────────────────────────────
 
-function generateTileSet(config: GameConfig): Tile[] {
+export function generateTileSet(config: GameConfig): Tile[] {
   const tiles: Tile[] = [];
   let id = 0;
 

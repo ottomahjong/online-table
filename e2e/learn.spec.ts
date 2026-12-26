@@ -149,3 +149,17 @@ test.describe('learn to play', () => {
     await expect(page.getByText(LESSONS[2].remember[1]).first()).toBeVisible();
   });
 });
+
+test.describe('find your line', () => {
+  test('the daily hand: pick a line, then see how close each one was', async ({ page }) => {
+    await new Table(page).open();
+    await page.getByRole('button', { name: /Daily hand/ }).click();
+    await expect(page.getByRole('button', { name: 'Pick a line' })).toBeDisabled();
+    await page.getByRole('radio').first().click();
+    await page.getByRole('button', { name: /Lock in line A/ }).click();
+    await expect(page.getByRole('status')).toContainText('more to finish');
+    await expect(page.getByText('Closest', { exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'Done' }).click();
+    await expect(page.getByText('Done today ✓')).toBeVisible();
+  });
+});
