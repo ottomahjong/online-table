@@ -114,3 +114,18 @@ export function recordFindLine(verdict: string, picked: string, dailyKey?: strin
   write(FIND_KEY, p);
   return p;
 }
+
+// First table: hands-on chapters finished (ids from FirstTable CHAPTERS).
+const FIRST_KEY = 'otto.firstTable.v1';
+
+export function loadFirstTable(): { done: string[] } {
+  const p = read<{ done: string[] }>(FIRST_KEY);
+  return { done: Array.isArray(p?.done) ? p.done.filter(x => typeof x === 'string') : [] };
+}
+
+export function markFirstTableDone(id: string): { done: string[] } {
+  const p = loadFirstTable();
+  if (!p.done.includes(id)) p.done.push(id);
+  write(FIRST_KEY, p);
+  return p;
+}

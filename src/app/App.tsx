@@ -2,11 +2,12 @@ import React, { useState } from 'react';
 import { GameConfig } from './types';
 import { SetupScreen } from './components/SetupScreen';
 import { GameBoard } from './components/GameBoard';
+import { FirstTable } from './components/FirstTable';
 import { LearnScreen } from './components/LearnScreen';
 import { FindLineScreen } from './components/FindLineScreen';
 import { loadSavedGame, saveSettings, clearSavedGame, isFreshSave, type SavedGame } from './storage';
 
-type Screen = 'setup' | 'game' | 'learn' | 'daily' | 'practice';
+type Screen = 'setup' | 'game' | 'learn' | 'daily' | 'practice' | 'first';
 
 /**
  * Safety net for a saved game that can't be played (e.g. saved by an older
@@ -71,7 +72,11 @@ export default function App() {
   }
 
   if (screen === 'learn') {
-    return <LearnScreen onBack={handleBackToSetup} onPlayCoached={handlePlayCoached} onFindLine={() => setScreen('practice')} />;
+    return <LearnScreen onBack={handleBackToSetup} onPlayCoached={handlePlayCoached} onFindLine={() => setScreen('practice')} onFirstTable={() => setScreen('first')} />;
+  }
+
+  if (screen === 'first') {
+    return <FirstTable onBack={() => setScreen('learn')} onFinished={() => setScreen('learn')} />;
   }
 
   if (screen === 'daily' || screen === 'practice') {

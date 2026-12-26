@@ -1,7 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import { Check, X } from 'lucide-react';
 import { LESSONS, tileFromCode, type Lesson, type Step, type QuizStep, type PickStep } from '../learn/lessons';
-import { loadLearnProgress, markLessonDone } from '../storage';
+import { loadLearnProgress, markLessonDone, loadFirstTable } from '../storage';
+import { CHAPTERS } from './FirstTable';
 import { OTTO, PRIMARY, QUIET, DISABLED, LABEL } from '../otto';
 import { TileComponent } from './Tile';
 import { PatternDisplayCompact } from './NMJLCard';
@@ -21,6 +22,7 @@ interface LearnScreenProps {
   onBack: () => void;
   onPlayCoached: () => void;
   onFindLine?: () => void;
+  onFirstTable?: () => void;
 }
 
 const shuffle = <T,>(xs: T[]) => [...xs].sort(() => Math.random() - 0.5);
@@ -32,7 +34,7 @@ const SMALL: React.CSSProperties = { fontFamily: OTTO.serif, fontSize: '0.9375re
 const HAIR = '1px solid rgba(26,33,55,0.12)';
 const BTN = 'otto-btn min-h-[52px] px-5 rounded-[8px] flex items-center justify-center gap-2 transition-[filter] hover:brightness-[0.97]';
 
-export function LearnScreen({ onBack, onPlayCoached, onFindLine }: LearnScreenProps) {
+export function LearnScreen({ onBack, onPlayCoached, onFindLine, onFirstTable }: LearnScreenProps) {
   const [view, setView] = useState<View>({ kind: 'list' });
   const [done, setDone] = useState<string[]>(() => loadLearnProgress().done);
 
@@ -51,7 +53,7 @@ export function LearnScreen({ onBack, onPlayCoached, onFindLine }: LearnScreenPr
 
         {view.kind === 'list' && (
           <LessonList done={done} onOpen={i => setView({ kind: 'lesson', index: i })}
-            onReview={() => setView({ kind: 'review' })} onCheat={() => setView({ kind: 'cheat' })} onPlayCoached={onPlayCoached} onFindLine={onFindLine} />
+            onReview={() => setView({ kind: 'review' })} onCheat={() => setView({ kind: 'cheat' })} onPlayCoached={onPlayCoached} onFindLine={onFindLine} onFirstTable={onFirstTable} />
         )}
         {view.kind === 'lesson' && (
           <LessonPlayer
@@ -77,14 +79,35 @@ export function LearnScreen({ onBack, onPlayCoached, onFindLine }: LearnScreenPr
 
 // ─── Lesson list ─────────────────────────────────────────────────────────
 
-function LessonList({ done, onOpen, onReview, onCheat, onPlayCoached, onFindLine }: {
-  done: string[]; onOpen: (i: number) => void; onReview: () => void; onCheat: () => void; onPlayCoached: () => void; onFindLine?: () => void;
+function LessonList({ done, onOpen, onReview, onCheat, onPlayCoached, onFindLine, onFirstTable }: {
+  done: string[]; onOpen: (i: number) => void; onReview: () => void; onCheat: () => void; onPlayCoached: () => void; onFindLine?: () => void; onFirstTable?: () => void;
 }) {
   const next = LESSONS.findIndex(l => !done.includes(l.id));
   const count = LESSONS.filter(l => done.includes(l.id)).length;
+  const ftDone = loadFirstTable().done.filter(id => CHAPTERS.some(c => c.id === id)).length;
+  const ftFinished = !onFirstTable || ftDone === CHAPTERS.length;
   return (
     <>
+      {onFirstTable && (
+        <section className="flex flex-col gap-3" aria-label="First table">
+          <h2 style={H2}>First table</h2>
+          <p style={BODY}>Learn by playing. Sort your tiles, find your line, then draw and throw your way to a win. About five minutes.</p>
+          <div className="flex items-center gap-3" aria-label={`${ftDone} of ${CHAPTERS.length} chapters done`}>
+            <div className="flex gap-1 flex-1">
+              {CHAPTERS.map((c, i) => (
+                <span key={c.id} className="h-1.5 flex-1 rounded-full" style={{ background: i < ftDone ? OTTO.forest : OTTO.warm }} />
+              ))}
+            </div>
+            <span style={{ ...LABEL, color: OTTO.navy }}>{ftDone} of {CHAPTERS.length}</span>
+          </div>
+          <button onClick={onFirstTable} className={`${BTN} w-full`} style={ftFinished ? QUIET : PRIMARY}>
+            {ftFinished ? 'Play it again' : ftDone ? 'Keep going' : 'Start'}
+          </button>
+        </section>
+      )}
+
       <div className="flex flex-col gap-3">
+        {onFirstTable && <h2 style={H2}>Rules, one at a time</h2>}
         <p style={BODY}>Seven short lessons, about two minutes each. Each one ends with a quick practice and three things to remember.</p>
         <div className="flex items-center gap-3" aria-label={`${count} of ${LESSONS.length} lessons done`}>
           <div className="flex gap-1 flex-1">
@@ -140,7 +163,7 @@ function LessonList({ done, onOpen, onReview, onCheat, onPlayCoached, onFindLine
         </button>
       </div>
       <div className="flex flex-col gap-2">
-        <button onClick={onPlayCoached} className={`${BTN} w-full`} style={PRIMARY}>
+        <button onClick={onPlayCoached} className={`${BTN} w-full`} style={ftFinished ? PRIMARY : QUIET}>
           Play a coached game
         </button>
         <p style={SMALL}>A real game with tips on. The first time each moment comes up, a note points to the button to use.</p>
