@@ -11,6 +11,8 @@ test('first table › a newcomer sorts tiles, finds a line and wins a first hand
 
   // 1 Your tiles: a wrong family explains by shape and label, then every tile sorts.
   await expect(page.getByText('Mahjong began in China in the 1800s.')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Meet the tiles' })).toBeVisible();
+  await page.getByRole('button', { name: 'Now you sort them' }).click();
   await page.getByRole('button', { name: '3 Bam' }).click();
   await page.getByRole('button', { name: /^Dots/ }).click();
   await expect(page.getByRole('status')).toContainText('sticks');
@@ -24,6 +26,8 @@ test('first table › a newcomer sorts tiles, finds a line and wins a first hand
     await page.getByRole('button', { name: bin }).click();
   }
   await page.getByRole('button', { name: 'Next: your line' }).click();
+  await expect(page.getByRole('heading', { name: 'How to read a line' })).toBeVisible();
+  await page.getByRole('button', { name: 'Find it in your tiles' }).click();
 
   // 2 Your line: tap every tile the line uses; a wrong tile says why.
   await expect(page.getByText('0 of 8')).toBeVisible();
@@ -34,6 +38,8 @@ test('first table › a newcomer sorts tiles, finds a line and wins a first hand
   }
   await expect(page.getByText('8 of 8')).toBeVisible();
   await page.getByRole('button', { name: 'Next: draw and throw' }).click();
+  await expect(page.getByRole('heading', { name: 'How a turn works' })).toBeVisible();
+  await page.getByRole('button', { name: 'Your turn' }).click();
 
   // 3 Draw and throw: keeping a needed tile is enforced; junk goes; the hand completes.
   const junk = ['3 Crak', 'North wind', '9 Dot', '7 Crak', 'Flower', '5 Dot'];

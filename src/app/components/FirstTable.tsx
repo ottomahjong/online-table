@@ -40,10 +40,11 @@ export function FirstTable({ onBack, onFinished }: { onBack: () => void; onFinis
   const [done, setDone] = useState(() => loadFirstTable().done);
   const first = CHAPTERS.findIndex(c => !done.includes(c.id));
   const [at, setAt] = useState(first < 0 ? 0 : first);
+  const [seen, setSeen] = useState(false);
   const ch = CHAPTERS[at];
   const finish = () => {
     setDone(markFirstTableDone(ch.id).done);
-    if (at + 1 < CHAPTERS.length) { setAt(at + 1); window.scrollTo({ top: 0 }); } else onFinished();
+    if (at + 1 < CHAPTERS.length) { setAt(at + 1); setSeen(false); window.scrollTo({ top: 0 }); } else onFinished();
   };
 
   return (
@@ -58,9 +59,12 @@ export function FirstTable({ onBack, onFinished }: { onBack: () => void; onFinis
           </div>
           <span style={{ ...LABEL, color: OTTO.navy }}>{at + 1} of {CHAPTERS.length}</span>
         </div>
-        {ch.id === 'tiles' && <SortTiles key="tiles" onDone={finish} />}
-        {ch.id === 'line' && <YourLine key="line" onDone={finish} />}
-        {ch.id === 'draw' && <DrawAndThrow key="draw" onDone={finish} />}
+        {!seen && ch.id === 'tiles' && <SeeTiles onGo={() => { setSeen(true); window.scrollTo({ top: 0 }); }} />}
+        {!seen && ch.id === 'line' && <SeeLine onGo={() => { setSeen(true); window.scrollTo({ top: 0 }); }} />}
+        {!seen && ch.id === 'draw' && <SeeTurn onGo={() => { setSeen(true); window.scrollTo({ top: 0 }); }} />}
+        {seen && ch.id === 'tiles' && <SortTiles key="tiles" onDone={finish} />}
+        {seen && ch.id === 'line' && <YourLine key="line" onDone={finish} />}
+        {seen && ch.id === 'draw' && <DrawAndThrow key="draw" onDone={finish} />}
       </main>
     </div>
   );
@@ -75,6 +79,104 @@ function Toast({ tone, children }: { tone: 'good' | 'fix'; children: React.React
   );
 }
 
+// ─── See it first ────────────────────────────────────────────────────────
+// Each chapter opens by showing the idea with real tiles, then hands it over.
+
+function Family({ name, codes, tag, note }: { name: string; codes: TileCode[]; tag: string; note: string }) {
+  return (
+    <div className="px-4 py-3 rounded-[8px] flex flex-col gap-2" style={{ background: OTTO.paper }}>
+      <div className="flex items-baseline justify-between gap-4">
+        <span style={{ fontFamily: OTTO.serif, fontSize: 16, color: OTTO.navy }}>{name}</span>
+      </div>
+      <div className="flex gap-1 flex-wrap">
+        {tiles(codes, tag).map(t => <TileComponent key={t.id} tile={t} size="md" scale={0.72} />)}
+      </div>
+      <span style={SMALL}>{note}</span>
+    </div>
+  );
+}
+
+function SeeTiles({ onGo }: { onGo: () => void }) {
+  return (
+    <>
+      <div className="flex flex-col gap-2">
+        <h1 style={H1}>Meet the tiles</h1>
+        <p style={SMALL}>Mahjong began in China in the 1800s. American Mahjong grew from it in the 1920s.</p>
+        <p style={BODY}>An American set has 152 tiles in a few families. Look for the picture and the word on each tile.</p>
+      </div>
+      <div className="flex flex-col gap-1">
+        <Family name="Bams" codes={['1b', '5b', '9b']} tag="fb" note="Sticks of bamboo, 1 to 9. The tile says BAM." />
+        <Family name="Craks" codes={['1c', '5c', '9c']} tag="fc" note="A star with a number, 1 to 9. The tile says CRAK." />
+        <Family name="Dots" codes={['1d', '5d', '9d']} tag="fd" note="Circles, 1 to 9. The tile says DOT." />
+        <Family name="Winds" codes={['N', 'E', 'W', 'S']} tag="fw" note="The tile says NORTH, EAST, WEST or SOUTH." />
+        <Family name="Dragons" codes={['G', 'R', '0']} tag="fg" note="Green goes with Bams, Red with Craks, Soap with Dots. Soap also works as a zero." />
+        <Family name="Flowers & Jokers" codes={['F', 'J']} tag="fj" note="No number. Jokers stand in for other tiles; you'll meet them later." />
+      </div>
+      <p style={BODY}>Each suit tile comes four times: four 1 Bams, four 2 Bams, and so on.</p>
+      <button onClick={onGo} className={BTN} style={PRIMARY}>Now you sort them</button>
+    </>
+  );
+}
+
+function SeeLine({ onGo }: { onGo: () => void }) {
+  const done = tiles(['2b', '2b', '2b', '4b', '4b', '4b', '4b', '6b', '6b', '6b', '8b', '8b', '8b', '8b'], 'sl');
+  const groups = [done.slice(0, 3), done.slice(3, 7), done.slice(7, 10), done.slice(10)];
+  return (
+    <>
+      <div className="flex flex-col gap-2">
+        <h1 style={H1}>How to read a line</h1>
+        <p style={BODY}>Each year's card lists the hands you can win with. Each line is one hand of exactly 14 tiles. You pick one and build it.</p>
+      </div>
+      <LinePinned />
+      <ul className="flex flex-col gap-2" style={{ ...BODY, listStyle: 'disc', paddingLeft: 22 }}>
+        <li>Each number is a tile. 222 means three 2s.</li>
+        <li>Groups of the same tile sit together: three of a kind, four of a kind.</li>
+        <li>The color says which suits. All one color means all one suit.</li>
+      </ul>
+      <div className="flex flex-col gap-2">
+        <span style={LABEL}>This line, finished, in Bams</span>
+        <div className="flex flex-wrap gap-x-3 gap-y-2 p-3 rounded-[16px]" style={{ background: OTTO.forest }}>
+          {groups.map((g, i) => (
+            <span key={i} className="flex gap-0.5">
+              {g.map(t => <TileComponent key={t.id} tile={t} size="md" scale={0.62} />)}
+            </span>
+          ))}
+        </div>
+      </div>
+      <button onClick={onGo} className={BTN} style={PRIMARY}>Find it in your tiles</button>
+    </>
+  );
+}
+
+function SeeTurn({ onGo }: { onGo: () => void }) {
+  const [six, crak] = tiles(['6b', '3c'], 'st');
+  const step = (n: number, title: string, t: Tile | null, note: string) => (
+    <div className="px-4 py-3 rounded-[8px] flex items-center gap-4" style={{ background: OTTO.paper }}>
+      <span className="w-8 h-8 rounded-full flex items-center justify-center shrink-0" style={{ background: OTTO.navy, color: OTTO.paper, fontFamily: OTTO.sans, fontSize: 15 }}>{n}</span>
+      <span className="flex flex-col flex-1 min-w-0">
+        <span style={{ fontFamily: OTTO.serif, fontSize: 16, color: OTTO.navy }}>{title}</span>
+        <span style={SMALL}>{note}</span>
+      </span>
+      {t && <TileComponent tile={t} size="md" scale={0.72} />}
+    </div>
+  );
+  return (
+    <>
+      <div className="flex flex-col gap-2">
+        <h1 style={H1}>How a turn works</h1>
+        <p style={BODY}>You hold 13 tiles. On your turn you draw one, then throw one, so you're back to 13.</p>
+      </div>
+      <div className="flex flex-col gap-1">
+        {step(1, 'Draw a tile', six, 'Take the next tile from the wall.')}
+        {step(2, 'Does your line use it?', null, 'A 6 Bam fits 222 4444 666 8888. Keep it.')}
+        {step(3, 'Throw one it doesn\'t use', crak, 'A 3 Crak never fits this line. Throw it.')}
+      </div>
+      <p style={BODY}>Repeat until all 14 tiles match your line. Then you call Mahjong and win.</p>
+      <button onClick={onGo} className={BTN} style={PRIMARY}>Your turn</button>
+    </>
+  );
+}
+
 // ─── 1 Your tiles ─────────────────────────────────────────────────────────
 
 type Bin = 'bam' | 'crak' | 'dot' | 'honor' | 'extra';
@@ -82,7 +184,7 @@ const BINS: { id: Bin; label: string; cue: string }[] = [
   { id: 'bam', label: 'Bams', cue: 'Bams are drawn as sticks, and the tile says BAM.' },
   { id: 'crak', label: 'Craks', cue: 'Craks have a star, and the tile says CRAK.' },
   { id: 'dot', label: 'Dots', cue: 'Dots are circles, and the tile says DOT.' },
-  { id: 'honor', label: 'Winds & dragons', cue: 'Winds show a letter N, E, W or S. Dragons say DRAGON or SOAP.' },
+  { id: 'honor', label: 'Winds & dragons', cue: 'Winds say NORTH, EAST, WEST or SOUTH. Dragons say DRAGON or SOAP.' },
   { id: 'extra', label: 'Flowers & Jokers', cue: 'Flowers and Jokers are the picture tiles with no number.' },
 ];
 function binOf(t: Tile): Bin {
@@ -114,7 +216,6 @@ function SortTiles({ onDone }: { onDone: () => void }) {
     <>
       <div className="flex flex-col gap-2">
         <h1 style={H1}>Your tiles</h1>
-        <p style={SMALL}>Mahjong began in China in the 1800s. American Mahjong grew from it in the 1920s.</p>
         <p style={BODY}>{all ? 'That is every family in the set.' : 'Tap a tile, then the family it belongs to.'}</p>
       </div>
 

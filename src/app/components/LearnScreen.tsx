@@ -91,7 +91,7 @@ function LessonList({ done, onOpen, onReview, onCheat, onPlayCoached, onFindLine
       {onFirstTable && (
         <section className="flex flex-col gap-3" aria-label="First table">
           <h2 style={H2}>First table</h2>
-          <p style={BODY}>Learn by playing. Sort your tiles, find your line, then draw and throw your way to a win. About five minutes.</p>
+          <p style={BODY}>See it, then do it. Meet the tiles, learn to read a line, then draw and throw your way to a win. About eight minutes.</p>
           <div className="flex items-center gap-3" aria-label={`${ftDone} of ${CHAPTERS.length} chapters done`}>
             <div className="flex gap-1 flex-1">
               {CHAPTERS.map((c, i) => (
