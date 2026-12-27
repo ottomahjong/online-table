@@ -5,7 +5,7 @@ import { Table } from './support/table';
 test('first table › a newcomer sorts tiles, finds a line and wins a first hand', async ({ page }) => {
   const t = new Table(page);
   await t.open();
-  await page.getByRole('button', { name: /Learn to Play/ }).click();
+  await page.getByRole('button', { name: 'All lessons' }).click();
   await expect(page.getByLabel('0 of 3 chapters done')).toBeVisible();
   await page.getByRole('button', { name: 'Start', exact: true }).click();
 

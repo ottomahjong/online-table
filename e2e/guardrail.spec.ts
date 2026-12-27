@@ -87,7 +87,7 @@ test.describe('guardrail', () => {
     await t.start();
     await toMyFirstDiscard(t);
     await page.reload();
-    await expect(page.getByRole('button', { name: 'Start Game' })).toBeHidden({ timeout: 3000 });
+    await expect(page.getByRole('button', { name: /I know the card/ })).toBeHidden({ timeout: 3000 });
     await t.waitForState();
     const s = await t.state();
     expect(s.game.phase).toBe('playing');
@@ -107,8 +107,8 @@ test.describe('guardrail', () => {
       window.addEventListener('beforeunload', () => localStorage.setItem('otto.savedGame.v1', JSON.stringify(s)));
     });
     await page.reload();
-    await expect(page.getByRole('button', { name: 'Resume Game' })).toBeVisible();
-    await page.getByRole('button', { name: 'Resume Game' }).click();
+    await expect(page.getByRole('button', { name: /Pick up your game/ })).toBeVisible();
+    await page.getByRole('button', { name: /Pick up your game/ }).click();
     await t.waitForState();
     expect((await t.state()).game.phase).toBe('playing');
   });
@@ -125,7 +125,7 @@ test.describe('guardrail', () => {
       }));
     });
     await page.goto('./');
-    await expect(page.getByRole('button', { name: 'Start Game' })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Deal me in/ })).toBeVisible();
     expect(await page.evaluate(() => localStorage.getItem('otto.savedGame.v1'))).toBeNull();
   });
 

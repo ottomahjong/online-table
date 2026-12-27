@@ -36,7 +36,7 @@ const tiles = (codes: TileCode[], tag: string): Tile[] => codes.map((c, i) => ti
 
 // ─── Shell ────────────────────────────────────────────────────────────────
 
-export function FirstTable({ onBack, onFinished }: { onBack: () => void; onFinished: () => void }) {
+export function FirstTable({ onBack, onFinished, backLabel = 'Lessons' }: { onBack: () => void; onFinished: () => void; backLabel?: string }) {
   const [done, setDone] = useState(() => loadFirstTable().done);
   const first = CHAPTERS.findIndex(c => !done.includes(c.id));
   const [at, setAt] = useState(first < 0 ? 0 : first);
@@ -49,7 +49,7 @@ export function FirstTable({ onBack, onFinished }: { onBack: () => void; onFinis
 
   return (
     <div className="min-h-[100svh] min-h-[100dvh] flex flex-col" style={{ background: OTTO.ivory }}>
-      <OttoBar onHome={onBack} homeLabel="Otto home" back={{ label: 'Lessons', onClick: onBack }} />
+      <OttoBar onHome={onBack} homeLabel="Otto home" back={{ label: backLabel, onClick: onBack }} />
       <main className="w-full max-w-[480px] mx-auto px-[22px] pt-6 pb-12 flex flex-col gap-6">
         <div className="flex items-center gap-3" aria-label={`Chapter ${at + 1} of ${CHAPTERS.length}`}>
           <div className="flex gap-1 flex-1">

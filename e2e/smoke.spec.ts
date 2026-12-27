@@ -6,8 +6,10 @@ test.describe('smoke', () => {
   test('setup loads with the tile key and a Start button', async ({ page }) => {
     const t = new Table(page);
     await t.open();
+    await expect(page.getByRole('button', { name: /New here/ })).toBeVisible();
+    await expect(page.getByText('Mahjong began in China in the 1800s.', { exact: false })).toBeVisible();
+    await t.openTableSettings();
     await expect(page.getByText('Tile key & how to play', { exact: true })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Start Game' })).toBeVisible();
     expect(t.errors).toEqual([]);
   });
 

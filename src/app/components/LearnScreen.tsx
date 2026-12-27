@@ -44,7 +44,7 @@ export function LearnScreen({ onBack, onPlayCoached, onFindLine, onFirstTable }:
     <div className="otto-page flex flex-col" style={{ background: OTTO.ivory, ...BODY }}>
       <OttoBar
         onHome={onBack} homeLabel="Otto home"
-        back={view.kind === 'list' ? { label: 'Setup', onClick: onBack } : { label: 'Lessons', onClick: () => setView({ kind: 'list' }) }}
+        back={view.kind === 'list' ? { label: 'Home', onClick: onBack } : { label: 'Lessons', onClick: () => setView({ kind: 'list' }) }}
       />
       <div className="w-full max-w-[480px] mx-auto px-[22px] pt-7 pb-10 flex flex-col gap-6">
         <header>
