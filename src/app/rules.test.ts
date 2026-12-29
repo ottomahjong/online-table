@@ -3,6 +3,7 @@
  * Rule wording follows the American ruleset document used for this game.
  */
 import { describe, it, expect, vi, afterEach } from 'vitest';
+vi.mock('./cards', () => import('./cards/nmjlForTests'));
 import {
   checkSimpleWin, findWinningHandMatch, getCallOptions, resolveDiscardClaims,
   findValidJokerExchanges, executeJokerExchange, declareMahjong, buildWinInfo,

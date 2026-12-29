@@ -20,7 +20,7 @@ export interface ReadStep {
   title: string;
   body: string[];
   tiles?: TileCode[];
-  /** A line from the card, in the card's colour notation (e.g. '222:g 4444:r'). */
+  /** A line from the card, in the card's colour notation (e.g. '222:g 5555:r'). */
   pattern?: string;
   /** "Where in the app": a sentence and the buttons it names. */
   where?: { text: string; chips: ChipName[] };
@@ -122,7 +122,7 @@ export const LESSONS: Lesson[] = [
       {
         kind: 'read', title: 'Mahjong is 14 tiles that match the card',
         body: [
-          'You win by holding 14 tiles that match exactly one line on the card. Each line is a different hand, and the card changes every year.',
+          'You win by holding 14 tiles that match exactly one line on the card. Each line is a different hand. Here you play the OTTO card; clubs use their own card, which changes every year.',
         ],
         where: { text: 'The card is always one tap away: Card, at the top of the screen.', chips: ['card'] },
       },
@@ -131,9 +131,9 @@ export const LESSONS: Lesson[] = [
         body: [
           'Numbers are numbered tiles. Letters are the rest: F is a Flower, D a Dragon, N E W S are winds.',
           'Colours show suits. Same colour means the same suit; different colours mean different suits. You choose which suit is which.',
-          'This line uses one suit for 222 and 666, and a second suit for 4444 and 8888:',
+          'This line uses one suit for 222 and 333, and a second suit for 5555 and 7777:',
         ],
-        pattern: '222:g 4444:r 666:g 8888:r',
+        pattern: '222:g 333:g 5555:r 7777:r',
         colorDemo: true,
       },
       {
@@ -152,9 +152,9 @@ export const LESSONS: Lesson[] = [
         where: { text: 'Open the Card, open a section, and tap + Plan. Your picks appear in My Plans. Tap × on a plan to remove it.', chips: ['card', 'plan-add', 'plan-remove'] },
       },
       {
-        kind: 'quiz', prompt: 'In this line, 222 and 666 are green; 4444 and 8888 are brown. What does that mean?',
-        pattern: '222:g 4444:r 666:g 8888:r',
-        options: ['All four groups are one suit', '222 and 666 share a suit; 4444 and 8888 share another', 'Any suits at all'],
+        kind: 'quiz', prompt: 'In this line, 222 and 333 are green; 5555 and 7777 are brown. What does that mean?',
+        pattern: '222:g 333:g 5555:r 7777:r',
+        options: ['All four groups are one suit', '222 and 333 share a suit; 5555 and 7777 share another', 'Any suits at all'],
         answer: 1, explain: 'Same colour, same suit. The two colours are two different suits that you choose.',
       },
       { kind: 'pick', prompt: 'Tap the three tiles that make a Pung.', tiles: ['7b', '3d', '7b', '7c', '7b'], correct: [0, 2, 4], explain: 'A Pung is three identical tiles: here, three 7 Bams. The 7 Crak is a different suit.' },

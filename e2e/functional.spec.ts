@@ -76,10 +76,10 @@ test.describe('functional', () => {
     const t = new Table(page);
     await t.start();
     const openCard = async () => {
-      await page.getByRole('button', { name: 'NMJL Card', exact: true }).click();
+      await page.getByRole('button', { name: 'Card', exact: true }).click();
       // Open a section (the card remembers the last one opened).
       if (!(await page.getByTitle('Add to your plan bar').first().isVisible())) {
-        await page.getByRole('button', { name: /Singles & Pairs/ }).click();
+        await page.getByRole('button', { name: /Mirrors/ }).click();
       }
     };
     // Add a hand to Plan A, then remove it from the plan bar.

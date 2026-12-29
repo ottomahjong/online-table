@@ -2,12 +2,14 @@ import React, { useState } from 'react';
 import { GameConfig } from './types';
 import { SetupScreen } from './components/SetupScreen';
 import { GameBoard } from './components/GameBoard';
+import { FrontDoor } from './components/FrontDoor';
 import { FirstTable } from './components/FirstTable';
 import { LearnScreen } from './components/LearnScreen';
 import { FindLineScreen } from './components/FindLineScreen';
-import { loadSavedGame, saveSettings, clearSavedGame, isFreshSave, type SavedGame } from './storage';
+import { loadSavedGame, saveSettings, clearSavedGame, isFreshSave, loadSettings, loadFindLine, type SavedGame } from './storage';
+import { todayKey } from './learn/findLine';
 
-type Screen = 'setup' | 'game' | 'learn' | 'daily' | 'practice' | 'first';
+type Screen = 'home' | 'setup' | 'game' | 'learn' | 'daily' | 'practice' | 'first';
 
 /**
  * Safety net for a saved game that can't be played (e.g. saved by an older
@@ -29,7 +31,8 @@ export default function App() {
   // Any older unfinished game waits on setup as Resume Game, so a fresh visit
   // always opens on the front door.
   const [resume, setResume] = useState<SavedGame | null>(() => { const s = loadSavedGame(); return isFreshSave(s) ? s : null; });
-  const [screen, setScreen] = useState<Screen>(() => (resume ? 'game' : 'setup'));
+  const [screen, setScreen] = useState<Screen>(() => (resume ? 'game' : 'home'));
+  const [firstFrom, setFirstFrom] = useState<'home' | 'learn'>('home');
   const [gameConfig, setGameConfig] = useState<GameConfig | null>(() => resume?.config ?? null);
 
   const handleStartGame = (config: GameConfig) => {
@@ -57,8 +60,18 @@ export default function App() {
     setScreen('game');
   };
 
+  // One tap from the front door: deal with the table settings used last time.
+  const handleQuickPlay = () => {
+    const s = loadSettings() ?? {};
+    const jokerCount = s.jokerCount ?? 8, flowerCount = s.flowerCount ?? 8, blankCount = s.blankCount ?? 0;
+    handleStartGame({
+      playerCount: s.playerCount ?? 4, jokerCount, flowerCount, blankCount, totalTiles: 136 + jokerCount + flowerCount + blankCount,
+      botSkillLevel: s.botSkillLevel ?? 3, tipsEnabled: s.tipsEnabled ?? false,
+    });
+  };
+
   const handleBackToSetup = () => {
-    setScreen('setup');
+    setScreen('home');
     setGameConfig(null);
     setResume(null);
   };
@@ -72,17 +85,29 @@ export default function App() {
   }
 
   if (screen === 'learn') {
-    return <LearnScreen onBack={handleBackToSetup} onPlayCoached={handlePlayCoached} onFindLine={() => setScreen('practice')} onFirstTable={() => setScreen('first')} />;
+    return <LearnScreen onBack={handleBackToSetup} onPlayCoached={handlePlayCoached} onFindLine={() => setScreen('practice')} onFirstTable={() => { setFirstFrom('learn'); setScreen('first'); }} />;
   }
 
   if (screen === 'first') {
-    return <FirstTable onBack={() => setScreen('learn')} onFinished={() => setScreen('learn')} />;
+    return <FirstTable onBack={() => setScreen(firstFrom)} backLabel={firstFrom === 'home' ? 'Home' : 'Lessons'} onFinished={() => setScreen('learn')} />;
   }
 
   if (screen === 'daily' || screen === 'practice') {
     const back = screen === 'daily' ? handleBackToSetup : () => setScreen('learn');
-    return <FindLineScreen key={screen} mode={screen} onBack={back} backLabel={screen === 'daily' ? 'Setup' : 'Lessons'} />;
+    return <FindLineScreen key={screen} mode={screen} onBack={back} backLabel={screen === 'daily' ? 'Home' : 'Lessons'} />;
   }
 
-  return <SetupScreen onStartGame={handleStartGame} onResume={loadSavedGame() ? handleResume : undefined} onLearn={() => setScreen('learn')} onDaily={() => setScreen('daily')} />;
+  if (screen === 'home') {
+    return <FrontDoor
+      onLearn={() => { setFirstFrom('home'); setScreen('first'); }}
+      onPlay={handleQuickPlay}
+      onResume={loadSavedGame() ? handleResume : undefined}
+      onDaily={() => setScreen('daily')}
+      onLessons={() => setScreen('learn')}
+      onSettings={() => setScreen('setup')}
+      dailyDone={!!loadFindLine().daily[todayKey()]}
+    />;
+  }
+
+  return <SetupScreen onBack={() => setScreen('home')} onStartGame={handleStartGame} onResume={loadSavedGame() ? handleResume : undefined} onLearn={() => setScreen('learn')} onDaily={() => setScreen('daily')} />;
 }

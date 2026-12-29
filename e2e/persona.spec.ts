@@ -58,6 +58,7 @@ for (const persona of PERSONAS) {
     const t = new Table(page);
     await countTaps(page);
     await t.open(1); // real speed: waits are what the person feels
+    await t.openTableSettings();
     await shot(page, persona.id, '01-setup');
 
     if (persona.id === 'first-timer') {
@@ -119,8 +120,8 @@ for (const persona of PERSONAS) {
     });
 
     await task(page, results, { task: 'Open the card and find a hand', priority: 'P1', idealTaps: 2 }, async () => {
-      await page.getByRole('button', { name: 'NMJL Card', exact: true }).click();
-      await expect(page.getByText('Singles & Pairs').first()).toBeVisible();
+      await page.getByRole('button', { name: 'Card', exact: true }).click();
+      await expect(page.getByText('Mirrors').first()).toBeVisible();
       await shot(page, persona.id, '07-card');
       await page.getByRole('button', { name: 'Close card' }).click();
       return { ok: true };
@@ -147,6 +148,7 @@ for (const persona of PERSONAS) {
 
     await task(page, results, { task: 'My settings are remembered next visit', priority: 'P2', idealTaps: 1 }, async () => {
       await page.getByRole('button', { name: 'Menu', exact: true }).click();
+      await t.openTableSettings();
       // Each persona changed at least one setting (tips, or the Dana run's defaults). Tips is the tell.
       await page.locator('details.table-settings').evaluate(d => { (d as HTMLDetailsElement).open = true; });
       const kept = persona.id !== 'first-timer' || (await page.getByRole('switch', { name: 'New Player Tips' }).getAttribute('aria-checked')) === 'true';

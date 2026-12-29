@@ -7,9 +7,8 @@
 // Groups of 3+ identical tiles (pung, kong, quint, sextet) may use Jokers;
 // singles, pairs and runs such as NEWS, 2025 or 123 may not.
 
-export type CardSection =
-  | 'year' | '2468' | 'likeNumbers' | 'quints' | 'consecutiveRun'
-  | '13579' | 'windsDragons' | '369' | 'singlesPairs';
+/** A section id on the active card (e.g. 'primes'); its printed name is in sectionNames. */
+export type CardSection = string;
 
 export interface CardHand {
   id: string;           // stable id, e.g. "CR-7"
@@ -27,6 +26,8 @@ export interface CardDefinition {
   name: string;
   year: number;
   sectionNames: Record<CardSection, string>;
+  /** Section ids in printed order. */
+  sectionOrder?: CardSection[];
   hands: CardHand[];
 }
 

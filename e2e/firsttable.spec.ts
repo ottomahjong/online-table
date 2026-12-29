@@ -5,7 +5,7 @@ import { Table } from './support/table';
 test('first table › a newcomer sorts tiles, finds a line and wins a first hand', async ({ page }) => {
   const t = new Table(page);
   await t.open();
-  await page.getByRole('button', { name: /Learn to Play/ }).click();
+  await page.getByRole('button', { name: 'All lessons' }).click();
   await expect(page.getByLabel('0 of 3 chapters done')).toBeVisible();
   await page.getByRole('button', { name: 'Start', exact: true }).click();
 
@@ -32,8 +32,8 @@ test('first table › a newcomer sorts tiles, finds a line and wins a first hand
   // 2 Your line: tap every tile the line uses; a wrong tile says why.
   await expect(page.getByText('0 of 8')).toBeVisible();
   await page.getByRole('button', { name: '3 Crak' }).click();
-  await expect(page.getByRole('status')).toContainText('even numbers');
-  for (const n of ['2 Bam', '4 Bam', '6 Bam', '8 Bam']) {
+  await expect(page.getByRole('status')).toContainText('2, 3, 5 and 7');
+  for (const n of ['2 Bam', '3 Bam', '5 Bam', '7 Bam']) {
     for (const b of await page.getByRole('button', { name: n, exact: true }).all()) await b.click();
   }
   await expect(page.getByText('8 of 8')).toBeVisible();

@@ -1,12 +1,11 @@
-// The card the game plays with. NMJL publishes a new card every April; to play a
-// new year, add cards/nmjl<year>.ts (same shape as nmjl2025.ts, hands typed in
-// from an authentic card) and point ACTIVE_CARD at it. The card is validated
-// when this module loads, so a typo fails at startup.
-import { NMJL_2025 } from './nmjl2025';
+// The card the game plays with: the original OTTO card (cards/otto.ts). Any card
+// with the same shape can be swapped in here. The card is validated when this
+// module loads, so a typo fails at startup.
+import { OTTO_CARD } from './otto';
 import { expandCard } from './expand';
 import type { CardDefinition, CardPattern } from './types';
 
-export const ACTIVE_CARD: CardDefinition = NMJL_2025;
+export const ACTIVE_CARD: CardDefinition = OTTO_CARD;
 export const ACTIVE_PATTERNS: CardPattern[] = expandCard(ACTIVE_CARD);
 
 /** Largest identical group on the card (5 = quints). Sextets are callable only if the card has them. */
@@ -17,5 +16,8 @@ export const CARD_MAX_GROUP_SIZE: number = ACTIVE_PATTERNS.reduce((max, p) => {
   }
   return max;
 }, 3);
+
+/** True when a line has a group of five alike (a quint). */
+export const hasQuint = (p: CardPattern) => p.tokens.some(t => t.c !== 'o' && t.t.length >= 5 && t.t.split('').every(ch => ch === t.t[0]));
 
 export type { CardDefinition, CardPattern, CardHand, CardSection } from './types';

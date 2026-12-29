@@ -6,8 +6,10 @@ test.describe('smoke', () => {
   test('setup loads with the tile key and a Start button', async ({ page }) => {
     const t = new Table(page);
     await t.open();
+    await expect(page.getByRole('button', { name: /New here/ })).toBeVisible();
+    await expect(page.getByText('Mahjong began in China in the 1800s.', { exact: false })).toBeVisible();
+    await t.openTableSettings();
     await expect(page.getByText('Tile key & how to play', { exact: true })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Start Game' })).toBeVisible();
     expect(t.errors).toEqual([]);
   });
 
@@ -38,15 +40,15 @@ test.describe('smoke', () => {
     expect(text).not.toMatch(/^\s*\/\//m);
   });
 
-  test('the NMJL card opens and closes', async ({ page }) => {
+  test('the card opens and closes', async ({ page }) => {
     const t = new Table(page);
     await t.start();
-    await page.getByRole('button', { name: 'NMJL Card', exact: true }).click();
-    const tab = page.getByText('Singles & Pairs').first();
+    await page.getByRole('button', { name: 'Card', exact: true }).click();
+    const tab = page.getByText('Mirrors').first();
     await expect(tab).toBeVisible();
     await page.keyboard.press('Escape'); // Escape closes it
     await expect(tab).toBeHidden();
-    await page.getByRole('button', { name: 'NMJL Card', exact: true }).click();
+    await page.getByRole('button', { name: 'Card', exact: true }).click();
     await expect(tab).toBeVisible();
     await page.getByRole('button', { name: 'Close card' }).click();
     await expect(tab).toBeHidden();

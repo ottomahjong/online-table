@@ -8,6 +8,8 @@ import { OTTO, PRIMARY, QUIET, PRESSED, LABEL } from '../otto';
 import { OttoBar } from './OttoBar';
 
 interface SetupScreenProps {
+  /** Back to the front door. */
+  onBack?: () => void;
   onStartGame: (config: GameConfig) => void;
   /** Present when there is an unfinished game to go back to. */
   onResume?: () => void;
@@ -22,7 +24,7 @@ const TEXT_LINK: React.CSSProperties = { fontFamily: OTTO.sans, fontSize: 15, co
 const ROW: React.CSSProperties = { background: OTTO.paper, fontFamily: OTTO.serif, fontSize: 16, color: OTTO.navy };
 const ROW_RIGHT: React.CSSProperties = { fontFamily: OTTO.serif, fontSize: 14, color: OTTO.walnut };
 
-export function SetupScreen({ onStartGame, onResume, onLearn, onDaily }: SetupScreenProps) {
+export function SetupScreen({ onBack, onStartGame, onResume, onLearn, onDaily }: SetupScreenProps) {
   const [lessonsDone] = useState(() => loadLearnProgress().done.length);
   const [dailyDone] = useState(() => !!loadFindLine().daily[todayKey()]);
   // Start from the choices made last time.
@@ -33,7 +35,7 @@ export function SetupScreen({ onStartGame, onResume, onLearn, onDaily }: SetupSc
   const [blankCount, setBlankCount] = useState<0 | 2 | 4 | 6 | 8>(saved.blankCount ?? 0);
   const [botSkillLevel, setBotSkillLevel] = useState<1 | 2 | 3 | 4 | 5>(saved.botSkillLevel ?? 3);
   const [tipsEnabled, setTipsEnabled] = useState(saved.tipsEnabled ?? false);
-  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(!!onBack);
 
   const totalTiles = useMemo(() => 136 + jokerCount + flowerCount + blankCount, [jokerCount, flowerCount, blankCount]);
   const isValid = true;
@@ -57,13 +59,13 @@ export function SetupScreen({ onStartGame, onResume, onLearn, onDaily }: SetupSc
   const modeSummary = {
     1: 'Solo practice deals 13 tiles, runs a solo Charleston against the remaining pile, then continues as draw-and-discard practice.',
     2: 'Two-player uses Siamese rules: no Charleston, 28/27 tile deal, two racks per player, and both racks must eventually Mahjong to win.',
-    3: 'Three-player uses the official NMJL flow here: no Charleston, no courtesy pass, East discards to begin play.',
+    3: 'Three-player uses the usual American flow: no Charleston, no courtesy pass, East discards to begin play.',
     4: 'Four-player uses the standard Charleston and full table flow.',
   }[playerCount];
 
   return (
     <div className="otto-page flex flex-col" style={{ background: OTTO.ivory, fontFamily: OTTO.serif, color: OTTO.navy }}>
-      <OttoBar title="Online Table" />
+      <OttoBar title={onBack ? undefined : 'Online Table'} onHome={onBack} homeLabel="Otto home" back={onBack ? { label: 'Home', onClick: onBack } : undefined} />
 
       <main className="flex-1 w-full max-w-[480px] mx-auto px-[22px] pt-7 pb-10 flex flex-col">
         {/* Action first, as in Gather: what you'll get, then one gold button. */}
