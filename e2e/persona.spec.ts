@@ -120,8 +120,8 @@ for (const persona of PERSONAS) {
     });
 
     await task(page, results, { task: 'Open the card and find a hand', priority: 'P1', idealTaps: 2 }, async () => {
-      await page.getByRole('button', { name: 'NMJL Card', exact: true }).click();
-      await expect(page.getByText('Singles & Pairs').first()).toBeVisible();
+      await page.getByRole('button', { name: 'Card', exact: true }).click();
+      await expect(page.getByText('Mirrors').first()).toBeVisible();
       await shot(page, persona.id, '07-card');
       await page.getByRole('button', { name: 'Close card' }).click();
       return { ok: true };

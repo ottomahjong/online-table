@@ -190,7 +190,9 @@ export interface WinMatch {
 }
 
 export function handValue(pattern: CardPattern, jokerless: boolean): number {
-  return pattern.points * (jokerless && pattern.section !== 'singlesPairs' ? 2 : 1);
+  // Jokerless doubles only where Jokers could have been used (a group of 3 or more alike).
+  const jokerable = pattern.tokens.some(t => t.c !== 'o' && t.t.length >= 3 && t.t.split('').every(ch => ch === t.t[0]));
+  return pattern.points * (jokerless && jokerable ? 2 : 1);
 }
 
 /** Fit concealed tiles + exposures to one variant exactly (14 tiles), or null. */

@@ -119,13 +119,13 @@ function SeeTiles({ onGo }: { onGo: () => void }) {
 }
 
 function SeeLine({ onGo }: { onGo: () => void }) {
-  const done = tiles(['2b', '2b', '2b', '4b', '4b', '4b', '4b', '6b', '6b', '6b', '8b', '8b', '8b', '8b'], 'sl');
-  const groups = [done.slice(0, 3), done.slice(3, 7), done.slice(7, 10), done.slice(10)];
+  const done = tiles(['2b', '2b', '2b', '3b', '3b', '3b', '5b', '5b', '5b', '5b', '7b', '7b', '7b', '7b'], 'sl');
+  const groups = [done.slice(0, 3), done.slice(3, 6), done.slice(6, 10), done.slice(10)];
   return (
     <>
       <div className="flex flex-col gap-2">
         <h1 style={H1}>How to read a line</h1>
-        <p style={BODY}>Each year's card lists the hands you can win with. Each line is one hand of exactly 14 tiles. You pick one and build it.</p>
+        <p style={BODY}>The card lists the hands you can win with. Each line is one hand of exactly 14 tiles. You pick one and build it.</p>
       </div>
       <LinePinned />
       <ul className="flex flex-col gap-2" style={{ ...BODY, listStyle: 'disc', paddingLeft: 22 }}>
@@ -149,7 +149,7 @@ function SeeLine({ onGo }: { onGo: () => void }) {
 }
 
 function SeeTurn({ onGo }: { onGo: () => void }) {
-  const [six, crak] = tiles(['6b', '3c'], 'st');
+  const [seven, crak] = tiles(['7b', '3c'], 'st');
   const step = (n: number, title: string, t: Tile | null, note: string) => (
     <div className="px-4 py-3 rounded-[8px] flex items-center gap-4" style={{ background: OTTO.paper }}>
       <span className="w-8 h-8 rounded-full flex items-center justify-center shrink-0" style={{ background: OTTO.navy, color: OTTO.paper, fontFamily: OTTO.sans, fontSize: 15 }}>{n}</span>
@@ -167,8 +167,8 @@ function SeeTurn({ onGo }: { onGo: () => void }) {
         <p style={BODY}>You hold 13 tiles. On your turn you draw one, then throw one, so you're back to 13.</p>
       </div>
       <div className="flex flex-col gap-1">
-        {step(1, 'Draw a tile', six, 'Take the next tile from the wall.')}
-        {step(2, 'Does your line use it?', null, 'A 6 Bam fits 222 4444 666 8888. Keep it.')}
+        {step(1, 'Draw a tile', seven, 'Take the next tile from the wall.')}
+        {step(2, 'Does your line use it?', null, 'A 7 Bam fits 222 333 5555 7777. Keep it.')}
         {step(3, 'Throw one it doesn\'t use', crak, 'A 3 Crak never fits this line. Throw it.')}
       </div>
       <p style={BODY}>Repeat until all 14 tiles match your line. Then you call Mahjong and win.</p>
@@ -264,10 +264,10 @@ function SortTiles({ onDone }: { onDone: () => void }) {
 
 // ─── 2 Your line ──────────────────────────────────────────────────────────
 
-const LINE = '222:g 4444:g 666:g 8888:g';
-const LINE_TEXT = '222 4444 666 8888';
-const START_RACK: TileCode[] = ['2b', '3c', '4b', 'N', '8b', '2b', '9d', '4b', '6b', '7c', '4b', 'F', '8b'];
-const fits = (t: Tile) => t.type === 'suited' && t.suit === 'bam' && t.value % 2 === 0;
+const LINE = '222:g 333:g 5555:g 7777:g';
+const LINE_TEXT = '222 333 5555 7777';
+const START_RACK: TileCode[] = ['2b', '3c', '5b', 'N', '7b', '2b', '9d', '3b', '5b', '7c', '5b', 'F', '3b'];
+const fits = (t: Tile) => t.type === 'suited' && t.suit === 'bam' && [2, 3, 5, 7].includes(t.value);
 
 function LinePinned() {
   return (
@@ -287,7 +287,7 @@ function YourLine({ onDone }: { onDone: () => void }) {
 
   const tap = (t: Tile) => {
     if (found.has(t.id) || all) return;
-    if (!fits(t)) { setNote({ tone: 'fix', text: 'This line is one suit, even numbers only: 2, 4, 6 and 8 Bams. That tile isn\'t one.' }); return; }
+    if (!fits(t)) { setNote({ tone: 'fix', text: 'This line uses only 2, 3, 5 and 7 Bams. That tile isn\'t one of them.' }); return; }
     const next = new Set(found); next.add(t.id); setFound(next); setNote(null);
   };
 
@@ -337,7 +337,7 @@ function Rack({ tiles: ts, lit, dimOthers, onTap, drawn }: { tiles: Tile[]; lit:
 // ─── 3 Draw and throw ─────────────────────────────────────────────────────
 
 // Six draws the line needs and one it doesn't; the last draw completes the hand.
-const WALL: TileCode[] = ['6b', '5d', '4b', '8b', '6b', '2b', '8b'];
+const WALL: TileCode[] = ['7b', '5d', '3b', '7b', '5b', '2b', '7b'];
 
 function DrawAndThrow({ onDone }: { onDone: () => void }) {
   const [rack, setRack] = useState<Tile[]>(() => tiles(START_RACK, 'd').sort((a, b) => Number(fits(b)) - Number(fits(a))));
@@ -362,7 +362,7 @@ function DrawAndThrow({ onDone }: { onDone: () => void }) {
   };
   const toss = (t: Tile) => {
     if (!holding14 || complete) return;
-    if (fits(t)) { setNote({ tone: 'fix', text: 'Keep that one. Your line uses every even Bam you can get.' }); return; }
+    if (fits(t)) { setNote({ tone: 'fix', text: 'Keep that one. Your line needs every 2, 3, 5 and 7 Bam it can get.' }); return; }
     setRack(rack.filter(x => x.id !== t.id)); setThrown([...thrown, t]); setDrawn(null); setNote(null);
   };
 

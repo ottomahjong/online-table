@@ -3,6 +3,7 @@
 // pairs that make ten, mirrors), so it never stands in for anyone's yearly card.
 // Token form and rules are the same as every card here (see types.ts).
 import { shifts, each } from './expand';
+import type { CardDefinition } from './types';
 
 export type OttoSection =
   | 'primes' | 'squares' | 'tens' | 'ladders' | 'bookends'
@@ -108,3 +109,10 @@ export const OTTO_HANDS: OttoHand[] = [
   H('MR-4', 'mirrors', 4, '12345 54321 FFFF', 'Any 2 suits, any 5 in a row', 40, true, shifts('12345:g 54321:r FFFF:n', 0, 4)),
   H('MR-5', 'mirrors', 5, 'FFFF 1 22 3333 22 1', 'Any 2 suits, any 3 in a row', 35, false, shifts('FFFF:n 1:g 22:g 3333:g 22:r 1:r', 0, 6)),
 ];
+
+export const OTTO_CARD: CardDefinition = {
+  id: 'otto', name: 'The OTTO card', year: 0,
+  sectionNames: OTTO_SECTION_NAMES,
+  sectionOrder: ['primes', 'squares', 'tens', 'ladders', 'bookends', 'fiveSpot', 'compass', 'dragons', 'mirrors'],
+  hands: OTTO_HANDS,
+};

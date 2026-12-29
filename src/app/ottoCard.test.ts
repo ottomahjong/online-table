@@ -1,7 +1,12 @@
 import { test, expect } from 'vitest';
 import { OTTO_HANDS } from './cards/otto';
 import { validateCard, parseTokenStr } from './cards/expand';
-import { ACTIVE_PATTERNS } from './cards';
+import { NMJL_2025 } from './cards/nmjl2025';
+import { expandCard } from './cards/expand';
+import { ACTIVE_CARD } from './cards';
+import { findBestWin } from './handMatcher';
+import { tileFromCode, type TileCode } from './learn/lessons';
+const ACTIVE_PATTERNS = expandCard(NMJL_2025);
 
 const PERMS = [['b','c','d'],['b','d','c'],['c','b','d'],['c','d','b'],['d','b','c'],['d','c','b']];
 type G = { tile: string; size: number; run: boolean };
@@ -48,4 +53,12 @@ test('OTTO card', () => {
   console.log('hands', OTTO_HANDS.length, 'variants', variants, 'nmjl variants', ACTIVE_PATTERNS.length);
   console.log(problems.join('\n') || 'no problems');
   expect(problems).toEqual([]);
+});
+
+test('the game plays the OTTO card, and a natural OTTO hand wins', () => {
+  expect(ACTIVE_CARD.id).toBe('otto');
+  const codes: TileCode[] = ['2b','2b','2b','3b','3b','3b','5b','5b','5b','5b','7b','7b','7b','7b'];
+  const win = findBestWin(codes.map((c, i) => tileFromCode(c, `w${i}`)), []);
+  expect(win!.pattern.handId).toBe('PR-1');
+  expect(win!.value).toBe(50); // 25, doubled for no Jokers
 });

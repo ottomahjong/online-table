@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { ACTIVE_CARD } from '../cards';
 import { PRESSED, QUIET, DISABLED } from '../otto';
 import { TileKey } from './TileKey';
 import { TablePanel } from './TablePanel';
@@ -14,7 +15,7 @@ const C = {
   sage: '#694131',
 };
 
-// Suit display colors (matching NMJL card convention)
+// Suit display colors (same colour = same suit)
 export const SUIT_COLORS = {
   g: '#163224',   // green suit
   r: '#694131',   // red suit
@@ -73,252 +74,15 @@ function colorStr(patterns: HandPattern[]): string {
   ).join(' | ');
 }
 
-// ─── Complete Hand Data (55 hands from spreadsheet) ────────
+// ─── The active card, grouped into its printed sections ────
 
-const SECTIONS: Section[] = [
-  {
-    name: '2025',
-    hands: [
-      // Row 2: FFFF 2025 222 222
-      { patterns: [{ tokens: p('FFFF:n 2025:g 222:r 222:b') }],
-        desc: 'Any 3 Suits, Like Pungs 2s or 5s in Opp. Suits', concealed: false, points: 25 },
-      // Row 3: 222 0000 222 5555
-      { patterns: [{ tokens: p('222:g 0000:g 222:r 5555:r') }],
-        desc: 'Any 2 Suits', concealed: false, points: 25 },
-      // Row 4: 2025 222 555 DDDD
-      { patterns: [{ tokens: p('2025:r 222:g 555:g DDDD:b') }],
-        desc: 'Any 3 Suits', concealed: false, points: 30 },
-      // Row 5: FF 222 000 222 555
-      { patterns: [{ tokens: p('FF:n 222:g 000:b 222:r 555:r') }],
-        desc: 'Any 3 Suits', concealed: true, points: 25 },
-    ],
-  },
-  {
-    name: '2468',
-    hands: [
-      // Row 6
-      { patterns: [
-          { tokens: p('222:g 4444:g 666:g 8888:g') },
-          { tokens: p('222:g 4444:r 666:g 8888:r') },
-        ], desc: 'Any 1 or 2 Suits', concealed: false, points: 25 },
-      // Row 7
-      { patterns: [
-          { tokens: p('FF:n 2222:g +:o 4444:r =:o 6666:b') },
-          { tokens: p('FF:n 2222:g +:o 6666:r =:o 8888:b') },
-        ], desc: 'Any 3 Suits', concealed: false, points: 25 },
-      // Row 8
-      { patterns: [{ tokens: p('22:b 444:b 66:b 888:b DDDD:b') }],
-        desc: 'Any 1 Suit', concealed: false, points: 25 },
-      // Row 9
-      { patterns: [{ tokens: p('FFFF:n 2468:g 222:r 222:b') }],
-        desc: 'Any 3 Suits, Like Pungs Any Even No.', concealed: false, points: 25 },
-      // Row 10
-      { patterns: [{ tokens: p('FFF:n 22:b 44:b 666:b 8888:b') }],
-        desc: 'Any 1 Suit', concealed: false, points: 25 },
-      // Row 11
-      { patterns: [{ tokens: p('222:g 4444:g 666:r 88:r 88:b') }],
-        desc: 'Any 3 Suits, Pairs 8s Only', concealed: false, points: 25 },
-      // Row 12
-      { patterns: [{ tokens: p('FF:n 2222:g DDDD:r 2222:b') }],
-        desc: 'Any 3 Suits, Like Kongs Any Even No.', concealed: false, points: 25 },
-      // Row 13
-      { patterns: [{ tokens: p('22:g 44:g 66:g 88:g 222:r 222:b') }],
-        desc: 'Any 3 Suits, Like Pungs Any Even No.', concealed: true, points: 30 },
-    ],
-  },
-  {
-    name: 'Any Like Numbers',
-    hands: [
-      // Row 14
-      { patterns: [{ tokens: p('FF:n 1111:g D:n 1111:r D:n 11:b') }],
-        desc: 'Any 3 Suits', concealed: false, points: 25 },
-      // Row 15
-      { patterns: [{ tokens: p('FFFF:n 11:g 111:g 111:r 11:b') }],
-        desc: 'Any 3 Suits, Pairs Must Be Same Suit', concealed: false, points: 30 },
-      // Row 16
-      { patterns: [{ tokens: p('FF:n 111:g 111:r 111:b DDD:n') }],
-        desc: 'Any 3 Suits, Any Dragon', concealed: false, points: 25 },
-    ],
-  },
-  {
-    name: 'Quints',
-    hands: [
-      // Row 17
-      { patterns: [{ tokens: p('FF:n 111:g 2222:r 33333:b') }],
-        desc: 'Any 3 Suits, Any 3 Consec. Nos.', concealed: false, points: 40 },
-      // Row 18
-      { patterns: [{ tokens: p('11111:b NNNN:n 22222:b') }],
-        desc: 'Any 1 Suit, Any Consec. Nos., Any Wind', concealed: false, points: 45 },
-      // Row 19
-      { patterns: [{ tokens: p('FF:n 11111:g 11:b 11111:r') }],
-        desc: 'Any 2 Suits, Any Like Nos.', concealed: false, points: 45 },
-    ],
-  },
-  {
-    name: 'Consecutive Run',
-    hands: [
-      // Row 20
-      { patterns: [
-          { tokens: p('11:b 222:b 3333:b 444:b 55:b') },
-          { tokens: p('55:b 666:b 7777:b 888:b 99:b') },
-        ], desc: 'Any 1 Suit, These Nos. Only', concealed: false, points: 25 },
-      // Row 21
-      { patterns: [
-          { tokens: p('111:b 2222:b 333:b 4444:b') },
-          { tokens: p('111:g 2222:r 333:g 4444:r') },
-        ], desc: 'Any 1 or 2 Suits, Any 4 Consec. Nos', concealed: false, points: 25 },
-      // Row 22
-      { patterns: [
-          { tokens: p('FFFF:n 1111:b 22:b 3333:b') },
-          { tokens: p('FFFF:n 1111:g 22:r 3333:b') },
-        ], desc: 'Any 1 or 3 Suits, Any 3 Consec. Nos', concealed: false, points: 25 },
-      // Row 23
-      { patterns: [{ tokens: p('FFF:n 123:g 4444:r 5555:b') }],
-        desc: 'Any 3 Suits, Any 5 Consec. Nos', concealed: false, points: 25 },
-      // Row 24
-      { patterns: [{ tokens: p('FF:n 11:b 222:b 3333:b DDD:n') }],
-        desc: 'Any 1 Suit, Any 3 Consec. Nos', concealed: false, points: 25 },
-      // Row 25
-      { patterns: [{ tokens: p('111:g 222:g 3333:r DD:b DD:b') }],
-        desc: 'Any 3 Suits, Any 3 Consec. Nos w Opp. Dragons', concealed: false, points: 25 },
-      // Row 26
-      { patterns: [{ tokens: p('112345:b 1111:b 1111:b') }],
-        desc: 'Any 5 Consec. Nos, Pair Any Nos, In Pung, Kongs Match Pair', concealed: false, points: 30 },
-      // Row 27
-      { patterns: [{ tokens: p('FF:n 1:g 22:g 333:g 1:r 22:r 333:r') }],
-        desc: 'Any 2 Suits, Any Same 3 Consec. Nos', concealed: true, points: 30 },
-    ],
-  },
-  {
-    name: '13579',
-    hands: [
-      // Row 28
-      { patterns: [
-          { tokens: p('11:b 333:b 5555:b 777:b 99:b') },
-          { tokens: p('11:g 333:g 5555:r 777:r 99:b') },
-        ], desc: 'Any 1 or 3 Suits', concealed: false, points: 25 },
-      // Row 29
-      { patterns: [
-          { tokens: p('111:g 3333:g 333:r 5555:r') },
-          { tokens: p('555:g 7777:g 777:r 9999:r') },
-        ], desc: 'Any 2 Suits', concealed: false, points: 25 },
-      // Row 30
-      { patterns: [
-          { tokens: p('1111:b 333:b 5555:b DDD:n') },
-          { tokens: p('5555:b 777:b 9999:b DDD:n') },
-        ], desc: 'Any 1 Suit', concealed: false, points: 25 },
-      // Row 31
-      { patterns: [{ tokens: p('FFFF:n 1111:g +:o 9999:r =:o 10:b') }],
-        desc: 'Any 2 Suits, These Nos. Only', concealed: false, points: 25 },
-      // Row 32
-      { patterns: [
-          { tokens: p('FFF:n 135:b 7777:b 9999:b') },
-          { tokens: p('FFF:n 135:g 7777:r 9999:b') },
-        ], desc: 'Any 1 or 3 Suits', concealed: false, points: 25 },
-      // Row 33
-      { patterns: [
-          { tokens: p('111:g 333:g 5555:r DD:b DD:b') },
-          { tokens: p('555:g 777:g 9999:r DD:b DD:b') },
-        ], desc: 'Any 3 Suits w Opp. Dragons', concealed: false, points: 25 },
-      // Row 34
-      { patterns: [
-          { tokens: p('11:g 333:g NEWS:n 333:r 55:r') },
-          { tokens: p('55:g 777:g NEWS:n 777:r 99:r') },
-        ], desc: 'Any 2 Suits', concealed: false, points: 30 },
-      // Row 35
-      { patterns: [{ tokens: p('1111:g 33:r 55:r 77:r 9999:g') }],
-        desc: 'Any 2 Suits', concealed: false, points: 30 },
-      // Row 36
-      { patterns: [
-          { tokens: p('FF:n 11:g 33:g 111:r 333:r 55:b') },
-          { tokens: p('FF:n 55:g 77:g 555:r 777:r 99:b') },
-        ], desc: 'Any 3 Suits', concealed: false, points: 30 },
-    ],
-  },
-  {
-    name: 'Winds & Dragons',
-    hands: [
-      // Row 37
-      { patterns: [
-          { tokens: p('NNNN:n EEE:n WWW:n SSSS:n') },
-          { tokens: p('NNN:n EEEE:n WWWW:n SSS:n') },
-        ], desc: '', concealed: false, points: 25 },
-      // Row 38
-      { patterns: [{ tokens: p('FF:n 123:g DD:g DDD:r DDDD:b') }],
-        desc: 'Any 3 Consec. Nos. in Any 1 Suit, Any 3 Dragons', concealed: false, points: 25 },
-      // Row 39
-      { patterns: [{ tokens: p('FFF:n NN:n EE:n WWWW:n SSS:n') }],
-        desc: '', concealed: false, points: 25 },
-      // Row 40
-      { patterns: [{ tokens: p('FFFF:n DDD:g NEWS:n DDD:r') }],
-        desc: 'Dragons Any 2 Suits', concealed: false, points: 25 },
-      // Row 41
-      { patterns: [{ tokens: p('NNNN:n 1:g 11:r 111:b SSSS:n') }],
-        desc: 'Any Like Odd Nos. in 3 Suits', concealed: false, points: 25 },
-      // Row 42
-      { patterns: [{ tokens: p('EEEE:n 2:g 22:r 222:b WWWW:n') }],
-        desc: 'Any Like Even Nos. in 3 Suits', concealed: false, points: 25 },
-      // Row 43
-      { patterns: [
-          { tokens: p('NNN:n EE:n WWW:n SS:n 2025:g') },
-          { tokens: p('NNN:n EE:n WW:n SSS:n 2025:g') },
-        ], desc: '2025 Any 1 Suit', concealed: false, points: 30 },
-      // Row 44
-      { patterns: [{ tokens: p('NN:n EE:n WWW:n SSS:n DDDD:n') }],
-        desc: 'Kong Any Dragon', concealed: true, points: 30 },
-    ],
-  },
-  {
-    name: '369',
-    hands: [
-      // Row 45
-      { patterns: [
-          { tokens: p('333:g 6666:g 666:r 9999:r') },
-          { tokens: p('333:g 6666:r 666:b 9999:r') },
-        ], desc: 'Any 2 or 3 Suits', concealed: false, points: 25 },
-      // Row 46
-      { patterns: [
-          { tokens: p('FF:n 3333:b +:o 6666:b =:o 9999:b') },
-          { tokens: p('FF:n 3333:g +:o 6666:r =:o 9999:b') },
-        ], desc: 'Any 1 or 3 Suits', concealed: false, points: 25 },
-      // Row 47
-      { patterns: [{ tokens: p('3333:g DDD:g 3333:r DDD:r') }],
-        desc: 'Any 2 Suits, Like Kongs 3, 6 or 9 w Matching Dragons', concealed: false, points: 25 },
-      // Row 48
-      { patterns: [{ tokens: p('FFF:n 3333:g 369:r 9999:r') }],
-        desc: 'Any 2 Suits', concealed: false, points: 25 },
-      // Row 49
-      { patterns: [{ tokens: p('33:g 66:g 99:g 3333:r 3333:b') }],
-        desc: 'Any 3 Suits, Like Kongs 3, 6, or 9', concealed: false, points: 25 },
-      // Row 50
-      { patterns: [{ tokens: p('FF:n 333:g D:g 666:r D:r 999:b D:b') }],
-        desc: 'Any 3 Suits w Matching Dragons', concealed: true, points: 30 },
-    ],
-  },
-  {
-    name: 'Singles & Pairs',
-    hands: [
-      // Row 51
-      { patterns: [{ tokens: p('NN:n EW:n SS:n 11:b 22:b 33:b 44:b') }],
-        desc: 'Any 1 Suit, Any 4 Consec. Nos.', concealed: true, points: 50 },
-      // Row 52
-      { patterns: [{ tokens: p('FF:n 2468:g DD:g 2468:r DD:r') }],
-        desc: 'Any 2 Suits w Matching Dragons', concealed: true, points: 50 },
-      // Row 53
-      { patterns: [{ tokens: p('336699:g 336699:r 33:b') }],
-        desc: 'Any 3 Suits, Pair 3, 6, or 9 In Third Suit', concealed: true, points: 50 },
-      // Row 54
-      { patterns: [{ tokens: p('FF:n 11:g 22:g 11:r 22:r 11:b 22:b') }],
-        desc: 'Any 3 Suits, Any 2 Consec. Nos.', concealed: true, points: 50 },
-      // Row 55
-      { patterns: [{ tokens: p('11:g 33:g 55:g 77:g 99:g 11:r 11:b') }],
-        desc: 'Any 3 Suits, Pairs Any Like Odd Nos. in Opp. Suits', concealed: true, points: 50 },
-      // Row 56
-      { patterns: [{ tokens: p('FF:n 2025:g 2025:r 2025:b') }],
-        desc: 'Any 3 Suits', concealed: true, points: 75 },
-    ],
-  },
-];
+const SECTIONS: Section[] = (ACTIVE_CARD.sectionOrder ?? [...new Set(ACTIVE_CARD.hands.map(h => h.section))]).map(id => ({
+  name: ACTIVE_CARD.sectionNames[id] ?? id,
+  hands: ACTIVE_CARD.hands.filter(h => h.section === id).sort((x, y) => x.line - y.line).map(h => ({
+    patterns: [{ tokens: p(h.variants[0]) }],
+    desc: h.desc, concealed: h.concealed, points: h.points,
+  })),
+}));
 
 // ─── Exports for GameBoard ─────────────────────────────────
 
@@ -507,17 +271,9 @@ export function PatternDisplayCompact({ pattern, colorPattern }: { pattern: stri
 }
 
 // ─── Section accent colors ─────────────────────────────────
-const SECTION_ACCENTS: Record<string, string> = {
-  '2025': '#af6b4f',
-  '2468': '#1a2137',
-  'Any Like Numbers': '#c08a5c',
-  'Quints': '#694131',
-  'Consecutive Run': '#163224',
-  '13579': '#af6b4f',
-  'Winds & Dragons': '#1a2137',
-  '369': '#1a2137',
-  'Singles & Pairs': '#c08a5c',
-};
+// One quiet accent per section, in turn.
+const ACCENT_CYCLE = ['#af6b4f', '#1a2137', '#c08a5c', '#694131', '#163224'];
+const SECTION_ACCENTS: Record<string, string> = Object.fromEntries(SECTIONS.map((sec, i) => [sec.name, ACCENT_CYCLE[i % ACCENT_CYCLE.length]]));
 
 // ─── Main Card Component ───────────────────────────────────
 
@@ -539,7 +295,7 @@ export function NMJLCard({ isOpen, onClose, planHands, onAddPlan, onRemovePlan, 
   if (!isOpen) return null;
 
   return (
-    <TablePanel title="NMJL Card" subtitle="Practice hands" closeLabel="Close card" onClose={onClose} top={panelTop} bottom={playerBarHeight}>
+    <TablePanel title="The OTTO card" subtitle={`${ACTIVE_CARD.hands.length} hands`} closeLabel="Close card" onClose={onClose} top={panelTop} bottom={playerBarHeight}>
         {/* Categories */}
         <div className="px-4 py-4">
           <div className="flex flex-wrap gap-x-4 gap-y-1 px-1 pb-3" style={{ fontFamily: "'Jost', sans-serif", fontSize: 13, color: C.warmGray }}>
@@ -699,9 +455,9 @@ export function NMJLCard({ isOpen, onClose, planHands, onAddPlan, onRemovePlan, 
             className="mt-5 mb-2 px-2 text-center"
           >
             <p style={{ color: C.sage, fontFamily: "'Besley', serif", fontSize: 13, lineHeight: 1.55 }}>
-              These are practice reference hands inspired by NMJL patterns.
+              The OTTO card is an original card made for Online Table.
               <br />
-              For official play, refer to the current year's official NMJL card.
+              For club play, use the card your group plays with.
             </p>
           </div>
         </div>

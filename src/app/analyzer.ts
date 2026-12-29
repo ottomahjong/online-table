@@ -7,7 +7,10 @@
 // Public entry: analyze(game, playerIndex) -> AnalysisResult.
 
 import type { Tile, GameState } from './types';
-import { ACTIVE_CARD, type CardSection, type CardPattern } from './cards';
+import { ACTIVE_CARD, ACTIVE_PATTERNS, hasQuint, type CardPattern } from './cards';
+
+/** Card lines that include a quint (five alike). */
+const QUINT_HANDS = new Set(ACTIVE_PATTERNS.filter(hasQuint).map(p => p.handId));
 import {
   ALL_PATTERNS, rankPlans, bestPlanPerHand, computeAvailability, countTiles,
   evaluateVariant, progressCost, tileKey, isJoker, isJokerEligibleToken,
@@ -31,15 +34,8 @@ export interface Block {
   rawColor: string;
 }
 
-export type SectionTag =
-  | '2025' | '2468' | 'LikeNumbers' | 'Quints' | 'ConsecutiveRun'
-  | '13579' | 'WindsDragons' | '369' | 'SinglesAndPairs' | 'Other';
-
-const SECTION_TAG: Record<CardSection, SectionTag> = {
-  year: '2025', '2468': '2468', likeNumbers: 'LikeNumbers', quints: 'Quints',
-  consecutiveRun: 'ConsecutiveRun', '13579': '13579', windsDragons: 'WindsDragons',
-  '369': '369', singlesPairs: 'SinglesAndPairs',
-};
+/** A card section id (e.g. 'primes'). */
+export type SectionTag = string;
 
 export interface HandTemplate {
   id: string;
@@ -68,7 +64,7 @@ export function getHandTemplates(): HandTemplate[] {
     index,
     handId: pat.handId,
     concealed: pat.concealed,
-    sectionTag: SECTION_TAG[pat.section],
+    sectionTag: pat.section,
     sectionName: ACTIVE_CARD.sectionNames[pat.section],
     points: pat.points,
     label: pat.label,
@@ -219,7 +215,7 @@ function buildCandidate(plan: RankedPlan, avail: Availability, racingKeys: Set<s
     handName: concreteLabel(plan),
     handId: plan.pattern.handId,
     cardLine: plan.pattern.label,
-    section: SECTION_TAG[plan.pattern.section],
+    section: plan.pattern.section,
     sectionName: ACTIVE_CARD.sectionNames[plan.pattern.section],
     points: plan.pattern.points,
     feasibility: feasibilityOf(plan),
@@ -535,8 +531,8 @@ export function analyze(game: GameState, playerIndex: number, options: AnalyzeOp
 
   // Quints pivot: with 2+ jokers, point to the best Quints line if it isn't already on top.
   let quintPivot: CandidateHand | null = null;
-  if (counts.jokers >= 2 && !topCandidates.some(c => c.section === 'Quints')) {
-    const q = bestPlanPerHand(plans).find(pl => pl.pattern.section === 'quints');
+  if (counts.jokers >= 2 && !topCandidates.some(c => QUINT_HANDS.has(c.handId))) {
+    const q = bestPlanPerHand(plans).find(pl => hasQuint(pl.pattern));
     if (q) quintPivot = buildCandidate(q, avail, racingKeys);
   }
 

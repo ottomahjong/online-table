@@ -1016,12 +1016,12 @@ export function GameBoard({ config, resume, onBackToSetup }: GameBoardProps) {
           aria-expanded={showNMJL}
           className="wide:absolute wide:left-1/2 wide:top-1/2 wide:-translate-x-1/2 wide:-translate-y-1/2 shrink-0 h-11 px-3 rounded-[8px] text-[0.875rem] whitespace-nowrap flex items-center gap-1.5 transition-[filter] hover:brightness-110"
           style={QUIET_DARK}
-          title="Open the NMJL card"
+          title="Open the card"
           data-coach="card"
-          aria-label="NMJL Card"
+          aria-label="Card"
         >
           <BookOpen size={13} />
-          <span><span className="hidden wide:inline">NMJL </span>Card</span>
+          <span>Card</span>
         </button>
 
         <div className="flex items-center gap-0.5 wide:gap-2">
@@ -1965,7 +1965,7 @@ Blank: tap a discard to take it, or Discard Blank
                 {config.playerCount === 2 ? (
                   <p>Siamese skips the Charleston entirely so play starts immediately after the 28/27 tile deal.</p>
                 ) : config.playerCount === 3 ? (
-                  <p>This 3-player mode follows the official NMJL shortcut: no Charleston and no courtesy pass.</p>
+                  <p>This 3-player mode uses the usual American shortcut: no Charleston and no courtesy pass.</p>
                 ) : (
                   <>
                     <p><strong style={{ color: '#1a2137' }}>1st Charleston</strong> (compulsory): Pass 3 tiles Right → Across → Left.</p>
@@ -2000,11 +2000,11 @@ Blank: tap a discard to take it, or Discard Blank
               </HelpFold>
 
               <HelpFold title="Winning">
-                <p>Declare <strong style={{ color: '#1a2137' }}>Mahjong</strong> when your hand matches a pattern on the NMJL card. Any tile except a Joker may be called for Mahjong.</p>
+                <p>Declare <strong style={{ color: '#1a2137' }}>Mahjong</strong> when your hand matches a line on the card. Any tile except a Joker may be called for Mahjong.</p>
                 {config.playerCount === 2 && (
                   <p>In Siamese, you can lock a completed rack with Mahjong and keep playing the other rack. You win the game once both racks are complete.</p>
                 )}
-                <p>Tap <strong style={{ color: '#1a2137' }}>Card</strong> at the top of the screen to view the NMJL reference card and plan hands.</p>
+                <p>Tap <strong style={{ color: '#1a2137' }}>Card</strong> at the top of the screen to see the OTTO card and pick hands to aim for.</p>
               </HelpFold>
             </div>
           </div>

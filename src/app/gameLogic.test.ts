@@ -6,7 +6,8 @@
  *  - 2025 card clarifications for other hands
  */
 
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
+vi.mock('./cards', () => import('./cards/nmjlForTests'));
 import { canClaimMahjongOnDiscard, checkSimpleWin, claimMahjongOnDiscard, createGame, declareMahjong, getCallOptions } from './gameLogic';
 import type { GameState, Player, Tile, Suit } from './types';
 
